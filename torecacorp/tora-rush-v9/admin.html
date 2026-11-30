@@ -48,6 +48,7 @@ td{font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);vertical-
 .legend b{color:var(--new)}
 .bandh{background:#f7fafc}.kt td{background:#fffaf0}.mini td,.mini th{padding:5px 8px;font-size:12px}
 input[type=checkbox]{width:auto;min-width:0;height:auto;transform:scale(1.2)}.rt td,.rt th{padding:5px 7px;font-size:12.5px}.rt tr.selr td{background:#faf5ff}.rt tr.tot td{background:#f7fafc;border-top:2px solid #cbd5e0}.rk h3{font-size:17px;color:#4a5568;margin:14px 0 4px}.comp td,.comp th{padding:5px 8px;font-size:12.5px}.sbar{display:inline-block;width:70px;height:7px;background:#edf2f7;border-radius:4px;vertical-align:middle}.sbar i{display:block;height:100%;background:#805ad5;border-radius:4px}
+.rtabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .thumb{width:54px;height:34px;border-radius:3px;background:linear-gradient(135deg,#bee3f8,#e9d8fd);display:inline-block}
 </style></head><body>
 <div class="top"><div class="logo"><i></i>tora-oripa console</div><div class="user">test@torecacorp.jp</div></div>
@@ -56,7 +57,7 @@ input[type=checkbox]{width:auto;min-width:0;height:auto;transform:scale(1.2)}.rt
  <a class="sub" data-p="list">一覧</a><a class="sub">カテゴリー</a>
  <a>カードデータベース</a><a>配送</a><a>イベント</a><a>宝箱</a><a>課金アイテム</a><a>ポイント利用ログ</a><a>決済ログ</a><a>ユーザー</a><a>お知らせ</a><a>バナー</a><a>ガチャ演出</a>
  <div class="rush"><div class="grp">TORAMI RUSH<span class="nb">NEW</span></div>
-  <a class="sub" data-p="psa">何かのカード（交換景品）</a><a class="sub" data-p="monitor">BOXモニター</a><a class="sub" data-p="hist">当選履歴</a><a class="sub" data-p="scn">シナリオ</a><a class="sub" data-p="disp">表示設定</a></div>
+  <a class="sub" data-p="base">レート別 初期景品</a><a class="sub" data-p="psa">何かのカード（補完景品）</a><a class="sub" data-p="monitor">BOXモニター</a><a class="sub" data-p="hist">当選履歴</a><a class="sub" data-p="scn">シナリオ</a><a class="sub" data-p="disp">表示設定</a></div>
  <a>友達招待報酬</a><a>ユーザーランク</a><a>クーポン</a><a>アフィリコード</a><a>メンテナンスモード</a><a>設定</a>
 </nav>
 <main><div class="panel" id="pg"></div></main>
@@ -96,17 +97,24 @@ function rateTable(g){const rs=ALLR.filter(r=>g.rc[r]);let s=0,p=0;
   <td><select class="s" data-rf="${r}" data-k="style" style="min-width:0">${Object.keys(RS.STYLES).map(k=>`<option ${k===(c.style||g.style)?"selected":""}>${k}</option>`).join("")}</select></td>
   <td class="n"><b style="color:${st.ok?"var(--grn)":"var(--red)"}">${pct(st.x.ret)}</b></td><td class="n">${st.x.regN}口<div class="hint">${c.reg.length}種類</div></td><td class="n">${st.x.fillN}口</td>
   <td>${st.ok?'<span class="ok">OK</span>':`<span class="ng">NG</span><div class="hint" style="color:var(--red)">${[...st.x.err,...st.bad.map(b=>"景品："+b),c.tgt>102?"希望還元率は102%まで":"",Math.abs(st.x.ret*100-c.tgt)>0.5&&!st.x.err.length?"希望と確定の差が大きい":""].filter(Boolean)[0]||""}</div>`}</td>
-  <td><button class="btn ${r===SEL?"":"gray"} sm" data-sel="${r}">${r===SEL?"表示中":"景品・構成"}</button></td></tr>`}).join("");
- return`<table class="rt"><tr><th>販売</th><th class="n">レート</th><th class="n">口数<div class="hint" style="font-weight:400">固定</div></th><th class="n">希望還元率</th><th class="n">最大倍率<div class="hint" style="font-weight:400">内部の指標・非表示</div></th><th>荒さ</th><th class="n">確定還元率</th><th class="n">登録景品</th><th class="n">補完</th><th>判定</th><th></th></tr>${rows}
- <tr class="tot"><td colspan="6"><b>全レートを1周ずつ完売した場合</b> <span class="hint">売上 ${man(s)}・払い出し ${man(p)}</span></td><td class="n"><b style="font-size:16px">${pct(s?p/s:0)}</b></td><td colspan="4" class="hint">各レートの確定還元率を、1周の売上（口数×レート）で重みづけ</td></tr></table>`}
-function regTable(g,r){const c=g.rc[r];const U=r/10;
- return RANKS.map(rk=>{const list=c.reg.map((p,i)=>({p,i})).filter(x=>x.p.rank===rk);
-  return`<div class="rk"><h3>${rk}</h3><table><tr><th>カード</th><th>状態</th><th class="n">交換pt</th><th class="n">倍率<div class="hint" style="font-weight:400">自動</div></th><th class="n">個数</th><th class="n">キリ番<div class="hint" style="font-weight:400">任意</div></th><th>当たり演出</th><th>交換タイプ</th><th>判定</th><th></th></tr>
-  ${list.map(({p,i})=>{const e=RS.regCheck(r,c,p);return`<tr><td><input class="s" value="${p.card.replace(/"/g,"&quot;")}" data-pf="${i}" data-k="card" style="width:200px"></td><td><select class="s" data-pf="${i}" data-k="cond">${["PSA10","PSA9","PSA","美品","未開封BOX"].map(x=>`<option ${x===p.cond?"selected":""}>${x}</option>`).join("")}</select></td>
-   <td class="n"><input class="s" type="number" step="${U}" value="${p.pt}" data-pf="${i}" data-k="pt" style="width:120px;min-width:0"></td><td class="n">${e?"—":mt(p.pt/r)}</td>
-   <td class="n"><input class="s" type="number" min="0" value="${p.qty}" data-pf="${i}" data-k="qty" style="width:64px;min-width:0"></td><td class="n"><input class="s" type="number" min="0" value="${p.no||""}" placeholder="—" data-pf="${i}" data-k="no" style="width:76px;min-width:0"></td>
-   <td><span class="badge g">標準${rk}</span></td><td class="hint">発送 or ポイント</td><td>${e?`<span class="ng">NG</span><div class="hint" style="color:var(--red)">${e}</div>`:'<span class="ok">OK</span>'}</td><td><button class="btn gray sm" data-pd="${i}">削除</button></td></tr>`}).join("")}
-  <tr><td colspan="10"><button class="btn sm" data-add="${rk}">追加</button><span class="hint" style="margin-left:8px">合計 ${list.reduce((a,x)=>a+(+x.p.qty||0),0)} 枚</span></td></tr></table></div>`}).join("")}
+  <td>${stTxt(g,r)}</td><td><button class="btn ${r===SEL?"":"gray"} sm" data-sel="${r}">${r===SEL?"表示中":"景品・構成"}</button></td></tr>`}).join("");
+ return`<table class="rt"><tr><th>販売</th><th class="n">レート</th><th class="n">口数<div class="hint" style="font-weight:400">固定</div></th><th class="n">希望還元率</th><th class="n">最大倍率<div class="hint" style="font-weight:400">内部の指標・非表示</div></th><th>荒さ</th><th class="n">確定還元率</th><th class="n">登録景品</th><th class="n">補完</th><th>判定</th><th>販売状況</th><th></th></tr>${rows}
+ <tr class="tot"><td colspan="6"><b>全レートを1周ずつ完売した場合</b> <span class="hint">売上 ${man(s)}・払い出し ${man(p)}</span></td><td class="n"><b style="font-size:16px">${pct(s?p/s:0)}</b></td><td colspan="5" class="hint">各レートの確定還元率を、1周の売上（口数×レート）で重みづけ</td></tr></table>`}
+function regTable(list0,r,c,pf){const U=r/10;pf=pf||"pf";
+ return RANKS.map(rk=>{const list=list0.map((p,i)=>({p,i})).filter(x=>x.p.rank===rk);
+  return`<div class="rk"><h3>${rk}</h3><table><tr><th>画像</th><th>カード</th><th>状態</th><th class="n">交換pt</th><th class="n">倍率<div class="hint" style="font-weight:400">自動</div></th><th class="n">個数</th><th class="n">キリ番<div class="hint" style="font-weight:400">任意</div></th><th>当たり演出</th><th>交換タイプ</th><th>判定</th><th></th></tr>
+  ${list.map(({p,i})=>{const e=RS.regCheck(r,c,p);return`<tr><td><label style="cursor:pointer;display:block;width:44px" title="画像を選ぶ"><img src="${RS.cardImg(p)}" style="width:44px;height:62px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e0;display:block"><input type="file" accept="image/*" data-${pf}img="${i}" style="display:none"></label></td><td><input class="s" value="${p.card.replace(/"/g,"&quot;")}" data-${pf}="${i}" data-k="card" style="width:200px"></td><td><select class="s" data-${pf}="${i}" data-k="cond">${["PSA10","PSA9","PSA","美品","未開封BOX"].map(x=>`<option ${x===p.cond?"selected":""}>${x}</option>`).join("")}</select></td>
+   <td class="n"><input class="s" type="number" step="${U}" value="${p.pt}" data-${pf}="${i}" data-k="pt" style="width:120px;min-width:0"></td><td class="n">${e?"—":mt(p.pt/r)}</td>
+   <td class="n"><input class="s" type="number" min="0" value="${p.qty}" data-${pf}="${i}" data-k="qty" style="width:64px;min-width:0"></td><td class="n"><input class="s" type="number" min="0" value="${p.no||""}" placeholder="—" data-${pf}="${i}" data-k="no" style="width:76px;min-width:0"></td>
+   <td><span class="badge g">標準${rk}</span></td><td class="hint">発送 or ポイント</td><td>${e?`<span class="ng">NG</span><div class="hint" style="color:var(--red)">${e}</div>`:'<span class="ok">OK</span>'}</td><td><button class="btn gray sm" data-${pf}d="${i}">削除</button></td></tr>`}).join("")}
+  <tr><td colspan="11"><button class="btn sm" data-${pf}add="${rk}">追加</button><span class="hint" style="margin-left:8px">合計 ${list.reduce((a,x)=>a+(+x.p.qty||0),0)} 枚</span></td></tr></table></div>`}).join("")}
+function bindReg(list,r,pf){document.querySelectorAll(`[data-${pf}img]`).forEach(x=>x.onchange=()=>{const f=x.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const W=240,H=Math.round(W*im.height/im.width),cv=document.createElement("canvas");cv.width=W;cv.height=H;cv.getContext("2d").drawImage(im,0,0,W,H);list[+x.getAttribute("data-"+pf+"img")].img=cv.toDataURL("image/jpeg",0.8);onRegChange()};im.src=fr.result};fr.readAsDataURL(f)});
+ document.querySelectorAll(`[data-${pf}]`).forEach(x=>x.onchange=()=>{const pr=list[+x.getAttribute("data-"+pf)],k=x.dataset.k;if(k==="card"||k==="cond")pr[k]=x.value;else pr[k]=Math.max(0,Math.round(+x.value||0));onRegChange()});
+ document.querySelectorAll(`[data-${pf}d]`).forEach(x=>x.onclick=()=>{list.splice(+x.getAttribute("data-"+pf+"d"),1);onRegChange()});
+ document.querySelectorAll(`[data-${pf}add]`).forEach(x=>x.onclick=()=>{const rk=x.getAttribute("data-"+pf+"add");list.push({rank:rk,card:"カード名を入力",cond:"PSA10",pt:r*({S:30,A:10,B:3,C:1,D:0.5}[rk]||1),qty:1,no:0});onRegChange()})}
+let onRegChange=()=>render();
+const stTxt=(g,r)=>{const b=S.boxes[g.id+":"+r];if(!b)return'<span class="hint">販売前</span>';if(b.status==="soldout")return`<span class="badge o">完売・再販待ち</span>${b.resaleAt?`<div class="hint">予約 ${dt(b.resaleAt)}</div>`:""}`;return`<span class="badge g">販売中</span><div class="hint">第${b.round}周 ${fmt(b.pos)}/${fmt(b.items.length)}</div>`};
+const dt=t=>new Date(t).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
 function compTable(g,r){const st=rstat(g,r),c=st.c,x=st.x;const m=new Map();
  x.items.forEach(it=>{const k=it.u;if(!m.has(k))m.set(k,{u:k,reg:[],f:0,top:0});const o=m.get(k);if(it.t==="r")o.reg.push(c.reg[it.i].card);else{o.f++;if(it.top)o.top=1}});
  const rows=[...m.values()].sort((a,b)=>b.u-a.u);const N=c.N;
@@ -118,7 +126,7 @@ function compTable(g,r){const st=rstat(g,r),c=st.c,x=st.x;const m=new Map();
  ${rows.map(o=>{const n=o.reg.length+o.f,share=o.u*n/(x.tot||1);return`<tr><td class="n"><b>${mt(o.u/10)}</b></td><td class="n">${fmt(o.u*r/10)}</td><td class="n">${n}</td><td class="n">${(n/N*100).toFixed(1)}%</td>
   <td>${o.reg.length?`<span class="badge p">登録</span> ${[...new Set(o.reg)].map(c=>c+(o.reg.filter(z=>z===c).length>1?"×"+o.reg.filter(z=>z===c).length:"")).join("、")} `:""}${o.f?`<span class="badge o">補完</span> ${nm(o.u*r/10)}${o.f>1?"×"+o.f:""}${o.top?' <span class="hint">（最大の口）</span>':""}`:""}</td>
   <td class="n"><span class="sbar"><i style="width:${Math.min(100,share*100)}%"></i></span> ${(share*100).toFixed(1)}%</td></tr>`}).join("")}</table>`}
-function pEdit(id){const g0=G(id)||S.gachas[0];if(!EDIT||String(EDIT.id)!==String(g0.id)){EDIT=JSON.parse(JSON.stringify(g0));SEL=EDIT.rc[5000]?5000:RS.rates(EDIT)[0]||+Object.keys(EDIT.rc)[0]}const g=EDIT;if(!g.rc[SEL])SEL=+Object.keys(g.rc)[0];
+function pEdit(id){const g0=G(id)||S.gachas[0];if(!EDIT||String(EDIT.id)!==String(g0.id)){EDIT=JSON.parse(JSON.stringify(g0));SEL=EDIT.rc[5000]?5000:RS.rates(EDIT)[0]||+Object.keys(EDIT.rc)[0]}const g=EDIT;if(SELQ&&g.rc[SELQ]){SEL=SELQ;SELQ=0}if(!g.rc[SEL])SEL=+Object.keys(g.rc)[0];
  const allOk=RS.rates(g).every(r=>rstat(g,r).ok)&&RS.rates(g).length>0;
 return`<div class="bc">オリパ<span>/</span>一覧<span>/</span>編集</div><h1><a class="bk" href="#list" style="text-decoration:none">←</a>オリパ編集 <span class="hint" style="font-weight:400">ID ${g.id}</span></h1>
 ${NEWB("新規：演出タイプ",`<label class="l" style="margin-top:0">演出タイプ</label><select style="max-width:420px" disabled><option>TORAMI RUSH</option></select>`)}
@@ -132,10 +140,26 @@ ${NEWB("新規：① レート別の設定（口数・希望還元率・最大�
  <div class="row" style="margin:0 0 6px"><label>荒さを一括で変える</label><select class="s" id="style"><option value="">選択…</option>${Object.keys(RS.STYLES).map(k=>`<option>${k}</option>`).join("")}</select><span class="hint">荒さはレートごとにも選べます。${Object.entries(RS.STYLES).map(([k,v])=>`<b>${k}</b>：${v.txt}`).join("　")}</span></div>
  ${rateTable(g)}`)}
 ${NEWB(`新規：② 景品の登録（レート ${fmt(SEL)}）`,`<p class="desc" style="margin:0 0 6px">今のガチャと同じように、<b>S〜D賞ごとに実物カードを登録</b>します（個数の制限なし）。交換ptは<b>${fmt(SEL/10)}pt刻み</b>、<b>${fmt(SEL*0.3)}〜${fmt(SEL*g.rc[SEL].max)}pt</b>の範囲（最低3連・最大倍率のため）。キリ番を入れると、その番目に固定で置きます。</p>
- <div class="row" style="margin:0 0 4px"><span class="hint">他のレートからコピー：</span><select class="s" id="cpFrom">${RS.rates(g).filter(r=>r!==SEL).map(r=>`<option value="${r}">${fmt(r)}（${g.rc[r].reg.length}種類）</option>`).join("")}</select><button class="btn gray sm" id="cpBtn">コピーして交換ptをレート比で換算</button></div>
- ${regTable(g,SEL)}`)}
+ <div class="row" style="margin:0 0 4px"><button class="btn blue sm" id="ldBase">レート別 初期景品を読み込む</button><span class="hint">（このレートの登録景品を、初期景品で置き換え）</span><span style="width:16px"></span><span class="hint">他のレートからコピー：</span><select class="s" id="cpFrom">${RS.rates(g).filter(r=>r!==SEL).map(r=>`<option value="${r}">${fmt(r)}（${g.rc[r].reg.length}種類）</option>`).join("")}</select><button class="btn gray sm" id="cpBtn">コピーして交換ptをレート比で換算</button></div>
+ ${regTable(g.rc[SEL].reg,SEL,g.rc[SEL],"pf")}`)}
 ${NEWB(`新規：③ 自動補完の結果（レート ${fmt(SEL)}）`,`<p class="desc" style="margin:0 0 6px">残りの口を<b>何かのカード</b>（R／AR／SR／SAR／PSA）で埋めて、希望還元率に合わせます。構成が気に入らなければ「シャッフルし直す」。</p>${compTable(g,SEL)}`)}
-<div class="row" style="margin-top:22px"><button class="btn" id="gSave" ${allOk?"":"disabled"}>保存</button>${playBtn(g,0,SEL)}<span class="hint">${allOk?"保存すると、プロト（別タブ）にもすぐ反映されます。BOXは新しい構成で作り直し":"NGのレートがあるので保存できません（販売を外すか、設定を直してください）"}</span></div>`}
+${NEWB(`新規：④ 販売・再販（レート ${fmt(SEL)}）`,resalePanel(g,SEL))}
+<div class="row" style="margin-top:22px"><button class="btn" id="gSave" ${allOk?"":"disabled"}>保存</button>${playBtn(g,0,SEL)}<span class="hint">${allOk?"保存すると設定を確定。販売中のBOXはそのままで、次の再販から反映（販売前のレートは最初の購入から）":"NGのレートがあるので保存できません（販売を外すか、設定を直してください）"}</span></div>`}
+function resalePanel(g,r){const b=S.boxes[g.id+":"+r],st=rstat(g,r);
+ const st0=!b?`<b>販売前</b>：最初の購入で、今の設定のBOXが作られます。`:b.status==="soldout"?`<b style="color:var(--ora)">完売・再販待ち</b>（第${b.round}周 ${dt(b.soldAt||b.start)} に完売）：このレートは購入できません。中身の入れ替え・シャッフルをして、<b>再販</b>してください。`:`<b style="color:var(--grn)">販売中</b>（第${b.round}周 ${fmt(b.pos)}/${fmt(b.items.length)}口）：販売中のBOXは今の中身のまま。ここでの変更は<b>次の再販から</b>反映されます。`;
+ return`<p class="desc" style="margin:0 0 8px">完売したレートは<b>購入停止</b>になります（ほかのレートは販売を続けます）。運営が任意のタイミングで中身を入れ替え・シャッフルして<b>再販</b>します。再販の日時を<b>予約</b>することもできます。</p>
+ <div class="alert ${!b?"":b.status==="soldout"?"o":"g"}" style="margin:0 0 10px">${st0}</div>
+ <div class="row"><button class="btn" id="rsNow" ${st.ok&&(!b||b.status==="soldout")?"":"disabled"}>この内容で再販する（新しいBOXを作る）</button>
+ <span style="width:14px"></span><label>再販を予約</label><input class="s" type="datetime-local" id="rsAt" style="width:210px" value="${b&&b.resaleAt?new Date(b.resaleAt-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):""}"><button class="btn blue sm" id="rsSet" ${b&&b.status==="soldout"&&st.ok?"":"disabled"}>予約する</button>${b&&b.resaleAt?'<button class="btn gray sm" id="rsCancel">予約を取り消す</button>':""}</div>
+ <div class="hint" style="margin-top:6px">再販・予約は、この画面の設定（登録景品・補完の構成）を保存してから行います。BOXの並びは再販のたびに自動でシャッフルされます。${b&&b.status!=="soldout"?"　※販売中のため、再販ボタンは完売後に押せます":""}</div>`}
+/* ---------- レート別 初期景品 ---------- */
+let BSEL=5000;
+function pBase(){const r=BSEL,list=S.base[r]||(S.base[r]=[]),c=RS.defRate(r);
+return`<div class="bc">TORAMI RUSH<span>/</span>レート別 初期景品</div><h1>レート別 初期景品 <span class="badge p">全RUSHオリパ共通</span></h1>
+<p class="desc">レートごとに、<b>S〜D賞の初期景品</b>を登録しておきます。RUSHのオリパを<b>新規作成すると、ここの景品が各レートに入った状態</b>で作られます。作成後は、オリパ編集で相場に合わせて中身を入れ替えて販売・再販します（編集画面の「初期景品を読み込む」でいつでも戻せます）。</p>
+<div class="rtabs">${ALLR.map(x=>`<button class="btn ${x===r?"":"gray"} sm" data-bsel="${x}">${fmt(x)}<span class="hint" style="color:inherit;opacity:.8"> ${(S.base[x]||[]).length}</span></button>`).join("")}</div>
+${NEWB(`新規：レート ${fmt(r)} の初期景品`,`<p class="desc" style="margin:0 0 6px">交換ptは<b>${fmt(r/10)}pt刻み</b>、<b>${fmt(r*0.3)}〜${fmt(r*c.max)}pt</b>（初期の最大倍率×${c.max}）の範囲。</p>${regTable(list,r,c,"bf")}`)}
+<div class="row" style="margin-top:16px"><button class="btn" id="bSave">保存</button><span class="hint">保存しても、作成済みのオリパの中身は変わりません（新規作成と「初期景品を読み込む」に使われます）</span></div>`}
 /* ---------- 何かのカード ---------- */
 function pPsa(){const all=RS.allScores(S.gachas);const vals=[...all.keys()].sort((a,b)=>a-b);const nf=Object.keys(S.psa.fixed||{}).filter(k=>S.psa.fixed[k]).length;
 return`<div class="bc">TORAMI RUSH<span>/</span>何かのカード</div><h1>何かのカード（補完に使う景品） <span class="badge p">全RUSHオリパ共通</span></h1>
@@ -147,12 +171,12 @@ ${NEWB("新規：景品の種類",`<table class="mini" style="max-width:520px"><
 ${vals.map(v=>{const w=all.get(v)||[];const fx=(S.psa.fixed||{})[v]||"";return`<tr><td class="n"><b>${fmt(v)}</b></td><td><span class="badge ${fx?"g":/PSA/.test(nm(v))?"p":"o"}">${nm(v)}</span></td><td><input class="s" value="${fx.replace(/"/g,"&quot;")}" placeholder="例：ピカチュウ ex SAR PSA10" data-fx="${v}" style="width:240px"></td><td class="hint">${[...new Set(w.map(x=>fmt(x.r)+"×"+x.m))].join("・")}</td></tr>`}).join("")}</table>`}
 /* ---------- BOXモニター ---------- */
 function pMon(){return`<div class="bc">TORAMI RUSH<span>/</span>BOXモニター</div><h1>BOXモニター <span class="badge g">閲覧のみ</span></h1>
-<p class="desc">運営だけが見る画面です。BOXは<b>オリパ×レートごと</b>。完売した周は必ず確定還元率で着地し、同じ構成で自動補充されます。</p>
+<p class="desc">運営だけが見る画面です。BOXは<b>オリパ×レートごと</b>。完売した周は必ず確定還元率で着地し、<b>そのレートは購入停止</b>になります。「編集・再販」から中身を入れ替えて再販（予約も可）。</p>
 <div class="row"><span style="margin-left:auto"></span><button class="btn gray sm" id="monReset">テスト用：全BOXと履歴を初期化</button></div>
-<table style="margin-top:8px"><tr><th>オリパ</th><th class="n">レート</th><th class="n">確定還元率</th><th class="n">周</th><th>売れた口</th><th class="n">この周の還元率</th><th>キリ番の景品</th><th class="n">完売した周</th><th></th></tr>
+<table style="margin-top:8px"><tr><th>オリパ</th><th class="n">レート</th><th class="n">確定還元率</th><th class="n">周</th><th>売れた口</th><th class="n">この周の還元率</th><th>キリ番の景品</th><th class="n">完売した周</th><th>販売状況</th><th></th></tr>
 ${S.gachas.flatMap(g=>RS.rates(g).map(r=>{const key=g.id+":"+r,b=S.boxes[key],x=RS.gen(g,r);const done=S.rounds.filter(q=>q.gid===key);
- if(!b)return`<tr><td>${g.name}</td><td class="n">${fmt(r)}</td><td class="n">${pct(x.ret)}</td><td class="n">—</td><td class="hint">未販売</td><td class="n">—</td><td class="hint">—</td><td class="n">0</td><td>${playBtn(g,1,r)}</td></tr>`;
- const N=b.items.length,km=b.kmap||{};return`<tr><td>${g.name}</td><td class="n">${fmt(r)}</td><td class="n">${pct(x.ret)}</td><td class="n">第${b.round}周</td><td>${fmt(b.pos)}／${fmt(N)}口<div class="bar"><i style="width:${b.pos/N*100}%"></i></div></td><td class="n">${b.sold?pct(b.paid/b.sold):"—"}</td><td>${(b.kiri||[]).length?b.kiri.map(no=>`<div class="hint">${no}番目 ${km[no]||""} ${b.pos>=no?'<span class="badge o">排出済み</span>':""}</div>`).join(""):'<span class="hint">なし</span>'}</td><td class="n">${done.length}${done.length?`<div class="hint">直近 ${pct(done[0].ret)}</div>`:""}</td><td>${playBtn(g,1,r)}</td></tr>`})).join("")}</table>`}
+ if(!b)return`<tr><td>${g.name}</td><td class="n">${fmt(r)}</td><td class="n">${pct(x.ret)}</td><td class="n">—</td><td class="hint">未販売</td><td class="n">—</td><td class="hint">—</td><td class="n">0</td><td>${stTxt(g,r)}</td><td><a class="btn blue sm" style="display:inline-flex;text-decoration:none" href="#edit/${g.id}/${r}">編集</a></td></tr>`;
+ const N=b.items.length,km=b.kmap||{};return`<tr><td>${g.name}</td><td class="n">${fmt(r)}</td><td class="n">${pct(x.ret)}</td><td class="n">第${b.round}周</td><td>${fmt(b.pos)}／${fmt(N)}口<div class="bar"><i style="width:${b.pos/N*100}%"></i></div></td><td class="n">${b.sold?pct(b.paid/b.sold):"—"}</td><td>${(b.kiri||[]).length?b.kiri.map(no=>`<div class="hint">${no}番目 ${km[no]||""} ${b.pos>=no?'<span class="badge o">排出済み</span>':""}</div>`).join(""):'<span class="hint">なし</span>'}</td><td class="n">${done.length}${done.length?`<div class="hint">直近 ${pct(done[0].ret)}</div>`:""}</td><td>${stTxt(g,r)}</td><td style="white-space:nowrap"><a class="btn blue sm" style="display:inline-flex;text-decoration:none" href="#edit/${g.id}/${r}">${b.status==="soldout"?"編集・再販":"編集"}</a></td></tr>`})).join("")}</table>`}
 /* ---------- 当選履歴 ---------- */
 function pHist(){const H=S.hist;const pl={feat:"登録景品",npsa:"何かのカード",ptonly:"ポイント",coin:"ポイント"};
 return`<div class="bc">TORAMI RUSH<span>/</span>当選履歴</div><h1>当選履歴</h1>
@@ -167,17 +191,20 @@ function pScn(){return`<div class="bc">TORAMI RUSH<span>/</span>シナリオ</di
 function pDisp(){return`<div class="bc">TORAMI RUSH<span>/</span>表示設定</div><h1>表示設定 <span class="badge p">全オリパ共通</span></h1>
 <label class="l">注意書き（購入ボタンの近くと遊び方に表示）</label><textarea rows="5" id="nTxt">${S.notice}</textarea>
 <div class="hint">還元率はBOX全体（1周）の設計値として表示（B案）。最大倍率・景品の構成・キリ番の番号は非公開</div>
+${NEWB("新規：目玉景品の表示",`<div class="row" style="margin:0">目玉景品（S賞・A賞の登録景品）を<b>画像</b>で表示。<span style="margin-left:14px">残り（在庫数）も表示する</span> <span class="sw ${S.showStock?"on":""}" id="stk"></span><span class="hint">※在庫数を出すかは<b>弁護士確認</b>のうえで決定（初期値：表示しない）</span></div>`)}
 <div class="row" style="margin-top:18px"><button class="btn" id="dSave">保存</button><span style="margin-left:auto"></span><button class="btn gray sm" id="allReset">テスト用：すべての設定・BOX・履歴を初期状態に戻す</button></div>`}
 /* ---------- ルーター ---------- */
-const P={list:pList,edit:pEdit,psa:pPsa,monitor:pMon,hist:pHist,scn:pScn,disp:pDisp};
-function cur(){const [p,a]=(location.hash.slice(1)||"list").split("/");return{p:P[p]?p:"list",a}}
+const P={list:pList,edit:pEdit,base:pBase,psa:pPsa,monitor:pMon,hist:pHist,scn:pScn,disp:pDisp};
+function cur(){const [p,a,r]=(location.hash.slice(1)||"list").split("/");if(p==="edit"&&r)SELQ=+r;return{p:P[p]?p:"list",a}}
+let SELQ=0;
 function go(h){location.hash=h}
 function render(){const {p,a}=cur();const y=scrollY;$("pg").innerHTML=P[p](a);document.querySelectorAll(".side a").forEach(x=>x.classList.toggle("act",x.dataset.p===p||(p==="edit"&&x.dataset.p==="list")));bind(p,a);if(p==="edit")scrollTo(0,y)}
 window.addEventListener("hashchange",()=>{render();scrollTo(0,0)});
 $("side").addEventListener("click",e=>{const x=e.target.closest("a[data-p]");if(x)go(x.dataset.p)});
 addEventListener("storage",e=>{if(e.key!==RS.LS)return;S=RS.load();const {p}=cur();if(["list","monitor","hist"].includes(p))render()});
+setInterval(()=>{if(RS.tick(S)){RS.save(S);toast("予約していた再販を実行しました");render()}},15000);
 function bind(p,a){
- if(p==="list")$("newRush").onclick=()=>{const id=Math.max(...S.gachas.map(g=>g.id))+1;const g=RS.mkGacha(id);g.name="TORAMI RUSH 新規"+id;g.pub=false;Object.values(g.rc).forEach(c=>c.reg=[]);S.gachas.unshift(g);save("RUSHのオリパを作成しました（ID "+id+"・全レートの初期値）");EDIT=null;go("edit/"+id)};
+ if(p==="list")$("newRush").onclick=()=>{const id=Math.max(...S.gachas.map(g=>g.id))+1;const g=RS.mkGacha(id,false,S.base);g.name="TORAMI RUSH 新規"+id;g.pub=false;S.gachas.unshift(g);save("RUSHのオリパを作成しました（ID "+id+"・レート別 初期景品入り）");EDIT=null;go("edit/"+id)};
  if(p==="edit"){const g=EDIT,c=g.rc[SEL];
   $("gName").oninput=e=>g.name=e.target.value;
   $("gCharge").onchange=e=>{g.charge=e.target.value==="1";render()};
@@ -186,13 +213,19 @@ function bind(p,a){
   document.querySelectorAll("[data-on]").forEach(x=>x.onchange=()=>{g.rc[+x.dataset.on].on=x.checked;render()});
   document.querySelectorAll("[data-rf]").forEach(x=>x.onchange=()=>{const cc=g.rc[+x.dataset.rf],k=x.dataset.k;if(k==="style")cc.style=x.value;else if(k==="tgt")cc.tgt=Math.round((+x.value||0)*10)/10;else cc[k]=Math.max(1,Math.round(+x.value||0));SEL=+x.dataset.rf;render()});
   document.querySelectorAll("[data-sel]").forEach(x=>x.onclick=()=>{SEL=+x.dataset.sel;render()});
-  document.querySelectorAll("[data-pf]").forEach(x=>x.onchange=()=>{const pr=c.reg[+x.dataset.pf],k=x.dataset.k;if(k==="card"||k==="cond")pr[k]=x.value;else pr[k]=Math.max(0,Math.round(+x.value||0));render()});
-  document.querySelectorAll("[data-pd]").forEach(x=>x.onclick=()=>{c.reg.splice(+x.dataset.pd,1);render()});
-  document.querySelectorAll("[data-add]").forEach(x=>x.onclick=()=>{c.reg.push({rank:x.dataset.add,card:"カード名を入力",cond:"PSA10",pt:SEL*({S:30,A:10,B:3,C:1,D:0.5}[x.dataset.add]||1),qty:1,no:0});render()});
+  onRegChange=()=>render();bindReg(c.reg,SEL,"pf");
+  $("ldBase").onclick=()=>{c.reg=(S.base[SEL]||[]).map(p=>({...p}));render();toast(`${fmt(SEL)}レートの登録景品を初期景品にしました（保存で確定）`)};
+  const commit=()=>{const i=S.gachas.findIndex(x=>String(x.id)===String(g.id));S.gachas[i]=JSON.parse(JSON.stringify(g))};
+  $("rsNow").onclick=()=>{commit();RS.resale(S,S.gachas.find(x=>String(x.id)===String(g.id)),SEL);save(`${fmt(SEL)}レートを再販しました（新しいBOX・第${S.boxes[g.id+":"+SEL].round}周）`,g);render()};
+  $("rsSet").onclick=()=>{const v=$("rsAt").value;if(!v){toast("日時を入れてください");return}const t=new Date(v).getTime();if(t<=Date.now()){toast("未来の日時を入れてください");return}commit();S.boxes[g.id+":"+SEL].resaleAt=t;save(`${fmt(SEL)}レートの再販を ${dt(t)} に予約しました（設定も保存）`);render()};
+  if($("rsCancel"))$("rsCancel").onclick=()=>{delete S.boxes[g.id+":"+SEL].resaleAt;save("再販の予約を取り消しました");render()};
   if($("cpBtn"))$("cpBtn").onclick=()=>{const f=+$("cpFrom").value;if(!f)return;const k=SEL/f,U=SEL/10;g.rc[f].reg.forEach(p=>c.reg.push({...p,pt:Math.max(U*3,Math.round(p.pt*k/U)*U),no:p.no?Math.min(p.no,c.N):0}));render();toast(`${fmt(f)}レートの景品をコピーしました（交換ptは×${(SEL/f).toLocaleString()}で換算）`)};
   $("shuf").onclick=()=>{c.seed=(c.seed||1)+1;render()};
   $("top").onchange=e=>{c.top=e.target.checked;render()};
-  $("gSave").onclick=()=>{const i=S.gachas.findIndex(x=>String(x.id)===String(g.id));S.gachas[i]=JSON.parse(JSON.stringify(g));Object.keys(S.boxes).forEach(k=>{if(k.startsWith(g.id+":"))delete S.boxes[k]});save("保存しました（全レートのBOXを新しい構成で作り直し）",g)}}
+  $("gSave").onclick=()=>{const i=S.gachas.findIndex(x=>String(x.id)===String(g.id));S.gachas[i]=JSON.parse(JSON.stringify(g));save("保存しました（販売中のBOXはそのまま。変更は次の再販・まだ販売していないレートから反映）",g)}}
+ if(p==="base"){const list=S.base[BSEL];onRegChange=()=>render();bindReg(list,BSEL,"bf");
+  document.querySelectorAll("[data-bsel]").forEach(x=>x.onclick=()=>{BSEL=+x.dataset.bsel;render()});
+  $("bSave").onclick=()=>save(`${fmt(BSEL)}レートの初期景品を保存しました`)}
  if(p==="psa"){
   document.querySelectorAll("[data-tf]").forEach(x=>x.onchange=()=>{const t=S.psa.tiers[+x.dataset.tf];if(x.dataset.k==="0")t[0]=Math.max(0,Math.round(+x.value||0));else t[1]=x.value.trim();S.psa.tiers.sort((a,b)=>a[0]-b[0]);S.psa.min=RS.tierMin(S.psa.tiers);save("景品の種類を保存しました");render()});
   document.querySelectorAll("[data-tdel]").forEach(x=>x.onclick=()=>{S.psa.tiers.splice(+x.dataset.tdel,1);S.psa.min=RS.tierMin(S.psa.tiers);save("削除しました");render()});
@@ -200,7 +233,8 @@ function bind(p,a){
   document.querySelectorAll("[data-fx]").forEach(x=>x.onchange=()=>{S.psa.fixed=S.psa.fixed||{};const v=x.value.trim();if(v)S.psa.fixed[x.dataset.fx]=v;else delete S.psa.fixed[x.dataset.fx];save(v?`${fmt(+x.dataset.fx)}ptを「${v}」にしました`:"固定カードを外しました");render()});}
  if(p==="monitor")$("monReset").onclick=()=>{S.boxes={};S.rounds=[];S.hist=[];S.acc={};save("BOXと履歴を初期化しました");render()};
  if(p==="scn"){document.querySelectorAll("[data-sw]").forEach(x=>x.onchange=()=>{S.scnw[+x.dataset.sw]=Math.max(0,+x.value||0)});$("scnSave").onclick=()=>{S.revFake=Math.max(0,+$("revFake").value||0);S.freezeP=Math.max(0,+$("freezeP").value||0);save("シナリオを保存しました")}}
- if(p==="disp"){$("dSave").onclick=()=>{S.notice=$("nTxt").value;save("表示設定を保存しました")};$("allReset").onclick=()=>{RS.reset();S=RS.load();RS.save(S);EDIT=null;toast("初期状態に戻しました");render()}}
+ if(p==="disp"){$("stk").onclick=()=>{S.showStock=!S.showStock;save(S.showStock?"目玉景品の残りを表示します":"目玉景品の残りを表示しません");render()};$("dSave").onclick=()=>{S.notice=$("nTxt").value;save("表示設定を保存しました")};$("allReset").onclick=()=>{RS.reset();S=RS.load();RS.save(S);EDIT=null;toast("初期状態に戻しました");render()}}
 }
 render();
+
 </script></body></html>

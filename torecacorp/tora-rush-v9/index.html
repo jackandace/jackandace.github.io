@@ -108,6 +108,9 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .ctlp{grid-column:3;grid-row:1/-1;align-self:center;position:relative;background:linear-gradient(#29262f,#19171f);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px 14px 14px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
 .ctlh{font-size:13px;font-weight:800;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12)}
 .cg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rcol{grid-column:3;grid-row:1/-1;align-self:center;display:flex;flex-direction:column;gap:14px;min-width:0}.rcol>.ctlp{align-self:stretch}
+.infop{background:linear-gradient(#29262f,#19171f);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px 12px;box-shadow:0 14px 34px rgba(0,0,0,.55);color:#fff;max-height:var(--IPH,420px);overflow:auto}
+.ipt{display:flex;gap:4px;margin-bottom:8px}.ipt button{flex:1;border:1px solid rgba(255,255,255,.18);background:transparent;color:#cfc8de;border-radius:6px;padding:5px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.ipt button.on{background:#ffd36b;color:#111;border-color:#ffd36b}
 .cb{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);border-radius:6px;color:#fff;font:800 12px/1 inherit;cursor:pointer;text-align:left}
 .cb i{font-style:normal;font-weight:900;font-size:13px;min-width:16px;text-align:center;color:#e8e0f0}
 .cb.wide{grid-column:1/-1}
@@ -140,6 +143,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .oshi{grid-column:2;grid-row:4;z-index:1;width:auto;margin-right:10px;min-height:52px;height:100%}
  .oshi .en{font-size:22px}.oshi .jp{font-size:22px}
  .waku{grid-column:1/-1;grid-row:5;z-index:1;margin:8px 10px 0}
+ .infop{display:none!important}.rcol{display:contents}
  .ctlp{grid-column:1/-1;grid-row:6;z-index:1;align-self:end;background:none;border:0;box-shadow:none;padding:0 6px 2px;margin-top:5px;border-top:1px solid rgba(255,255,255,.08)}
  .ctlh{display:none}
  .cg{grid-template-columns:repeat(5,1fr);gap:2px}
@@ -247,6 +251,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
    <div class="oshi" id="oshi" role="button" tabindex="0"><div class="cap" id="mainLbl"><b class="en">START</b><small>抽選する</small></div></div>
    <div class="glinks"><a href="#howto" data-jump="howto">遊び方・注意事項</a><a href="#howto" data-jump="howto">実績還元率</a></div>
   </div>
+  <div class="rcol" id="rcol"><div class="infop" id="infop"></div></div>
   <div class="ctlp">
    <div class="ctlh">演出設定</div>
    <div class="cg">
@@ -418,7 +423,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <tr><td>口数＝そのオリパの個数の合計</td><td>個数は<b>BOXの大きさのグループごとに3列</b>（〜5万／10万〜30万／50万〜）。高レートほど口数を少なくできる。帯の区切りは変更可</td></tr>
 <tr><td>S賞1つにキリ番</td><td>Sの<b>「隠しキリ番景品」に何個でも</b>（stgの既存項目を流用：カード・状態・キリ番・当たり演出・交換タイプ）。<b>対象レート</b>と<b>倍率</b>を追加。そのレートのBOXで同じ倍率の口1つと入れ替えるので還元率は変わらない。在庫0なら次の周からPTカードのまま</td></tr>
 <tr><td>A〜その他＝PTカード（ポイントで自動付与）</td><td><b>何かのAR／SR／SAR／PSA</b>（全RUSH共通のラインナップ。ptの高さで素体かPSAかを切り替え）。SCOREと同じptのカード（何かのカード か 固定カード）を、受け取るか 同じptに交換 を選ぶ。ラインナップは管理画面「何かのPSA」で全レートをカバーするよう自動作成</td></tr>
-<tr><td>完売で自動再販</td><td>同じ（レートごとのBOXが完売したら同じ内容で自動補充）</td></tr>
+<tr><td>完売で自動再販</td><td><b>完売したらそのレートは購入停止</b>。運営が中身を入れ替え・シャッフルして、任意のタイミングで再販（予約も可）</td></tr>
 </table>
 </div>
 <div class="card">
@@ -649,6 +654,7 @@ function paintMain(){const o=$("oshi");if(!o)return;let t,off=false;
   if(running){t='<b class="jp">押せ！</b>';off=!(step&&step.k==="wait")}
   else{t=plan&&!plan.played?'<b class="en">START</b><small>演出を再生</small>':'<b class="en">START</b><small>抽選する</small>'}
   if(!ready)off=true;
+  if(!running&&!(plan&&!plan.played)&&soldOut(rate)){t='<b class="jp">完売</b><small>再販をお待ちください</small>';off=true}
   $("mainLbl").innerHTML=t;o.classList.toggle("off",off);$("oneBtn").disabled=!running;$("skip").disabled=!running;
   $("lcdIdle").classList.toggle("off",running||!!(plan&&plan.played&&$("res").classList.contains("on")));try{paintRate()}catch(_){}}
 function hudR(){}
@@ -672,7 +678,8 @@ function idle(keepPlan){running=false;JUMP=false;stopAll();$("res").classList.re
   if(ready){setLight("dark");reels.forEach((r,i)=>{r.state="idle";r.w=0;r.home=null;r.ang=HOME[i];r.g.rotation.x=HOME[i];r.mat.map=r.tex.reel})}
   $("oIdle").classList.add("on");const can=ready&&plan;$("startBtn").style.display=can?"inline-block":"none";
   $("idleMsg").innerHTML=!ready?"3Dモデルを読み込み中…":plan?plan.idleText:"レートを選んで、下の START を押してください";
-  $("hud").textContent=plan&&!plan.played?"準備OK：STARTで演出を再生":"レートを選んで START";if(plan)plan.total=0;clearFly();setPlate(0);seq=[];idx=-1;renderPlan();paintMain()}
+  $("hud").textContent=plan&&!plan.played?"準備OK：STARTで演出を再生":"レートを選んで START";
+  if(!plan&&soldOut(rate)){$("idleMsg").innerHTML=`${fmt(rate)} coin は<b>完売</b>しました。<br>再販までお待ちください（ほかのレートは購入できます）`;$("hud").textContent="完売・再販待ち"}if(plan)plan.total=0;clearFly();setPlate(0);seq=[];idx=-1;renderPlan();paintMain()}
 $("startBtn").addEventListener("click",async()=>{if(!ready||!plan)return;audioUnlock();
   if(!seReady()){$("idleMsg").innerHTML="音を読み込み中…";for(let k=0;k<40&&!seReady();k++)await new Promise(r=>setTimeout(r,100))}$("oIdle").classList.remove("on");$("res").classList.remove("on");try{if(innerWidth<981)$("frame").scrollIntoView({behavior:"smooth",block:"start"})}catch(_){}
   if(!plan.steps.length){plan.total=0;finish();return}
@@ -723,19 +730,17 @@ let WAKU=0; // チャージ限定の挑戦枠（デモ）
 // BOX：オリパごとに1つ。景品を個数ぶん並べてシャッフル。Sはキリ番が設定されていればその番目に置く。完売したら同じ内容で自動補充（再販）
 const BOXES=STATE.boxes;const NEWS=[];const HIST=STATE.rounds;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-// BOX：レートごとに自動で1つ。生成結果（登録景品＋補完）をシャッフル → キリ番つきの登録景品はその番目に置く
-function newBox(r,prev){const g=boxOf(r).g,c=g.rc[r];const all=genOf(g,r).items.map(x=>({...x}));
-  const kir=all.filter(x=>x.t==="r"&&c.reg[x.i].no>0&&c.reg[x.i].no<=all.length).sort((a,b)=>c.reg[a.i].no-c.reg[b.i].no);const rest=shuffle(all.filter(x=>!kir.includes(x)));
-  kir.forEach(x=>rest.splice(c.reg[x.i].no-1,0,x));const kmap={};kir.forEach(x=>kmap[c.reg[x.i].no]=c.reg[x.i].card);
-  return{r,k:tk(g,r),gid:tk(g,r),round:prev?prev.round+1:1,items:rest.map(x=>x.u),meta:rest.map(x=>x.t==="r"?x.i:-1),pos:0,sold:0,paid:0,worst:0,topOut:false,max:Math.max(...rest.map(x=>x.u)),done:prev?prev.done+1:0,start:Date.now(),kiri:kir.map(x=>c.reg[x.i].no),kmap}}
+// BOX：レートごとに1つ（state.js の newBox を管理画面と共用）。完売したら再販まで買えない
+function newBox(r,prev){return RS.newBox(boxOf(r).g,r,prev)}
 function boxId(r){return boxOf(r).id}
-function getBox(r){const id=boxId(r);if(!BOXES[id])BOXES[id]=newBox(r);return BOXES[id]}
-function drawTicket(r){const id=boxId(r);let b=getBox(r);
+function getBox(r){const id=boxId(r);RS.tick(STATE);if(!BOXES[id])BOXES[id]=newBox(r);return BOXES[id]}
+function soldOut(r){try{const b=BOXES[boxId(r)];RS.tick(STATE);return !!(b&&b.status==="soldout")}catch(e){return false}}
+function drawTicket(r){const id=boxId(r);let b=getBox(r);if(b.status==="soldout")return null;
   const u=b.items[b.pos++];b.sold+=10;b.paid+=u;b.worst=Math.max(b.worst,b.paid-b.sold);if(u===b.max)b.topOut=true;
   {const a=GKSUM();a.s+=r;a.p+=u*r/10;a.n++}
-  const no=b.pos,N=b.items.length,round=b.round,reg=b.meta?b.meta[no-1]:-1;
-  if(b.pos>=b.items.length){HIST.unshift({gid:b.gid,r,round:b.round,k:b.k,ret:b.paid/b.sold,worst:b.worst/10,at:Date.now()});if(HIST.length>500)HIST.length=500;BOXES[id]=newBox(r,b)} // 完売したら自動補充
-  return{u,round,no,N,reg}}
+  const no=b.pos,N=b.items.length,round=b.round,reg=b.meta?b.meta[no-1]:-1,prize=reg>=0&&b.regs?b.regs[reg]:null;
+  if(b.pos>=b.items.length){HIST.unshift({gid:b.gid,r,round:b.round,k:b.k,ret:b.paid/b.sold,worst:b.worst/10,at:Date.now()});if(HIST.length>500)HIST.length=500;b.status="soldout";b.soldAt=Date.now()} // 完売したら販売停止（運営が再販するまで買えない）
+  return{u,round,no,N,reg,prize}}
 const man=v=>v>=10000?(v/10000).toLocaleString()+"万":fmt(v);
 // 管理画面（別タブ）で設定が変わったら、演出中でなければ読み込み直す
 addEventListener("storage",e=>{if(e.key===RS.LS&&!running){const n=document.createElement("div");n.textContent="管理画面の設定が更新されたので読み込み直します…";n.style.cssText="position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#2b6cb0;color:#fff;padding:8px 14px;border-radius:6px;z-index:99;font-size:13px";document.body.appendChild(n);setTimeout(()=>location.reload(),700)}});
@@ -786,27 +791,27 @@ function compose0(u,V,si){
 // 払い出し：1万未満はポイント自動付与。1万以上はSCOREと同じPTのPSA景品 → 在庫がなければ代替景品 → それもなければポイントのみ
 function payout(score,t){
   // 登録景品の口 → その実物カード（発送かポイント）／補完の口 → SCOREと同じptの何かのカード（発送か、同じptに交換）
-  const g=GACHAS[GK].g;if(t&&t.reg>=0&&t.reg!=null){const p=g.rc[rate].reg[t.reg];if(p)return{kind:"feat",name:p.card+" "+p.cond,rank:p.rank,prize:p}}
+  if(t&&t.prize){const p=t.prize;return{kind:"feat",name:p.card+" "+p.cond,rank:p.rank,prize:p}}
   if(score<(STATE.psa.min||0))return{kind:"coin",rank:"",name:"ポイント"};
   const v=RS.psaFor(STATE,score);if(!v)return{kind:"ptonly",rank:"",name:"ポイント"};
   const nm=RS.psaName(STATE,v);return{kind:"npsa",rank:"",v,card:nm,name:`${nm}（${fmt(v)}pt）`}}
 /* =============== プロトの操作 =============== */
 let rate=5000,last=null;
 {const qr=+new URLSearchParams(location.search).get("r");if(qr)rate=qr} // 管理画面の「プロトで遊ぶ」からレート指定で開く
-function rateLabel(x){const g=GACHAS[GK];return g.charge?{amt:"0",unit:"coin",cnt:x.l,lab:"挑戦枠"}:{amt:fmt(x.r),unit:"coin",cnt:x.l,lab:"購入レート"}}
+function rateLabel(x){const g=GACHAS[GK],so=soldOut(x.r);return g.charge?{amt:"0",unit:"coin",cnt:so?"完売":x.l,lab:"挑戦枠"}:{amt:fmt(x.r),unit:"coin",cnt:so?"完売":x.l,lab:"購入レート"}}
 function renderRates(){if(!RATES.find(x=>x.r===rate))rate=(RATES[0]||{r:5000}).r;
   $("rateBtns").innerHTML=RATES.map(x=>{const L=rateLabel(x);return`<button class="rrow" type="button" data-r="${x.r}"><span class="rd"></span><span class="am">${L.amt}<small>${L.unit}</small></span><span class="ct">${L.cnt}</span></button>`}).join("");
   $("rateSel").innerHTML=RATES.map(x=>{const L=rateLabel(x);return`<option value="${x.r}">${L.amt} coin${L.cnt?`（${L.cnt}）`:""}</option>`}).join("")}
 renderRates();
 function paintRate(){$("rateBtns").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",+b.dataset.r===rate);b.disabled=running});
   const x=RATES.find(v=>v.r===rate)||RATES[0],L=rateLabel(x);$("rsLab").textContent=L.lab;$("rsCnt").textContent=L.cnt;$("rsAmt").textContent=L.amt;$("rateSel").value=String(x.r);$("rateSel").disabled=running;$("rsel").classList.toggle("dis",running);
-  $("rnote").innerHTML=`還元率 ${(tStat(x.t).ret*100).toFixed(1)}%<br><span>BOX全体の設計値です</span>`}
+  $("rnote").innerHTML=`還元率 ${(tStat(x.t).ret*100).toFixed(1)}%<br><span>BOX全体の設計値です</span>`;try{renderInfoP()}catch(_){}}
 $("rateSel").addEventListener("change",e=>{if(running)return;rate=+e.target.value;paintRate();plan=null;$("drawOut").textContent="レートを変えました。";idle()});
 $("rateBtns").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||running)return;rate=+b.dataset.r;paintRate();plan=null;$("drawOut").textContent="レートを変えました。もう一度引いてください。";idle()});
 paintRate();
 function renderWaku(){if(!$("wakuBox"))return;$("wakuBox").style.display=GACHAS[GK].charge?"flex":"none";$("wakuN").textContent=WAKU}
 if(GACHAS[GK].charge){rate=RATES[0].r;renderRates();paintRate()}
-$("gname").textContent=GACHAS[GK].name;document.title=GACHAS[GK].name+"｜TORAMI RUSH プロト v8";
+$("gname").textContent=GACHAS[GK].name;document.title=GACHAS[GK].name+"｜TORAMI RUSH プロト v9";
 $("chargeBtn").addEventListener("click",()=>{WAKU++;renderWaku();$("drawOut").textContent="10,000円チャージ（デモ）で挑戦枠が1回分増えました。"});
 renderWaku();
 $("scnSel").innerHTML=`<option value="-1">おまかせ（出やすさの設定どおり）</option>`+SCN.map((s,i)=>`<option value="${i}">${i+1}. ${s.n}（${s.g[0]}〜${s.g[1]}ゲーム）</option>`).join("");
@@ -814,6 +819,7 @@ function fillMulSel(){const k=tblKey(rate);$("mulSel").innerHTML=TBL[k].rows.map
 function doDraw(forceTop,fixedU,quiet){const R=RATES.find(x=>x.r===rate);
   if(GACHAS[GK].charge&&!quiet&&fixedU==null){if(WAKU<=0){$("drawOut").innerHTML=$("idleMsg").innerHTML="挑戦枠がありません。チャージすると挑戦枠がもらえます（デモ）。";plan=null;return}WAKU--;renderWaku()}
   let t;if(forceTop)t={u:Math.round(tStat(R.t).max*10),demo:true};else if(fixedU!=null)t={u:fixedU,demo:true};else t=drawTicket(rate);
+  if(!t){$("drawOut").innerHTML=`${fmt(rate)} coin は<b>完売</b>しました。再販までお待ちください（ほかのレートは購入できます）`;plan=null;idle();renderRates();paintRate();renderBoxMon();if(GACHAS[GK].charge){WAKU++;renderWaku()}return}
   const si=+$("scnSel").value<0?pickScn():+$("scnSel").value;
   const c=compose(t.u,VALS[rate],si);const score=c.score;const po=payout(score,t);
   if(!t.demo&&t.u>=50)NEWS.unshift({r:rate,u:t.u,score,top:c.games.filter(g=>g.k==="wW").length,G:c.games.length,at:new Date()});
@@ -862,6 +868,19 @@ $("scnTable").innerHTML=`<tr><th>#</th><th>シナリオ</th><th>ゲーム数</th
  "白7が多めに出て長く続く","前半は紫7シングル中心、後半に白7・白7ダブル","序盤に紫7ダブル・白7ダブルが続く","紫7シングル中心で少しずつ積む","最初の数ゲームで白7ダブル、そのあと紫7で続く","最後のゲームで白7ダブル","紫7から白7へ少しずつ移る","前半は紫7、後半は白7","紫7と白7が1ゲームごとに入れ替わる","短く決着","RUSHはSCOREの半分で終了 → TOTALのあと暗転「7を狙え」→ 揃ってSCORE×2（期待度：弱・中・強・プレミア）","RUSHはSCOREの半分で終了 → 輪廻転生で復活 → SCORE×2"].map((d,i)=>`<tr><td>${i+1}</td><td><b>${SCN[i].n}</b></td><td>${SCN[i].g[0]}〜${SCN[i].g[1]}</td><td>${d}</td><td class="n">${SCNW[i]}%</td></tr>`).join("")+`<tr><td colspan="5" class="note">ゲーム数は倍率に合わせて自動で調整（最低3・最大20）。7の合計は必ず倍率ちょうど（上乗せなし）</td></tr>`;
 /* =============== 遊び方・統計 =============== */
 const STAT={};let howRate=5000;
+// 目玉景品（そのレートのS賞・A賞の登録景品）を画像で。残り（在庫数）は表示設定のスイッチ次第（弁護士確認）
+function featList(r){const g=GACHAS[GK].g;if(!g||!g.rc[r])return[];const b=BOXES[tk(g,r)];const regs=b&&b.regs?b.regs:g.rc[r].reg;
+  return regs.map((p,i)=>({p,i})).filter(x=>x.p.rank==="S"||x.p.rank==="A").map(({p,i})=>{let left=null;if(b&&b.meta){left=0;for(let k=b.pos;k<b.meta.length;k++)if(b.meta[k]===i)left++}else{const q=(g.rc[r].reg[i]||{}).qty;left=q}return{p,left}})}
+function featGrid(r,cols){const L=featList(r);if(!L.length)return`<div style="font-size:11.5px;opacity:.7">このレートの目玉景品はありません</div>`;
+  return`<div style="display:grid;grid-template-columns:repeat(${cols||3},1fr);gap:8px">${L.map(({p,left})=>`<div style="text-align:center;font-size:10.5px;line-height:1.35"><div style="position:relative"><img src="${RS.cardImg(p)}" alt="" style="width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:6px;display:block;border:1px solid rgba(255,255,255,.15)${STATE.showStock&&left===0?";filter:grayscale(1);opacity:.5":""}"><span style="position:absolute;left:4px;top:4px;background:${p.rank==="S"?"#d4a017":"#e0457b"};color:#fff;font-weight:900;font-size:10px;border-radius:4px;padding:0 5px">${p.rank}</span>${STATE.showStock?`<span style="position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;border-radius:4px;padding:0 5px">${left>0?"残り"+left:"終了"}</span>`:""}</div><div style="margin-top:3px;font-weight:700">${p.card}</div><div style="opacity:.8">${p.cond}・${fmt(p.pt)}pt</div></div>`).join("")}</div>`}
+function renderInfoP(){const el=$("infop");if(!el)return;const g=GACHAS[GK];
+  el.innerHTML=`<div class="ipt"><button type="button" data-ip="0" class="${IPT===0?"on":""}">遊び方</button><button type="button" data-ip="1" class="${IPT===1?"on":""}">注意事項</button></div><div class="ipb">${IPT===0?`
+   <div style="font-weight:800;margin-bottom:6px">目玉景品（${fmt(rate)} coin）</div>${featGrid(rate,3)}
+   <div style="font-size:11.5px;line-height:1.75;margin-top:10px">① レートを選んでSTART → 必ずRUSH（最低3連）<br>② 押せ！で7が揃うたびに累計SCOREが増える<br>③ 7が揃わなかったゲームで終了<br>④ SCOREと同じptの景品 →「受け取る」か「ptに交換」</div>
+   <a href="#howto" data-jump="howto" style="display:block;margin-top:8px;color:#ffd36b;font-size:11.5px">詳しい遊び方・7の価値 →</a>`:`
+   <div style="font-size:11px;line-height:1.7;opacity:.92"><b style="color:#ffd36b">${NOTICE}</b><br>・結果は購入した時点で決まります。演出・AUTO・一撃・スピードで結果は変わりません<br>・何かのカードの銘柄・状態は当社が選定します<br>・PTは当社が定める数値で、市場価格を示すものではありません</div>
+   <a href="#howto" data-jump="howto" style="display:block;margin-top:8px;color:#ffd36b;font-size:11.5px">注意事項をすべて見る →</a>`}</div>`}
+let IPT=0;
 function simTable(k,r){const rows=TBL[k].rows,N=rows.reduce((a,b)=>a+b[1],0);let g=0;const d=[0,0,0,0],n=30;
   for(const [m,c] of rows){const u=Math.round(m*10);for(let i=0;i<n;i++){const G=compose(u,VALS[r],pickScn()).games.length;g+=G*c/N/n;d[G<=3?0:G<=6?1:G<=10?2:3]+=c/N/n}}
   return{avgG:g,cont:g/(g+1),dist:d}}
@@ -878,8 +897,8 @@ function renderHow(){if(!RATES.find(x=>x.r===howRate))howRate=RATES[0].r;const V
   <div style="font-weight:800;margin-bottom:4px">7の価値（レート ${fmt(R.r)}）</div>
   ${["wW","wS","pW","pS"].map(k=>`<div class="rw" style="display:flex;justify-content:space-between;border-bottom:1px solid #2d2442;padding:4px 0"><span><span class="chip k-${k}">${SYM[k].n}</span> <span style="font-size:10.5px;opacity:.7">（レート×${{wW:2,wS:1,pW:0.2,pS:0.1}[k]}）</span></span><b>${fmt(V[k])} PT</b></div>`).join("")}
 
-  ${(GACHAS[GK].feat||[]).length?`<div style="font-weight:800;margin:12px 0 4px">目玉景品（各レートのBOXのどこかに入っています）</div><table style="width:100%;font-size:11.5px;border-collapse:collapse">${GACHAS[GK].feat.map(f=>`<tr style="border-bottom:1px solid #2d2442"><td style="padding:3px 0">${fmt(f.rate)}coin：${f.name}</td><td style="text-align:right">${fmt(f.pt)}PT</td><td style="text-align:right">${f.stock>0?"残り"+f.stock:'<span style="opacity:.6">終了</span>'}</td></tr>`).join("")}</table>`:""}
-  <div style="font-size:12px;line-height:1.8;margin-top:10px">・1回引くと必ずRUSH（最低3連）。<b>7が揃わなかったゲームで終了</b>します<br>・SCOREが<b>${fmt(STATE.psa.min)}未満ならポイント</b>で自動付与。それ以上は <b>SCOREと同じpt</b>（例：SCORE 225,000 → 225,000pt）の<b>${STATE.psa.tiers.filter(t=>t[1]).map(t=>t[1]).join("／")}</b>（ptの高さで種類が変わります。同じ価値の固定カードの場合もあります）になり、<b>カードを受け取る</b>か<b>そのptに交換</b>かを選べます。目玉景品（BOXのどこかに入っています）が当たった場合は目玉景品を受け取るかptかを選べます<br>・<b>AUTO</b>：押せ！を自動で押します　<b>一撃</b>：残りのゲームを飛ばしてTOTALへ　<b>スピード</b>：×1／×1.5／×2／×4（×4はボイスなし）</div>
+  <div style="font-weight:800;margin:12px 0 6px">目玉景品（レート ${fmt(R.r)}・BOXのどこかに入っています）</div>${featGrid(R.r,3)}
+  <div style="font-size:12px;line-height:1.8;margin-top:10px">・1回引くと必ずRUSH（最低3連）。<b>7が揃わなかったゲームで終了</b>します<br>・${STATE.psa.min>0?`SCOREが<b>${fmt(STATE.psa.min)}未満ならポイント</b>で自動付与。それ以上は `:""}<b>SCOREと同じpt</b>（例：SCORE 225,000 → 225,000pt）の<b>${STATE.psa.tiers.filter(t=>t[1]).map(t=>t[1]).join("／")}</b>（ptの高さで種類が変わります。同じ価値の固定カードの場合もあります）になり、<b>カードを受け取る</b>か<b>そのptに交換</b>かを選べます。目玉景品（BOXのどこかに入っています）が当たった場合は目玉景品を受け取るかptかを選べます<br>・<b>AUTO</b>：押せ！を自動で押します　<b>一撃</b>：残りのゲームを飛ばしてTOTALへ　<b>スピード</b>：×1／×1.5／×2／×4（×4はボイスなし）</div>
   <div style="font-weight:800;margin:12px 0 4px">ご注意</div>
   <ul style="font-size:11px;opacity:.9;margin:0;padding-left:16px;line-height:1.7">
   <li><b style="color:#ffd36b">${NOTICE}</b></li>
@@ -902,11 +921,13 @@ function renderNews(){const el=$("newsList");if(!el)return;el.innerHTML=NEWS.len
 function renderBoxMon(){const el=$("boxMon");if(!el)return;
   el.innerHTML=`<table class="t" style="font-size:12px;min-width:860px"><tr><th>オリパ</th><th class="n">レート</th><th class="n">周</th><th class="n">売れた口</th><th class="n">この周の還元率</th><th>S賞</th><th class="n">この周の最大持ち出し</th><th class="n">完売した周</th><th></th></tr>${RATES.map(x=>{const g=boxOf(x.r),b=getBox(x.r);const h=HIST.filter(q=>String(q.gid)===String(g.id));
     if(!b)return`<tr><td>${g.name}</td><td class="n">${fmt(x.r)}</td><td class="n">—</td><td class="n">未販売</td><td class="n">—</td><td>—</td><td class="n">—</td><td class="n">0</td><td><button class="btn" data-sim="${x.r}" type="button">100回売る</button></td></tr>`;
-    return`<tr><td>${g.name}</td><td class="n">${fmt(x.r)}</td><td class="n">${b.round}</td><td class="n">${fmt(b.pos)}／${fmt(b.items.length)}<div class="bar"><i style="width:${b.pos/b.items.length*100}%"></i></div></td><td class="n">${b.sold?(b.paid/b.sold*100).toFixed(1)+"%":"—"}</td><td>${b.topOut?'<span class="mid">排出済み</span>':"残り"}${b.kiri&&b.kiri.length?`<div class="note">キリ番 ${b.kiri.join("・")}番目</div>`:""}</td><td class="n">${fmt(b.worst/10)}口<div class="note">${fmt(b.worst/10*x.r)}PT</div></td><td class="n">${b.done}${b.done?`<div class="note">直近 ${(h[0]?h[0].ret*100:0).toFixed(1)}%</div>`:""}</td><td><button class="btn" data-sim="${x.r}" type="button">100回売る</button></td></tr>`}).join("")}</table>`}
+    return`<tr><td>${g.name}</td><td class="n">${fmt(x.r)}</td><td class="n">${b.round}</td><td class="n">${fmt(b.pos)}／${fmt(b.items.length)}<div class="bar"><i style="width:${b.pos/b.items.length*100}%"></i></div></td><td class="n">${b.sold?(b.paid/b.sold*100).toFixed(1)+"%":"—"}</td><td>${b.topOut?'<span class="mid">排出済み</span>':"残り"}${b.kiri&&b.kiri.length?`<div class="note">キリ番 ${b.kiri.join("・")}番目</div>`:""}</td><td class="n">${fmt(b.worst/10)}口<div class="note">${fmt(b.worst/10*x.r)}PT</div></td><td class="n">${b.done}${b.done?`<div class="note">直近 ${(h[0]?h[0].ret*100:0).toFixed(1)}%</div>`:""}</td><td>${b.status==="soldout"?`<span class="mid">完売・再販待ち</span>${b.resaleAt?`<div class="note">予約 ${new Date(b.resaleAt).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</div>`:""}`:`<button class="btn" data-sim="${x.r}" type="button">100回売る</button>`}</td></tr>`}).join("")}</table>`}
 $("boxMon").addEventListener("click",e=>{const r=+e.target.dataset.sim;if(!r)return;for(let i=0;i<100;i++)drawTicket(r);saveState();renderBoxMon();renderRet()});
-$("simAll").addEventListener("click",()=>{RATES.forEach(x=>{const n=getBox(x.r).items.length;for(let i=0;i<n;i++)drawTicket(x.r)});saveState();renderBoxMon();renderRet();$("simMsg").textContent="全レートを1周分ずつ売りました（完売した周は同じ内容で自動補充）"});
+$("simAll").addEventListener("click",()=>{RATES.forEach(x=>{const b=getBox(x.r),n=b.items.length-b.pos;for(let i=0;i<n;i++)drawTicket(x.r)});saveState();renderBoxMon();renderRet();renderRates();paintRate();$("simMsg").textContent="全レートを売り切りました（完売したレートは、管理画面で再販するまで買えません）"});
 function renderFeat(){}
 renderBoxMon();renderNews();
+{const rc=$("rcol"),cp=document.querySelector(".ctlp");rc.insertBefore(cp,rc.firstChild)}
+$("infop").addEventListener("click",e=>{const b=e.target.closest("[data-ip]");if(b){IPT=+b.dataset.ip;renderInfoP()}});renderInfoP();
 /* =============== 仕様タブ：シミュレーション（その場で計算） =============== */
 function renderSpecSim(){const el=$("specSim");if(!el)return;
   el.innerHTML=`<table class="t" style="font-size:12px;min-width:860px"><tr><th>オリパ（レート）</th><th class="n">口数</th><th class="n">還元率</th><th class="n">白7率</th><th class="n">最大</th><th class="n">平均ゲーム数</th><th class="n">平均継続率</th><th class="n">3連</th><th class="n">4〜6連</th><th class="n">7〜10連</th><th class="n">11連以上</th></tr>${RATES.map(x=>{const k=x.t,st=tStat(k),s2=simTable(k,x.r);return`<tr><td><b>${boxOf(x.r).name}</b></td><td class="n">${fmt(st.N)}</td><td class="n">${(st.ret*100).toFixed(1)}%</td><td class="n">${(st.w7*100).toFixed(0)}%</td><td class="n">${mulTxt(st.max)}</td><td class="n">${s2.avgG.toFixed(2)}</td><td class="n">${(s2.cont*100).toFixed(1)}%</td>${s2.dist.map(v=>`<td class="n">${(v*100).toFixed(1)}%</td>`).join("")}</tr>`}).join("")}</table>`}
