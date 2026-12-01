@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>【TORA】虎拳アタックRUSH 要件定義書（実装用・v10）</title>
+<style>
+:root{--tx:#1a202c;--sub:#4a5568;--mut:#718096;--line:#e2e8f0;--bg:#f7fafc;--pur:#6b46c1;--pur2:#faf5ff;--red:#c53030;--grn:#2f855a;--org:#c05621}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"system-ui","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;font-size:14px;line-height:1.72}
+.wrap{max-width:960px;margin:0 auto;padding:22px 16px 40px}
+header{background:linear-gradient(135deg,#2d1b4e,#5b2a86);color:#fff;border-radius:14px;padding:22px 20px;margin-bottom:16px}
+header h1{margin:0 0 6px;font-size:23px;line-height:1.4}header p{margin:0;opacity:.88;font-size:13px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:13.5px}.toc a{color:var(--pur);text-decoration:none}.toc ol{margin:4px 0 0;padding-left:22px;columns:2}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 18px 12px;margin-bottom:16px}
+h2{font-size:19px;margin:0 0 10px;display:flex;gap:8px;align-items:center}h2 .n{background:var(--pur);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px}
+h3{font-size:15.5px;margin:16px 0 6px;border-left:4px solid var(--pur);padding-left:8px}h4{font-size:14px;margin:12px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0}th,td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}th{background:#f7fafc;font-size:12px;color:var(--sub)}td.n,th.n{text-align:right;white-space:nowrap}
+.key{background:var(--pur2);border:1px solid #d6bcfa;border-radius:10px;padding:11px 14px;margin:10px 0}.key b{color:var(--pur)}
+.warn{background:#fffaf0;border:1px solid #fbd38d;border-radius:10px;padding:10px 14px;margin:10px 0}
+.ng{background:#fff5f5;border:1px solid #feb2b2;border-radius:10px;padding:10px 14px;margin:10px 0}
+.ok{background:#f0fff4;border:1px solid #9ae6b4;border-radius:10px;padding:10px 14px;margin:10px 0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}.steps li{counter-increment:s;position:relative;padding:6px 0 6px 38px;border-bottom:1px dashed var(--line)}.steps li:before{content:counter(s);position:absolute;left:0;top:7px;width:26px;height:26px;border-radius:50%;background:var(--pur);color:#fff;text-align:center;font-weight:700;line-height:26px;font-size:13px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px}.flow span{background:#edf2f7;border-radius:6px;padding:4px 9px}.flow i{color:var(--mut);font-style:normal}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;background:#e9d8fd;color:#44337a;white-space:nowrap}.tag.o{background:#feebc8;color:#7b341e}.tag.r{background:#fed7d7;color:#822727}.tag.g{background:#c6f6d5;color:#22543d}
+pre{background:#1a202c;color:#e2e8f0;border-radius:8px;padding:10px 12px;font-size:11.5px;line-height:1.55;overflow:auto;white-space:pre-wrap;word-break:break-all}
+code{background:#edf2f7;border-radius:4px;padding:0 4px;font-size:12px}
+ul,ol{margin:4px 0 8px;padding-left:22px}li{margin:2px 0}
+.id{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--pur);font-weight:700;white-space:nowrap}
+footer{text-align:center;font-size:12px;color:var(--mut);margin-top:18px}
+@media print{body{background:#fff;font-size:11.5px}.wrap{padding:0;max-width:none}section{border:none;padding:6px 0}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pb{page-break-before:always}tr{break-inside:avoid}pre{white-space:pre-wrap}.toc ol{columns:2}h2{break-after:avoid}}
+</style></head><body><div class="wrap">
+<header><h1>【TORA】虎拳アタックRUSH（TORAMI RUSH）要件定義書</h1><p>実装用・v10準拠／依頼先：睦宮さん／作成：パレットグループ トレカ商事カンパニー　2026年12月1日<br>対象：既存TORAオリパ（Next.js on Vercel＋Supabase）への追加実装。本書どおりに実装すると、動くプロト v10 と同じ完成度になることを目的に書いています。</p></header>
+
+<div class="toc"><b>目次</b><ol>
+<li><a href="#s0">この文書の使い方・進め方（22人日の配分）</a></li>
+<li><a href="#s1">前提・既存システムとの接点</a></li>
+<li><a href="#s2">用語・定数（初期値）</a></li>
+<li><a href="#s3">機能一覧（要件ID）</a></li>
+<li><a href="#s4">データモデル（DDL案）</a></li>
+<li><a href="#s5">サーバー処理仕様（生成・購入・SCORE・払い出し・再販）</a></li>
+<li><a href="#s6">管理画面 要件</a></li>
+<li><a href="#s7">フロント 要件（一覧・確認・プレイ画面）</a></li>
+<li><a href="#s8">演出・再生エンジン 要件</a></li>
+<li><a href="#s9">素材・設定化</a></li>
+<li><a href="#s10">非機能要件</a></li>
+<li><a href="#s11">受け入れ条件</a></li>
+<li><a href="#s12">検証・チューニング計画（Phase 2）</a></li>
+<li><a href="#s13">未確定・差し替え予定</a></li>
+<li><a href="#s14">付録：プロトのソース対応・APIサンプル</a></li>
+</ol></div>
+
+<!-- ============ 0 ============ -->
+<section id="s0"><h2><span class="n">0</span>この文書の使い方・進め方</h2>
+<div class="key"><b>方針：</b>AIエージェント（Claude Code 等）をフル活用し、<b>「形になる」までを最短</b>で作り、残りの工数を<b>チューニングと検証</b>に使う。プロト v10 のソース（同梱／GitHub Pages）は「動く仕様書」として、そのまま移植して構いません。</div>
+<h3>0-1. 工数の配分案（22人日）</h3>
+<table><tr><th>Phase</th><th>内容</th><th class="n">目安</th><th>成果物</th></tr>
+<tr><td><b>P0 準備</b></td><td>本書とプロトの読み込み、既存テーブル（gift／point_history／box／gacha_log）との接続点の確認、ブランチ・stg環境の用意</td><td class="n">1日</td><td>接続点の確認メモ（本書1-2の表を埋める）</td></tr>
+<tr><td><b>P1 形作り（AIエージェント主導）</b></td><td>①DDL＋BOX生成＋購入API（5章）→ ②管理画面（6章）→ ③フロント（プロトの再生エンジンを移植、7〜8章）。各ステップごとにstgへデプロイして動かす</td><td class="n">8日</td><td>stgで「管理画面で作る → 一覧 → 確認 → プレイ → 受け取り」が一通り通る</td></tr>
+<tr><td><b>P2 チューニング・検証</b></td><td>12章の検証（生成の統計、還元率の一致、同時購入、再販、演出の違和感、SP実機）、素材差し替え、文言差し替え（弁護士確認後）</td><td class="n">10日</td><td>12章のチェック表が全て✓、stgでの入江さん確認</td></tr>
+<tr><td><b>予備</b></td><td>素材の再納品（ゆうぽんさん）に伴う調整、本番反映</td><td class="n">3日</td><td>本番反映</td></tr></table>
+<h3>0-2. AIエージェントに渡す単位（推奨）</h3>
+<ol>
+<li><b>DB＋生成ロジック</b>：4章のDDLと5-1〜5-3を渡し、<code>gen / regCheck / newBox</code> を TypeScript に移植。プロトの <code>state.js</code> と同じ入力で同じ出力になる単体テストを先に書く（5-1-6に検証値）</li>
+<li><b>購入API</b>：5-4。Postgres 関数（RPC）で原子性を担保。負荷テスト用のスクリプトも同時に作らせる</li>
+<li><b>SCORE組み立て</b>：5-5。プロトの <code>compose / compose0 / SCN / REACH</code> をサーバー側に移植</li>
+<li><b>管理画面</b>：6章。既存の管理コンソール（stg: tora-staging-console）に画面を追加。admin.html の見た目・項目をそのまま再現</li>
+<li><b>フロント</b>：7〜8章。プロト index.html の再生エンジン（three.js＋WebAudio＋映像パーツ）を <b>1つの自己完結コンポーネント</b>として移植。結果データはAPIから受け取るだけにする</li>
+<li><b>cron・集計・履歴</b>：5-8、5-9</li></ol>
+<div class="warn">プロトは<b>すべてブラウザ内（localStorage）</b>で動くモックです。本番では「BOX生成・購入・抽選・SCORE組み立て・払い出し・再販」は<b>必ずサーバー側</b>で行ってください。フロントは結果を再生するだけで、演出・AUTO・一撃・速度で結果は変わりません。</div>
+<h3>0-3. 参照物</h3>
+<table><tr><th>物</th><th>場所</th></tr>
+<tr><td>動くプロト v10（一覧→確認→プレイ）</td><td>https://jackandace.github.io/torecacorp/tora-rush-v10/front.html</td></tr>
+<tr><td>プレイ画面</td><td>https://jackandace.github.io/torecacorp/tora-rush-v10/index.html#play</td></tr>
+<tr><td>管理画面モック</td><td>https://jackandace.github.io/torecacorp/tora-rush-v10/admin.html</td></tr>
+<tr><td>v9 実装仕様書・運用説明書（ロジックの背景説明）</td><td>Jira KAN-811 添付 zip（01_仕様書／02_運用説明書／03_プロト一式）。本書は v9 仕様書を実装粒度まで細かくし、v10 のUI変更を反映したものです</td></tr>
+<tr><td>プロトのソース（v10）</td><td>GitHub <code>jackandace/jackandace.github.io</code> の <code>torecacorp/tora-rush-v10/</code>（index.html／state.js／admin.html／front.html／v／se／model／art）</td></tr></table>
+</section>
+
+<!-- ============ 1 ============ -->
+<section id="s1"><h2><span class="n">1</span>前提・既存システムとの接点</h2>
+<h3>1-1. 構成</h3>
+<ul><li>フロント・管理：Next.js（Vercel）。サーバーアクション／Route Handler を使用</li>
+<li>DB・認証：Supabase（Postgres・Auth・Storage）。本番は XLARGE（最大240接続）</li>
+<li>検証環境：stg フロント <code>tora-staging-frontend.vercel.app</code>、stg 管理 <code>tora-staging-console.vercel.app</code>。<b>本番には触らず、stgで作って確認</b></li>
+<li>定期処理：Vercel Cron（1分間隔が取れない場合は5分間隔）または Supabase pg_cron</li></ul>
+<h3>1-2. 既存テーブル・処理との接続点（P0で確認して埋める）</h3>
+<table><tr><th>既存</th><th>RUSHでの使い方</th><th>確認すること</th></tr>
+<tr><td><code>box</code>（ガチャ）</td><td>RUSHオリパも box の1行として作る。<code>effect_type='rush'</code>（または同等のフラグ）を追加。名前・カテゴリ・ヘッダー画像・公開・消費タイプ（ポイント／課金額消費）は既存の列を使う</td><td>一覧APIで effect_type を返せるか。「ポイント消費量・残数・10連/100連」の列はRUSHでは未使用でよいか</td></tr>
+<tr><td>ユーザーのポイント残高・<code>point_history</code></td><td>購入時にレート分を減算（既存のガチャ購入と同じ経路）。pt交換時に加算（既存の gift 交換と同じ経路）</td><td>残高更新の関数名・ロック方法。<code>/api/points</code> のキャッシュ有無</td></tr>
+<tr><td><code>gift</code>（獲得景品）</td><td>RUSHの獲得景品は gift に1行作る（<code>exchangeable_point</code>＝SCORE、画像・名前・賞）。発送＝既存の発送依頼（<code>delivery</code>）、pt交換＝既存の交換（<code>point_history_id</code> を立てる）</td><td>gift の必須列（card_id／box_id／rank 等）。「何かのカード」のようにカードDBに無い景品を gift に入れられるか（無理なら <code>rush_filler_card</code> を参照する列を足す）</td></tr>
+<tr><td><code>gacha_log</code></td><td>既存の履歴画面に出すなら1行作る（任意）。RUSH固有の履歴は <code>rush_draw</code> に持つ</td><td>履歴画面がRUSHを表示できるか（表示しないなら不要）</td></tr>
+<tr><td>課金チャージ型（挑戦枠）</td><td>GOLD（チャージ限定）RUSHは既存の「課金額消費」と挑戦枠の仕組みをそのまま使う</td><td>挑戦枠の消費API</td></tr>
+<tr><td>管理コンソール</td><td>既存のオリパ一覧・編集画面にRUSH用のタブ・画面を追加</td><td>画面の追加方法（ルーティング・権限）</td></tr></table>
+<div class="warn">本書の列名・テーブル名は<b>案</b>です。既存の命名規則に合わせて読み替えてください。ただし<b>4章のデータの持ち方（スナップショット・口の並び・周・状態）は変えないでください</b>。</div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2"><h2><span class="n">2</span>用語・定数（初期値）</h2>
+<table><tr><th>用語</th><th>意味・値</th></tr>
+<tr><td>レート <span class="id">ALLR</span></td><td>1回の購入額（coin）。<b>500／1,000／2,000／3,000／5,000／10,000／20,000／30,000／50,000／100,000／200,000／300,000／500,000／750,000／1,000,000</b> の15段階（固定）</td></tr>
+<tr><td>u（口の倍率）</td><td>倍率を×0.1単位の整数で持つ。u=3 は ×0.3、u=300 は ×30。<b>SCORE ＝ u × レート ÷ 10</b>（常に整数）</td></tr>
+<tr><td>7の価値 <span class="id">U7</span></td><td>紫7シングル pS＝1、紫7ダブル pW＝2、白7シングル wS＝10、白7ダブル wW＝20（u単位）。金額は レート×0.1／0.2／1／2</td></tr>
+<tr><td>最低連数 <span class="id">UMIN</span></td><td>3（最低3ゲーム＝紫7シングル×3）。u&lt;3 の口は存在しない</td></tr>
+<tr><td>最大ゲーム数</td><td>20</td></tr>
+<tr><td>補完の倍率候補 <span class="id">TIERU</span></td><td>{3,5,10,20,30,50,100,200,300,500,1000}（u）＝×0.3〜×100</td></tr>
+<tr><td>荒さ <span class="id">STYLES</span></td><td>マイルド cap=50（×5まで）／通常 cap=100（×10）／荒め cap=200（×20）／極 cap=最大倍率×10</td></tr>
+<tr><td>レート別の初期値 <span class="id">defRate</span></td><td>〜50,000：口数1,000・希望97.5%・最大倍率×30・通常<br>100,000〜300,000：口数100・希望98%・最大倍率×10・通常<br>500,000〜：口数50・希望101%・最大倍率×5・極<br>共通：販売ON・「最大倍率の口を必ず入れる」ON・seed=1</td></tr>
+<tr><td>GOLD（チャージ限定）</td><td>レート5,000のみ、希望99%、購入0coin、挑戦枠を1消費</td></tr>
+<tr><td>何かのカードの帯 <span class="id">rush_filler_tier</span></td><td>0pt〜「何かのR」／1,000〜「何かのAR」／3,000〜「何かのSR」／5,000〜「何かのSAR」／10,000〜「何かのPSA」。名前が空の帯はポイントのみ（発送不可）</td></tr>
+<tr><td>シナリオ出やすさ <span class="id">scnw</span></td><td>12種：[10,10,10,10,10,10,10,10,10,10,6,6]（重み。合計で割って確率）</td></tr>
+<tr><td>ガセ逆転率 <span class="id">rev_fake_pct</span></td><td>12（%）</td></tr>
+<tr><td>フリーズ率 <span class="id">freeze_pct</span></td><td>25（%）：ダブル揃いの前に暗転＋心音</td></tr>
+<tr><td>期待度の配分</td><td>成功時 弱10／中30／強40／プレミア20（%）、失敗（ガセ）時 60／32／8／0</td></tr>
+<tr><td>在庫表示 <span class="id">show_stock</span></td><td>false（弁護士確認後に切替）</td></tr>
+<tr><td>注意書き（初期文）</td><td>「表示している還元率は、BOX全体（1周分）の設計値です。BOXはレートごとに用意し、販売開始時に全口をシャッフルしています。販売中のBOXでは上位の景品がすでに排出されている場合があります。一部の景品は、キリ番（決まった順番）で排出されます。完売したレートは、再販まで購入できません。」</td></tr>
+<tr><td>保有コイン表示</td><td>プレイ画面右上。本番は<b>既存のユーザー保有pt</b>を表示（プロトはデモ残高）</td></tr></table>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3"><h2><span class="n">3</span>機能一覧（要件ID）</h2>
+<table><tr><th>ID</th><th>機能</th><th>章</th><th>優先</th></tr>
+<tr><td class="id">F-01</td><td>RUSHオリパの作成・編集（レート別設定・景品登録・自動補完・判定）</td><td>6-2</td><td>必須</td></tr>
+<tr><td class="id">F-02</td><td>BOX生成（希望還元率から口の並びを生成、seedで再現、シャッフル、キリ番、スナップショット）</td><td>5-1〜5-3</td><td>必須</td></tr>
+<tr><td class="id">F-03</td><td>購入・抽選（原子的、冪等、完売判定、コイン減算）</td><td>5-4</td><td>必須</td></tr>
+<tr><td class="id">F-04</td><td>SCOREの組み立て（7の構成・シナリオ・逆転・ガセ・フリーズ）</td><td>5-5</td><td>必須</td></tr>
+<tr><td class="id">F-05</td><td>払い出し（登録景品／何かのカード／固定カード）と受け取り（発送／pt交換）</td><td>5-6, 5-7</td><td>必須</td></tr>
+<tr><td class="id">F-06</td><td>完売・再販・再販予約（cron）</td><td>5-8</td><td>必須</td></tr>
+<tr><td class="id">F-07</td><td>レート別 初期景品（新規作成時にコピー）</td><td>6-3</td><td>必須</td></tr>
+<tr><td class="id">F-08</td><td>何かのカード（帯・固定カード）設定</td><td>6-4</td><td>必須</td></tr>
+<tr><td class="id">F-09</td><td>BOXモニター・当選履歴（CSV）</td><td>6-5, 6-6</td><td>必須</td></tr>
+<tr><td class="id">F-10</td><td>共通設定（シナリオ出やすさ・ガセ率・フリーズ率・注意書き・在庫表示）</td><td>6-7</td><td>必須</td></tr>
+<tr><td class="id">F-11</td><td>一覧カード → プレイ前のご確認（重要事項・排出カードリスト）→ プレイ画面</td><td>7-1, 7-2</td><td>必須</td></tr>
+<tr><td class="id">F-12</td><td>プレイ画面（SP：フレームなし全画面／PC：フレームあり）、レート±、前回レート保持、保有コイン、下段ボタン</td><td>7-3〜7-6</td><td>必須</td></tr>
+<tr><td class="id">F-13</td><td>演出再生エンジン（映像パーツ・3Dリール・音・速度・一撃・オート・フリーズ・逆転）</td><td>8</td><td>必須</td></tr>
+<tr><td class="id">F-14</td><td>結果画面・受け取り選択・ガイド（遊び方・注意事項・7の価値・目玉景品）</td><td>7-7, 7-8</td><td>必須</td></tr>
+<tr><td class="id">F-15</td><td>GOLD（チャージ限定・挑戦枠）</td><td>7-9</td><td>必須（既存流用）</td></tr>
+<tr><td class="id">F-16</td><td>素材・タイミングの設定化（映像／音／リールの差し替え）</td><td>9</td><td>必須（構造のみ）</td></tr>
+<tr><td class="id">F-17</td><td>演出中の離脱からの復帰（結果の再表示）</td><td>10</td><td>必須</td></tr></table>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4" class="pb"><h2><span class="n">4</span>データモデル（DDL案）</h2>
+<p>Supabase（Postgres）。列名は案。<code>numeric</code> は整数で足りる所は <code>integer/bigint</code> で可。<b>RLS</b>：rush_* は管理者のみ書き込み。ユーザーは <code>rush_draw</code> の自分の行のみ読める。購入は RPC（SECURITY DEFINER）経由のみ。</p>
+<pre>-- 既存 box への追加
+alter table box add column effect_type text not null default 'normal'; -- 'normal' | 'rush'
+
+-- レート別の設定（オリパ×レートで1行。15行を作成時に生成）
+create table rush_rate_config (
+  box_id      bigint not null references box(id) on delete cascade,
+  rate        integer not null,                 -- 500..1000000（ALLRのいずれか）
+  on_sale     boolean not null default true,    -- 販売
+  slots       integer not null,                 -- 口数 N（1..100000）
+  target_rtp  numeric(5,1) not null,            -- 希望還元率 %（0.1刻み、上限102.0）
+  max_mult    integer not null,                 -- 最大倍率（整数、1..100）
+  style       text not null default 'normal',   -- mild | normal | rough | extreme
+  top_slot    boolean not null default true,    -- 最大倍率の口を必ず1つ入れる
+  seed        integer not null default 1,       -- 補完のシャッフル用（「シャッフルし直す」で+1）
+  updated_at  timestamptz not null default now(),
+  primary key (box_id, rate)
+);
+
+-- レート別の登録景品（S〜D賞）
+create table rush_rate_prize (
+  id          bigserial primary key,
+  box_id      bigint not null references box(id) on delete cascade,
+  rate        integer not null,
+  sort        integer not null default 0,
+  rank        text not null,                    -- S|A|B|C|D
+  card_id     bigint null,                      -- 既存カードDB参照（任意）
+  card_name   text not null,
+  cond        text not null default '',         -- 状態（PSA10／美品 等）
+  pt          integer not null,                 -- 交換pt（=この口のSCORE）
+  qty         integer not null default 1,       -- 個数
+  kiri_no     integer null,                     -- キリ番（1..slots）。あれば qty=1
+  image_url   text null,
+  hit_effect  text null, exchange_type text null -- 既存の「当たり演出」「交換タイプ」を流用
+);
+create index on rush_rate_prize(box_id, rate);
+
+-- レート別 初期景品（新規作成時に rush_rate_prize へコピー）
+create table rush_base_prize ( like rush_rate_prize including all ); -- box_id は不要（null 可にする）
+
+-- 何かのカードの帯
+create table rush_filler_tier ( min_pt integer primary key, name text not null default '' );
+insert into rush_filler_tier values (0,'何かのR'),(1000,'何かのAR'),(3000,'何かのSR'),(5000,'何かのSAR'),(10000,'何かのPSA');
+-- ptごとの固定カード（そのptの補完をこのカードにする）
+create table rush_fixed_card ( pt integer primary key, card_id bigint null, card_name text not null, image_url text null );
+
+-- 共通設定（1行）
+create table rush_setting (
+  id smallint primary key default 1,
+  scenario_weights integer[] not null default '{10,10,10,10,10,10,10,10,10,10,6,6}',
+  rev_fake_pct integer not null default 12,
+  freeze_pct   integer not null default 25,
+  notice       text not null,
+  show_stock   boolean not null default false
+);
+
+-- BOX（オリパ×レート×周）
+create table rush_box (
+  id            bigserial primary key,
+  box_id        bigint not null references box(id),
+  rate          integer not null,
+  round         integer not null default 1,     -- 周
+  status        text not null default 'selling',-- selling | soldout
+  slots         integer not null,               -- 口数
+  items_u       smallint[] not null,            -- 口の並び（u）。長さ=slots。シャッフル済み・キリ番差し込み済み
+  items_prize   smallint[] not null,            -- 各口の登録景品index（prizes_snapshot の添字）。補完は -1
+  prizes_snapshot jsonb not null,               -- 生成時の rush_rate_prize の写し [{rank,card_name,cond,pt,image_url,card_id,kiri_no}]
+  config_snapshot jsonb not null,               -- 生成時の設定 {slots,target_rtp,max_mult,style,top_slot,seed}
+  confirmed_rtp numeric(6,3) not null,          -- Σu/(slots*10)
+  pos           integer not null default 0,     -- 売れた口数（次に売る口の添字）
+  sold_coin     bigint not null default 0,
+  paid_pt       bigint not null default 0,
+  created_at    timestamptz not null default now(),
+  soldout_at    timestamptz null,
+  resale_at     timestamptz null                -- 再販予約（完売BOXのみ）
+);
+create unique index rush_box_live on rush_box(box_id, rate) where status='selling'; -- 販売中は1つ
+
+-- 購入（抽選結果）
+create table rush_draw (
+  id          bigserial primary key,
+  user_id     uuid not null,
+  box_id      bigint not null, rate integer not null,
+  rush_box_id bigint not null references rush_box(id),
+  round       integer not null, no integer not null, -- 何周目の何口目（1始まり）
+  u           integer not null, score integer not null,
+  prize_type  text not null,                    -- registered | filler | fixed | ptonly
+  prize_json  jsonb not null,                   -- {rank,card_name,cond,pt,image_url,card_id}
+  play_json   jsonb not null,                   -- 5-5 の結果 {scenario, games[], miss, rev, freeze[]}
+  gift_id     bigint null,                      -- 既存 gift に作った行
+  receive     text not null default 'pending',  -- pending | ship | point
+  idem_key    text not null unique,             -- 冪等キー（クライアント生成 UUID）
+  created_at  timestamptz not null default now()
+);
+create index on rush_draw(user_id, created_at desc);
+create index on rush_draw(rush_box_id, no);</pre>
+<div class="key"><b>スナップショットの原則：</b>販売中のBOXは <code>items_u / items_prize / prizes_snapshot / config_snapshot</code> だけを見る。設定（rush_rate_config／rush_rate_prize）を変えても販売中のBOXは変わらない。次の再販（または最初の購入）で反映。</div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5" class="pb"><h2><span class="n">5</span>サーバー処理仕様</h2>
+
+<h3>5-1. BOX生成 <span class="id">gen(config, prizes)</span>（プロト state.js <code>gen()</code>）</h3>
+<p>入力：レート r、設定 c（slots=N, target_rtp, max_mult, style, top_slot, seed）、登録景品 reg[]。出力：口の配列 items[{u, type:'r'|'f', prize_index}]、エラー配列、確定還元率。</p>
+<h4>5-1-1. 乱数（seed付き・再現可能）</h4>
+<pre>// mulberry32。プロトと同じ結果にするため、このままの式で実装する（32bit演算）
+function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a>>>15, 1|a); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t;
+  return ((t ^ t>>>14)>>>0) / 4294967296; } }
+// 生成に使う seed は  c.seed*7919 + r</pre>
+<h4>5-1-2. 登録景品のチェック <span class="id">regCheck(r, c, p)</span>（A案）</h4>
+<table><tr><th>条件</th><th>NGメッセージ（管理画面に表示）</th></tr>
+<tr><td>pt &gt; 0</td><td>交換ptを入力</td></tr>
+<tr><td>pt が (r/10) の倍数</td><td>「{r/10}pt刻みにしてください（SCOREはレート×0.1刻み）」</td></tr>
+<tr><td>u = pt/(r/10) ≥ 3</td><td>「最小 {r×0.3}pt（最低3連のため）」</td></tr>
+<tr><td>u ≤ max_mult×10</td><td>「最大倍率×{max}（{r×max}pt）を超えています」</td></tr>
+<tr><td>kiri_no は 1〜slots</td><td>「キリ番は1〜{slots}」</td></tr>
+<tr><td>kiri_no あり → qty=1</td><td>「キリ番の景品は個数1」</td></tr></table>
+<p>NGの景品は<b>生成に入れない</b>（スキップ）。管理画面では行ごとに判定を表示し、NGがある状態では保存不可（6-2）。</p>
+<h4>5-1-3. 生成手順</h4>
+<ol class="steps">
+<li><b>目標合計</b> R0 = round(N × 10 × target_rtp / 100)（u単位）。maxU = max_mult×10</li>
+<li>OKの登録景品を qty 分だけ口にする：u = round(pt / (r/10))、type='r'、prize_index=i。regN（個数合計）、regU（u合計）</li>
+<li>M = N − regN、R = R0 − regU。<b>M &lt; 0 → エラー「登録景品の個数が口数を超えています」</b>で終了</li>
+<li>top_slot=ON かつ M&gt;0 かつ items に u=maxU の口が無ければ、補完で u=maxU の口を1つ追加（M−1、R−maxU）</li>
+<li>M=0 なら完了（fin へ）</li>
+<li>R &lt; 3×M → エラー「希望還元率が低すぎます（登録景品だけで x%）」。R=3×M として続行（結果は表示用）</li>
+<li>cap = min(maxU, STYLES[style].cap)。mu = R/M。<b>mu &gt; cap×0.6 の間 cap = min(maxU, cap×2)</b>（平均が高いときは上限を広げる）</li>
+<li>R &gt; maxU×M → エラー「希望還元率が高すぎます（最大倍率の範囲で作れません）」。R=maxU×M として続行</li>
+<li>候補 T = TIERU のうち ≤cap のもの。cap が T に無ければ T に cap を追加</li>
+<li>重み w(u)=u^(−a)。平均 mean(a)=Σ(w·u)/Σw が mu になる a を二分探索（lo=−4, hi=8, 60回。mean(m)&gt;mu なら lo=m、それ以外 hi=m）。a=(lo+hi)/2</li>
+<li>各候補の重みを w_i = u_i^(−a) × (0.8 + 0.4×rnd()) でゆらし、正規化。cnt_i = floor(w_i × M)。余り left = M − Σcnt は「w_i×M の小数部が大きい順」に1ずつ配る</li>
+<li>補完配列 fil = 各候補を cnt_i 個ずつ並べる（候補順）</li>
+<li><b>合計を R にぴったり合わせる</b>：diff = R − Σfil。diff≠0 の間（最大20,000回）：j=floor(rnd()×fil.length)、u=fil[j]、ti=T内の位置。diff&gt;0 なら1つ上の候補 nu（nu−u ≤ diff のとき置換）、diff&lt;0 なら1つ下（u−nu ≤ −diff のとき置換）。3,000回を超えたら、fil の中で x+diff が [3, cap] に入る最初の口 x に diff を足して終了</li>
+<li>fil を type='f' の口として items に追加 → fin</li>
+<li><b>fin</b>：tot=Σu、confirmed_rtp = tot/(N×10)、regN、fillN、max=max(u)/10 を返す</li></ol>
+<h4>5-1-4. 保存不可の条件（管理画面のバリデーション）</h4>
+<ul><li>5-1-3 のエラーがある（個数超過・低すぎ・高すぎ）</li><li>target_rtp &gt; 102.0</li><li>|target_rtp − confirmed_rtp×100| &gt; 0.5</li><li>登録景品にNG（5-1-2）がある</li></ul>
+<h4>5-1-5. 全レート1周完売時の還元率 <span class="id">allRet</span></h4>
+<p>Σ(tot_r × r/10) ÷ Σ(N_r × r)（販売ONのレートのみ）。管理画面の一覧・編集①の表の下に表示。</p>
+<h4>5-1-6. 移植の検証値（単体テスト）</h4>
+<p>プロトの <code>state.js</code> を Node で読み込み、同じ入力（defRate／defBase／seed=1）で <code>gen()</code> を呼んだ結果（items の u の多重集合・tot・ret）が、移植版と<b>完全一致</b>すること。少なくとも r=1,000／5,000／100,000／1,000,000 の4レートと、seed=1〜5、style 4種で比較する。</p>
+
+<h3>5-2. BOX化 <span class="id">newBox(config, prizes, prev)</span></h3>
+<ol class="steps">
+<li>gen() の items を取得</li>
+<li>キリ番あり（kiri_no が 1〜N）の登録景品の口を kir に分け、kiri_no 昇順に並べる</li>
+<li>残り rest を Fisher–Yates でシャッフル（ここは<b>暗号学的乱数</b>でよい。seed不要）</li>
+<li>kir を順に rest の位置 (kiri_no−1) に splice で差し込む</li>
+<li>rush_box を作成：round = prev ? prev.round+1 : 1、items_u／items_prize、prizes_snapshot（rank, card_name, cond, pt, image_url, card_id, kiri_no）、config_snapshot、confirmed_rtp、pos=0</li></ol>
+
+<h3>5-3. 生成のタイミング</h3>
+<ul><li><b>最初の購入</b>：そのオリパ×レートに <code>status='selling'</code> の rush_box が無ければ、その時点の設定で newBox（第1周）。購入トランザクション内で行う（同時アクセスは一意インデックスで片方が失敗→リトライで既存を使う）</li>
+<li><b>再販</b>（管理画面ボタン／予約の cron）：完売BOXを prev として newBox（第n+1周）</li>
+<li>管理画面の保存では生成しない（プレビューのみ）。<b>販売中のBOXは保存で変わらない</b></li></ul>
+
+<h3>5-4. 購入API <span class="id">POST /api/rush/draw</span>（F-03）</h3>
+<p>リクエスト：<code>{ box_id, rate, idem_key }</code>（idem_key はクライアントがUUIDで生成。同じキーの再送は前回の結果を返す）。</p>
+<p><b>Postgres 関数（RPC・SECURITY DEFINER）で1トランザクション</b>：</p>
+<ol class="steps">
+<li>idem_key で rush_draw を検索。あれば<b>その結果を返して終了</b>（二重送信対策）</li>
+<li>box（effect_type='rush'、公開中）、rush_rate_config（on_sale=true）を確認。無ければ 404/400</li>
+<li>販売中の rush_box を <code>SELECT ... FOR UPDATE</code>。無ければ newBox（5-3）して取得</li>
+<li>status='soldout' または pos ≥ slots → <b>409 SOLD_OUT</b>（コインは減らさない）</li>
+<li>通常：ユーザー残高を<b>行ロックして</b>確認。残高 &lt; rate → 402 INSUFFICIENT。残高 −= rate、point_history に「RUSH購入」を1行。GOLD：挑戦枠を1消費（既存関数）</li>
+<li>no = pos+1、u = items_u[pos]、prize_index = items_prize[pos]。pos += 1、sold_coin += rate。<b>pos == slots なら status='soldout'、soldout_at=now()</b></li>
+<li>score = u × rate / 10。払い出し（5-6）で prize を決定。paid_pt += score</li>
+<li>SCORE組み立て（5-5）で play_json を作る</li>
+<li>gift を1行作成（5-7）、rush_draw を1行作成（receive='pending'）</li>
+<li>レスポンス（5-4-1）を返す</li></ol>
+<h4>5-4-1. レスポンス</h4>
+<pre>{
+  "draw_id": 123, "rate": 5000, "round": 1, "no": 37, "slots": 1000,
+  "u": 25, "score": 12500, "balance": 987500,
+  "prize": { "type": "filler", "rank": "", "card_name": "何かのPSA", "cond": "", "pt": 12500, "image_url": null },
+  "play": {
+    "scenario": 3, "scenario_name": "紫7コツコツ",
+    "games": [ { "sym": "pS", "freeze": false }, { "sym": "pW", "freeze": true }, ... ],   // 合計U7 = u
+    "miss": { "reel7": "P", "kind": "slide" },          // reel7: P|W（右リールに見える7）、kind: top|slide
+    "rev": { "type": "push", "ok": false, "level": 0, "base": 12500 } | null,
+    "total_clip": "total_green"                          // 最後の揃いが wW なら "total"
+  },
+  "sold_out": false            // この購入で完売したら true（フロントは「完売」表示に切替）
+}</pre>
+<p>フロントは <code>play</code> をそのまま再生する（8章）。<b>リールの停止位置（どのラインで揃うか）はフロントで決めてよい</b>（結果に影響しないため）。</p>
+
+<h3>5-5. SCOREの組み立て <span class="id">compose(u, scenario)</span>（F-04・プロト index.html <code>compose/compose0/SCN/REACH</code>）</h3>
+<h4>5-5-1. 到達可能表 REACH</h4>
+<p>REACH[L][s]：Lゲーム（1〜20）で u 合計 s（0〜420）を {1,2,10,20} の和で作れるか。REACH[0][0]=1 から DP で作る（起動時に1回計算してメモリに置く）。</p>
+<h4>5-5-2. シナリオ（12種）</h4>
+<p>p＝ゲームの進み具合（0〜1、i/(G−1)）、i＝ゲーム番号。sym(p,i) は4種の7の重み {pS,pW,wS,wW}。g＝ゲーム数の範囲。</p>
+<table><tr><th>#</th><th>名前</th><th>g</th><th>sym(p,i)</th><th>逆転</th></tr>
+<tr><td>0</td><td>白7多めで長く続く</td><td>8–12</td><td>(1,1,3,1)</td><td></td></tr>
+<tr><td>1</td><td>後半爆発</td><td>6–10</td><td>p&lt;.6：(4,1,.2,0)／以降：(.3,1,2,3)</td><td></td></tr>
+<tr><td>2</td><td>序盤ダブル連発</td><td>5–8</td><td>p&lt;.4：(.3,3,.3,2)／以降：(2,1,1,.3)</td><td></td></tr>
+<tr><td>3</td><td>紫7コツコツ</td><td>8–12</td><td>(5,2,.3,.1)</td><td></td></tr>
+<tr><td>4</td><td>序盤に白7ダブル</td><td>4–6</td><td>p&lt;.3：(.1,.1,1,5)／以降：(3,1,.5,.2)</td><td></td></tr>
+<tr><td>5</td><td>最後に白7ダブル</td><td>4–7</td><td>p≥.999：(0,0,0,1)／それ以外：(2,2,1,.3)</td><td></td></tr>
+<tr><td>6</td><td>じわじわ加速</td><td>6–10</td><td>(3(1−p)+.2, 1, 3p+.2, 2p²)</td><td></td></tr>
+<tr><td>7</td><td>紫→白の昇格</td><td>5–8</td><td>p&lt;.5：(3,2,0,0)／以降：(0,0,3,2)</td><td></td></tr>
+<tr><td>8</td><td>紫と白が交互</td><td>6–10</td><td>i奇数：(0,0,2,1)／偶数：(2,1,0,0)</td><td></td></tr>
+<tr><td>9</td><td>短く決着</td><td>3–5</td><td>(.5,1,2,3)</td><td></td></tr>
+<tr><td>10</td><td>最後に倍プッシュ（7を狙え）</td><td>4–10</td><td>(1,1,1,1)</td><td>push</td></tr>
+<tr><td>11</td><td>輪廻転生（終了後に復活して×2）</td><td>4–10</td><td>(1,1,1,1)</td><td>tensei</td></tr></table>
+<h4>5-5-3. 手順</h4>
+<ol class="steps">
+<li>シナリオ si を scenario_weights で重み抽選（pickScn）</li>
+<li>si が逆転系のとき：<b>u が偶数 かつ u/2 ≥ 3</b> なら、通常シナリオ（逆転系を除いて再抽選）で compose0(u/2) を作り、rev={type, ok:true, level: 成功配分で抽選, base: u/2×rate/10}。score は u 全体。条件を満たさなければ通常シナリオに差し替えて続行</li>
+<li>通常：compose0(u, si)。さらに rev_fake_pct % で rev={type: push/tensei を1/2, ok:false, level: 失敗配分で抽選, base: score}（ガセ。SCOREは変わらない）</li>
+<li><b>compose0</b>：gmin = max(3, ceil(u/20))、gmax = min(20, u)。G を [g0,g1] の一様乱数で選び [gmin,gmax] にクランプ。gmin &gt; g1 のときは G = min(gmax, gmin+2+rand(0..3))。REACH[G][u] が偽なら、G±d（d=1..20、+側優先）で [gmin,gmax] 内かつ到達可能な最も近い G にする（無ければ gmax）</li>
+<li>各ゲーム i=0..G−1：p=i/(G−1)（G=1なら1）、left=G−i−1。候補 = {k : U7[k] ≤ R かつ REACH[left][R−U7[k]]}。候補に sym(p,i) の重みをかけて抽選（全候補の重みが0なら候補から一様）。R −= U7[k]</li>
+<li>各ゲームにフリーズ：sym がダブル（pW/wW）のとき freeze_pct % で true</li>
+<li>最終ハズレ：reel7 = P/W を1/2、kind = top（上段で止まる）/slide（滑ってズレる）を 50/50</li>
+<li>total_clip = 最後の揃いが wW なら "total"、それ以外 "total_green"</li></ol>
+<div class="ok"><b>不変条件：</b>Σ U7[games[i].sym] == u（常に）。これを購入APIのテストで全件チェックする。</div>
+
+<h3>5-6. 払い出し <span class="id">payout(u, prize_index, snapshot)</span>（F-05）</h3>
+<table><tr><th>口</th><th>prize_type</th><th>景品</th><th>gift の交換pt</th></tr>
+<tr><td>登録景品（prize_index ≥ 0）</td><td>registered</td><td>prizes_snapshot[prize_index]（画像・名前・状態・賞）</td><td>pt（= score）</td></tr>
+<tr><td>補完・rush_fixed_card に score がある</td><td>fixed</td><td>固定カード（名前・画像）</td><td>score</td></tr>
+<tr><td>補完・帯あり</td><td>filler</td><td>名前 = score 以上の最大 min_pt の帯の name（例 12,500 → 何かのPSA）、画像 = 帯の画像（無ければ仮画像）</td><td>score</td></tr>
+<tr><td>補完・帯の name が空（例 1,000pt 未満で name='' の場合）</td><td>ptonly</td><td>景品なし。<b>ptを自動付与</b>（発送不可）。receive='point' で確定</td><td>—</td></tr></table>
+<p>SCOREと景品ptは<b>完全一致</b>（切り上げ・切り捨てなし）。</p>
+
+<h3>5-7. 受け取り <span class="id">POST /api/rush/receive</span></h3>
+<ul><li>リクエスト <code>{ draw_id, choice: 'ship' | 'point' }</code>。自分の rush_draw で receive='pending' のときのみ有効（WHERE に内包）</li>
+<li>'point'：既存の gift 交換処理（gift.point_history_id を立て、残高に pt 加算）。プロトは即時加算</li>
+<li>'ship'：gift をそのまま残す（既存の発送依頼フローに乗る）。登録景品は<b>在庫（qty）を1減らす</b>（prizes_snapshot ではなく rush_rate_prize の qty。0 になっても販売中BOXには影響しない）</li>
+<li>未選択のまま離脱 → gift は pending のまま既存の獲得景品一覧に出る（既存の交換期限ルールに従う。期限切れの扱いは既存の景品種別に合わせて相談）</li></ul>
+
+<h3>5-8. 完売・再販・予約（F-06）</h3>
+<ul><li>完売：購入で pos==slots になった瞬間に status='soldout'。フロントはそのレートを「完売」表示（7-5）。<b>自動補充はしない</b>。他レートは販売継続</li>
+<li>再販 <span class="id">POST /admin/rush/resale {box_id, rate}</span>：status='soldout' のBOXのみ。今の設定で newBox（第n+1周）。<b>古いBOXの行は残す</b>（集計用）</li>
+<li>予約 <span class="id">POST /admin/rush/resale-schedule {box_id, rate, at | null}</span>：完売BOXの resale_at を設定／取り消し（null）</li>
+<li>cron（1〜5分間隔）：<code>status='soldout' and resale_at &lt;= now()</code> の行を取り、再販して resale_at を null に。二重実行防止に <code>FOR UPDATE SKIP LOCKED</code></li>
+<li>販売ON/OFF（rush_rate_config.on_sale）：OFFのレートは一覧・レート選択から消える。販売中BOXはそのまま残る</li></ul>
+
+<h3>5-9. 集計（BOXモニター・履歴）</h3>
+<ul><li>rush_box：sold_coin、paid_pt（この周の還元率 = paid_pt/sold_coin）、pos、round、status、キリ番の景品の排出済み判定（pos ≥ kiri_no）</li>
+<li>完売した周の確定値（confirmed_rtp・sold_coin・paid_pt）は行として残るので、過去の周は rush_box を round 順に並べれば出せる</li>
+<li>当選履歴：rush_draw を日時降順。CSV出力（UTF-8 BOM）</li></ul>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6" class="pb"><h2><span class="n">6</span>管理画面 要件（プロト admin.html と同じ構成）</h2>
+<p>既存の管理コンソールに追加。見た目は admin.html を基準にし、既存コンソールのスタイルに合わせる。</p>
+<h3>6-1. オリパ一覧</h3>
+<ul><li>既存一覧にRUSHを並べる。列：名前／演出タイプ（RUSH）／販売レートの幅（例 500〜1,000,000）／全レート1周完売時の還元率（5-1-5）／荒さ／公開／販売状況（販売中n・完売m）</li>
+<li>「RUSHオリパを新規作成」：box を effect_type='rush' で作成 → rush_rate_config を15行（defRate）→ rush_base_prize を rush_rate_prize にコピー</li></ul>
+<h3>6-2. オリパ編集（4ブロック）</h3>
+<h4>① レート別の設定（1表に15行）</h4>
+<table><tr><th>列</th><th>入力</th><th>制約・挙動</th></tr>
+<tr><td>レート</td><td>表示</td><td>固定15段階</td></tr>
+<tr><td>販売</td><td>チェック</td><td>OFFでフロント非表示</td></tr>
+<tr><td>口数</td><td>整数</td><td>1〜100,000。登録景品の個数合計以上</td></tr>
+<tr><td>希望還元率</td><td>小数1位</td><td>0.1刻み、≤102.0</td></tr>
+<tr><td>最大倍率</td><td>整数</td><td>1〜100（内部指標・フロント非表示）</td></tr>
+<tr><td>荒さ</td><td>選択</td><td>マイルド／通常／荒め／極（表頭に「全レート一括変更」）</td></tr>
+<tr><td>確定還元率</td><td>自動</td><td>gen() の結果。希望との差が0.5超は赤表示</td></tr>
+<tr><td>口の内訳</td><td>自動</td><td>登録 n 口／補完 m 口／最大×k</td></tr>
+<tr><td>判定</td><td>自動</td><td>OK／NG理由（5-1-3・5-1-4）</td></tr>
+<tr><td>販売状況</td><td>自動</td><td>販売前／販売中（第n周・残りx口）／完売（第n周）／再販予約（日時）</td></tr></table>
+<p>表の下：「全レートを1周ずつ完売した場合の還元率 xx.x%」。行をクリックで②〜④がそのレートに切り替わる。</p>
+<h4>② 景品の登録（選択中レート）</h4>
+<ul><li>S〜D賞の行：画像（アップロード・既存カードDBからの選択どちらも）／カード名／状態／交換pt／倍率（自動＝pt÷(レート/10)/10）／個数／キリ番／当たり演出／交換タイプ／判定（5-1-2のNG文言）</li>
+<li>ボタン：「行を追加」「レート別 初期景品を読み込む」（rush_base_prize の同レートで上書き）「他レートからコピー」（ptをレート比で換算：pt×(このレート/元レート)。刻みに乗らなければNG表示）</li>
+<li>キリ番入力時は個数を1に固定</li></ul>
+<h4>③ 自動補完の結果（選択中レート・プレビュー）</h4>
+<ul><li>確定還元率／最大倍率／登録・補完の口数</li>
+<li>倍率ごとの口数表：倍率（×0.3〜）／口数／出る確率（口数÷N）／中身（登録景品名 or 何かの○○）／払い出し割合（u×口数÷tot）</li>
+<li>「シャッフルし直す」：seed+1 して再計算（保存までは反映しない）／「最大倍率の口を必ず1つ入れる」チェック</li></ul>
+<h4>④ 販売・再販（選択中レート）</h4>
+<ul><li>販売状況の詳細（周・売れた口・この周の還元率）</li>
+<li>完売時のみ：「この内容で再販する」（確認ダイアログ → 5-8）／「再販を予約」（日時入力 → resale_at）／「予約を取り消す」</li>
+<li>販売中は編集・保存できるが「<b>販売中のBOXには反映されません。次の再販から反映されます</b>」の注意を常時表示</li></ul>
+<p><b>保存</b>：5-1-4 のいずれかに該当すると保存不可（理由を表示）。保存は rush_rate_config／rush_rate_prize の更新のみ（BOXは作らない）。</p>
+<h3>6-3. レート別 初期景品（新規メニュー）</h3>
+<p>レートのタブ（15）× S〜D賞の行（②と同じ項目）。rush_base_prize を編集。既存オリパには影響しない（新規作成時のコピー元）。</p>
+<h3>6-4. 何かのカード（新規メニュー）</h3>
+<ul><li>帯の表：min_pt／名前／画像（任意）。追加・削除・並び替え（min_pt 昇順）</li>
+<li>「補完で出うるSCORE」一覧：全オリパ×全レートの gen() から type='f' の u を集め、SCORE＝u×r/10 の一覧（SCORE／どのオリパ・レート・倍率から出るか／帯名／固定カード）</li>
+<li>固定カード：SCOREの行ごとにカード名・画像を設定（rush_fixed_card）</li></ul>
+<h3>6-5. BOXモニター</h3>
+<p>オリパ×レートの表：確定還元率／周／売れた口（pos/slots）／この周の還元率／キリ番の景品（番号・排出済みか）／完売した周の数／販売状況／「編集・再販」（6-2④へ）。15秒ごとに自動更新（またはSupabase Realtime）。</p>
+<h3>6-6. 当選履歴</h3>
+<p>列：日時／ユーザー／オリパ／レート／BOX（第n周・m口目）／倍率／SCORE／シナリオ・連数／払い出し（種類・名前）／受け取り（未選択・発送・pt）。フィルタ（オリパ・レート・期間）、CSV出力。</p>
+<h3>6-7. 共通設定</h3>
+<ul><li>シナリオ：12種の出やすさ（整数の重み）。逆転系2種は別枠で表示</li><li>ガセ逆転率（%）／フリーズ率（%）</li><li>表示設定：注意書き（複数行）／目玉景品の残り（在庫数）を表示する（トグル、初期OFF）</li></ul>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7" class="pb"><h2><span class="n">7</span>フロント 要件</h2>
+<h3>7-1. オリパ一覧（既存一覧に差し込む）</h3>
+<ul><li>RUSHは通常オリパと同じカード枠で並ぶ。サムネ：ヘッダー画像（キャラ＋タイトルロゴ）、左上タグ「RUSH」（GOLDは「チャージ限定」も）、下部に名前</li>
+<li>価格表示：販売ONの最小〜最大レート「500〜100万 /1回」（GOLDは「0 /1回」）、右に「15レートから選べる」（GOLDは「挑戦枠で遊べる」）</li>
+<li><b>残数・ゲージは出さない</b>（B案）</li>
+<li>タップ → 7-2 のモーダル（ページ遷移しない）</li></ul>
+<h3>7-2. プレイ前のご確認（モーダル・ハイトレ型）</h3>
+<ul><li>タイトル「ゲームオリパプレイ前のご確認」</li>
+<li>赤枠「重要事項」：<b>交換コイン数について</b>「獲得したSCOREと同じ交換コイン数（pt）の景品が排出されます。景品はカードとして受け取るか、コインに交換するかを選べます。」／<b>還元率について</b>「表示している還元率は、レートごとのBOX全体の設計値です。1回ごとの結果を保証するものではありません。」（文言は弁護士確認後に差し替え。<b>rush_setting または定数で差し替え可能に</b>）</li>
+<li>リンク「排出カードリストを見る」→ 7-2-1</li>
+<li>ボタン「閉じる」（モーダルを閉じる）／「確認した」（プレイ画面 <code>/rush/[box_id]</code> へ遷移）</li></ul>
+<h4>7-2-1. 排出カードリスト</h4>
+<ul><li>レートのチップ（販売ONのレート。初期選択＝登録景品があるレートの最小）</li>
+<li>3列グリッド：画像（5:7）／賞・カード名・状態／<b>交換coin（pt）</b>。並びは S→D、同賞は pt 降順。データは<b>販売中BOXの prizes_snapshot</b>（無ければ rush_rate_prize）</li>
+<li>補足文「上記のほか、SCOREに応じた交換コイン数の「何かのカード」（R／AR／SR／SAR／PSA）が排出されます。」</li>
+<li>在庫数（残り）は show_stock=true のときだけ表示</li>
+<li>「戻る」で確認モーダルに戻る</li></ul>
+<h3>7-3. プレイ画面の構成</h3>
+<table><tr><th>部品</th><th>SP（≤980px）</th><th>PC（&gt;980px）</th></tr>
+<tr><td>ヘッダー（46px／52px）</td><td>左「‹ 一覧」、中央ロゴ「TORAMI RUSH」、<b>右：保有コイン</b>（コインアイコン＋数値＋「＋」でチャージ画面へ）。<b>遊び方／メニューは置かない</b></td><td>同左</td></tr>
+<tr><td>筐体（stage）</td><td><b>フレームなし</b>・横幅100vw・左右余白0・角丸なし</td><td>金属フレームあり（角丸22px・赤金のサイドライン）。幅 --W = clamp(300px, (100vh−300px)×0.5625, 410px)、縦横比 9:16</td></tr>
+<tr><td>SCOREプレート</td><td colspan="2">筐体上部中央に重ねる（累計SCORE＋数値）。加算時に光る</td></tr>
+<tr><td>HUD（「レートを選んでSTART」）</td><td colspan="2"><b>廃止</b></td></tr>
+<tr><td>パネル名「TORAMI RUSH」</td><td colspan="2"><b>廃止</b></td></tr>
+<tr><td>レート選択</td><td>筐体の直下・左：「−」「＋」ボタン（幅44px）で15段階を1段ずつ。中央に「購入レート」「5,000 coin」（完売レートは「完売」表示）。端では該当ボタン無効</td><td>左カラムにレート一覧（ラジオ風、完売は「完売」）。下に「還元率 xx.x%／BOX全体の設計値です」</td></tr>
+<tr><td>STARTボタン</td><td>筐体の直下・右：幅 clamp(132px, 38vw, 170px)、高さ50px。赤グラデ。状態で文言変化（7-6）</td><td>筐体の下中央、幅240px</td></tr>
+<tr><td>下段ボタン</td><td>5等分：<b>ガイド／音量／一撃／速度／オート</b>（左からこの順）。高さ46px、アイコン＋文字</td><td>右カラムのパネル「演出設定」に同じ5つ（2列）、その下に「遊び方／注意事項」タブパネル（目玉景品の画像つき）</td></tr>
+<tr><td>スキップ</td><td colspan="2"><b>廃止</b>（一撃で代替）</td></tr></table>
+<h3>7-4. SPのサイズ決定（fitSP）— v10の確定挙動</h3>
+<ol class="steps">
+<li>横幅 W = 画面幅（100vw）。筐体の高さ H = min(W×16/9, 使える高さ)。使える高さ ＝ 画面の高さ − ヘッダー − レート/START行 − 下段ボタン行。下限 H ≥ W×1.05</li>
+<li><b>画面の高さは「ブラウザのバーが隠れた状態」（100lvh）で一度だけ測る</b>。スクロールでバーが出入りしても大きさを変えない（チカチカ防止）。横幅が変わった時（回転）だけ測り直す</li>
+<li>筐体内：リール（3D）の高さ RH = min(W×0.6791, H×0.38)、下詰め。残り（H − RH×0.9408）が映像エリア</li>
+<li>映像は <code>object-fit: contain</code>（高さ合わせ・切らない）。左右の空きは<b>同じ映像をぼかした背景</b>（低解像度 canvas に 15fps で描画、blur 14px・明度0.55・彩度1.2）。待機画面のキャラ画像も同じ扱い</li>
+<li>プレイ開始時に画面をスクロールしない（ヘッダーの保有コインを見せたまま）</li></ol>
+<div class="warn"><b>疑義①（未決）：</b>バーが出ている状態では下段ボタンが少しはみ出す。対応案A＝「バーが出ている時だけ映像エリアを縮めて常に1画面に収める（リール・ボタンは固定）」。決まり次第、手順1の「使える高さ」を <code>100svh</code> 基準に切り替え、映像エリアだけCSSで伸縮させる。</div>
+<h3>7-5. レートの状態・保持</h3>
+<ul><li>初期レート：URL <code>?r=</code> があればそれ、無ければ sessionStorage の前回レート、無ければ販売ONの最小レート</li>
+<li><b>前回レートの保持</b>：レート変更時に sessionStorage（キー <code>toraRush.rate.{box_id}</code>）へ保存。プレイ画面内では再読み込みしても保持。<b>一覧ページを表示した時点で全て削除</b>（ゲームから離れたらリセット）</li>
+<li>完売レート：選択はできるが START 無効（文言「完売／再販をお待ちください」）。購入APIの 409 でも同じ表示に切替</li>
+<li>演出中はレート変更・START（購入）不可</li></ul>
+<h3>7-6. STARTボタンの状態遷移</h3>
+<table><tr><th>状態</th><th>表示</th><th>タップ時</th></tr>
+<tr><td>待機（素材ロード中）</td><td>グレー「読み込み中」</td><td>無効</td></tr>
+<tr><td>待機</td><td>「START／抽選する」</td><td>購入API → 成功で演出開始（8章）。残高不足はエラー表示（チャージ導線）</td></tr>
+<tr><td>完売</td><td>グレー「完売」</td><td>無効</td></tr>
+<tr><td>演出：押せ！待機</td><td>「押せ！」（赤・点滅）</td><td>リール回転→停止へ進む（AUTO時は自動）</td></tr>
+<tr><td>演出：再生中</td><td>グレー「再生中」</td><td>無効</td></tr>
+<tr><td>結果表示中</td><td>「もう一度」</td><td>結果を閉じて待機へ</td></tr></table>
+<h3>7-7. 結果画面（筐体内のオーバーレイ）</h3>
+<ul><li>「TORAMI RUSH 結果」／SCORE（大）／「購入 5,000 coin の ×2.5」／7の種類×個数（紫7シングル ×3 …）／逆転成功なら「倍プッシュ SCORE ×2」</li>
+<li>獲得景品：画像・賞・名前・pt。ボタン「カードを受け取る（発送）」「{pt}pt に交換」→ 5-7。選択後はボタン無効＋メッセージ。ptonly は「ポイントで付与しました（発送不可）」</li>
+<li>倍率で枠色：×5以上 金、×10以上 虹、×2以上 赤</li>
+<li>「もう一度」で閉じる。保有コインは購入時に減算表示、pt交換時に加算表示（本番は /api/points を再取得）</li></ul>
+<h3>7-8. ガイド（下段ボタン → モーダル）</h3>
+<ul><li>「{オリパ名} の遊び方」／ルール①〜⑤（2章の文言）／逆転演出の注記（SCOREは購入時に決まっている）</li>
+<li>レートのチップ（15）→ 選択レートの「還元率（設計値）」「平均継続率」（= 1口あたり平均ゲーム数から算出した継続率。プロト <code>tStat</code>）、「7の価値」表（紫7S/W・白7S/W の pt）</li>
+<li>目玉景品（そのレートのS・A賞を画像で、残りは show_stock 時のみ）</li>
+<li>注意事項（rush_setting.notice）</li></ul>
+<h3>7-9. GOLD（チャージ限定）</h3>
+<ul><li>一覧カードに「チャージ限定」タグ。プレイ画面はレート5,000固定（レート±なし）、購入0coin、「挑戦枠 n回」を表示。挑戦枠0なら START 無効「チャージすると挑戦枠がもらえます」</li></ul>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8" class="pb"><h2><span class="n">8</span>演出・再生エンジン 要件（プロト index.html をそのまま移植）</h2>
+<div class="key"><b>移植方針：</b>index.html の「3Dリール（three.js＋OBJ）」「映像パーツの2本立て再生（va/vb のプリロード切替）」「WebAudio の効果音」「ステップ列（build/startAt/next/timeline）」を<b>1つのReactコンポーネント（またはiframe）</b>に閉じ込める。入力は 5-4-1 の <code>play</code>、出力は「結果表示」「受け取り選択」のコールバックのみ。</div>
+<h3>8-1. ステップ列（1回のRUSH）</h3>
+<table><tr><th>#</th><th>種別</th><th>映像</th><th>音・動作</th></tr>
+<tr><td>1</td><td>play</td><td>freeze（プチュン）</td><td>puchun（0s, vol .9）。待機画像を消す</td></tr>
+<tr><td>2</td><td>play</td><td>op</td><td>BGM開始。v_miseteyaru（0.05s）、v_attack（1.97s）</td></tr>
+<tr><td>3</td><td>play</td><td>lead（iゲーム目 導入）</td><td></td></tr>
+<tr><td>4</td><td>wait</td><td>loop（ループ）</td><td>STARTが「押せ！」。タップ（AUTOなら自動 約600ms後）で：画面フラッシュ・punch・3リール回転開始→次へ</td></tr>
+<tr><td>5</td><td>win</td><td>win_green／win_red／win_gold／win_rainbow（sym別）</td><td>8-2 のタイミングで停止・加算。freeze=true のときは win の前に 8-4 のフリーズ</td></tr>
+<tr><td colspan="4">3〜5 をゲーム数分くり返し</td></tr>
+<tr><td>6</td><td>play / wait</td><td>lead → loop（最終ゲーム）</td><td>同上</td></tr>
+<tr><td>7</td><td>win(miss)</td><td>miss</td><td>ハズレ停止（8-3）→ 420ms後に暗転＋「RUSH 終了／7揃わず」</td></tr>
+<tr><td>8</td><td>play</td><td>total（最後が wW）／total_green</td><td>BGM停止。jingle（0s）、v_result（0.82s）。累計SCOREを最終値へ</td></tr>
+<tr><td>9</td><td>rev（任意）</td><td>映像停止・暗転</td><td>8-5</td></tr>
+<tr><td>10</td><td>result</td><td>—</td><td>結果オーバーレイ（7-7）</td></tr></table>
+<h3>8-2. 揃い（win）のタイミング（映像の再生位置 vt 基準）</h3>
+<table><tr><th>タイミング</th><th>動作</th></tr>
+<tr><td>vt ≥ 3.1s</td><td>devilrush（.8）＋punch（.9）：継続の拳突き上げ</td></tr>
+<tr><td>vt ≥ flash − 1.0s</td><td>reellock_t1 / t2 をランダム</td></tr>
+<tr><td>vt ≥ flash − 0.6s</td><td>3リールを「1回転してから減速停止」（FULL_MS=600ms ÷ 速度）。停止直前に reellock を止める。停止と同時に s777。rainbow なら rainbow05（.9）、gold なら +0.5s に v_tempai</td></tr>
+<tr><td>右リール停止時</td><td>画面フリッカー、SCORE加算の飛び数字（7の価値）、累計SCOREをカウントアップ、プレートが光る</td></tr></table>
+<p>flash（当たり確定の瞬間）：miss 1.65／green 1.70／red 1.60／gold 1.70／rainbow 1.70（秒）。<b>設定化（9章）</b>。</p>
+<p>リールの停止位置：揃いは<b>中段ラインを必ず含む</b>（シングル＝中段1ライン、ダブル＝中段＋斜め）。パターンは3リールの図柄配置（9-3）から起動時に全列挙し、ランダムに選ぶ。</p>
+<h3>8-3. ハズレ（miss）</h3>
+<ul><li>右リールの7（reel7: P/W）が必ず見える「テンパイ」。kind=top：右が上段で止まる／slide：右だけ揃う位置をゆっくり通り過ぎて1コマ先で止まる（停止時間 +380ms）</li>
+<li>停止後 420ms＋停止時間で暗転・「RUSH 終了」</li></ul>
+<h3>8-4. フリーズ（ダブルの前）</h3>
+<p>映像を一時停止 → 暗転 → オーバーレイ「・・・」→ 心音3回（WebAudio 75→38Hz、0.75s間隔）＋画面の拍動＋バイブ → 2,400ms 後に win を再生。</p>
+<h3>8-5. 逆転（倍プッシュ／輪廻転生）</h3>
+<ol class="steps"><li>TOTAL後に暗転。オーバーレイに「期待度 弱/中/強/プレミア」（色：弱=白、中=青、強=赤、プレミア=虹）と「7を狙え！／揃えば SCORE ×2」または「輪廻転生／復活すれば SCORE ×2」。心音（強以上3回、それ以外2回）</li>
+<li>1.0s：3リール回転＋tempai／2.1s：reellock_t2／3.0s：停止（成功＝白7ダブル揃い、失敗＝Wのテンパイハズレ）</li>
+<li>成功：s777 → voltageup、「成功！ SCORE ×2」、base 分を加算して累計を最終SCOREへ／失敗：v_madamada「失敗… SCORE そのまま」</li>
+<li>成功 +2,600ms／失敗 +1,800ms 後に結果へ</li></ol>
+<h3>8-6. 操作</h3>
+<table><tr><th>操作</th><th>仕様</th></tr>
+<tr><td>オート</td><td>ON で「押せ！」を自動タップ（約600ms後）。トグル。結果には影響しない</td></tr>
+<tr><td>一撃</td><td>残りのゲームを飛ばして TOTAL へ（累計SCOREは最終値に）。演出中のみ有効</td></tr>
+<tr><td>速度</td><td>×1 → ×1.5 → ×2 → ×4 → ×1。映像 playbackRate、リール停止時間、タイマーを 1/速度。<b>×4</b>：ボイス（v_*）・devilrush・jingle・rainbow05・voltageup・tempai を鳴らさない、効果音は 1.25倍速</td></tr>
+<tr><td>音量</td><td>ON/OFF＋スライダー（0〜100、初期80）。初回タップで AudioContext を unlock</td></tr>
+<tr><td>ガイド</td><td>7-8 のモーダル（演出中も開ける）</td></tr></table>
+<h3>8-7. 映像の再生方式</h3>
+<ul><li>video 要素2本（va/vb）を交互に使い、次のパーツを <code>preload</code> → 切替時に <code>.show</code> を入れ替え（黒抜けなし）。loop パーツは <code>loop=true</code></li>
+<li>iOS Safari：<code>playsinline</code>、<code>muted</code>（音はWebAudioで別管理）、初回のユーザー操作で <code>play()</code> を一度呼ぶ（autoplay対策）</li>
+<li>再生失敗時：「再生できませんでした。STARTを押し直してください」→ 待機へ（購入結果はサーバーに保存済みなので、再表示できる：10章）</li></ul>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9"><h2><span class="n">9</span>素材・設定化（F-16）</h2>
+<h3>9-1. ファイル（プロト同梱）</h3>
+<table><tr><th>フォルダ</th><th>中身</th></tr>
+<tr><td>v/</td><td>freeze, op, lead, loop, win_green, win_red, win_gold, win_rainbow, miss, total, total_green（mp4, 540×616）</td></tr>
+<tr><td>se/</td><td>bgm, puchun, punch, reellock_t1/t2, s777, tempai, devilrush, rainbow05, jingle, voltageup, v_attack, v_miseteyaru, v_madamada, v_result, v_tempai, v_shinzui_rev（mp3）</td></tr>
+<tr><td>model/</td><td>筐体・リールのOBJ、テクスチャ reel_L/C/R、ブレ用 blur_L/C/R、筐体の点灯差分 slot_dark/on/bright</td></tr>
+<tr><td>art/</td><td>title.webp（ロゴ）、torami.webp（待機キャラ）、sanctuary.webp（PC背景）、score-plate.webp</td></tr></table>
+<p>配置は Supabase Storage または Vercel の静的配信（CDN）。映像は <b>先読み</b>（プレイ画面表示時に freeze/op/lead/loop を preload、win 系はプレイ開始後に順次）。</p>
+<h3>9-2. 設定で持つもの（差し替えに備える）</h3>
+<pre>// rush_assets.json（管理画面から編集できなくてよい。デプロイで差し替え）
+{
+  "clips": { "green": {"file":"win_green.mp4","flash":1.70}, "red": {...,"flash":1.60}, "gold":{...}, "rainbow":{...}, "miss":{"file":"miss.mp4","flash":1.65} },
+  "cues":  { "op": [["v_miseteyaru",0.05],["v_attack",1.97]], "total": [["jingle",0],["v_result",0.82]], "win_fist": 3.1 },
+  "reels": { "cells": 21, "window": 3, "strip": { "L":{"P":[0,1],"W":[10,11]}, "C":{"P":[3],"W":[4]}, "R":{"P":[1,2],"W":[11,12]} }, "home":[5,12,7] },
+  "timing": { "full_ms": 600, "slide_ms": 380, "freeze_ms": 2400, "miss_dark_ms": 420 }
+}</pre>
+<h3>9-3. 差し替え予定（ゆうぽんさん）</h3>
+<ul><li>リール：3×3に収まる <b>1リール12コマ</b>の新画像（Drive「虎拳アタック~神速ver~」に Reel_L/C/R.png 受領済み。L＝P,P,coin×4,W,W,coin×4）。<code>reels</code> の設定だけで切り替えられること</li>
+<li>音：カットごとの音のタイミング表（xlsx）受領済み。<code>cues</code> に反映</li><li>新しい音：ダブル揃い（Double777_Type2）、虹ラッシュ（RainbowRush_Rev4）</li>
+<li>映像：Cut_001〜010、RUSH落下 緑/赤/金/虹、リザルト 緑/赤/金/虹。ダブル揃い・白7の映像は制作中</li>
+<li>ロゴ・文字デザイン、TOTAL＋の見せ方（7図柄×個数を縦に並べる）</li></ul>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10"><h2><span class="n">10</span>非機能要件</h2>
+<table><tr><th>項目</th><th>要件</th></tr>
+<tr><td>同時購入</td><td>同じ口を2人に出さない（rush_box の行ロック）。完売判定も同じトランザクション。50並列×10回で重複0</td></tr>
+<tr><td>冪等性</td><td>idem_key の再送は前回結果を返す。二重タップで2口消費しない</td></tr>
+<tr><td>演出中の離脱（F-17）</td><td>結果は購入時点で保存済み。プレイ画面を再表示したとき、自分の <code>receive='pending'</code> の直近 rush_draw があれば「前回の結果」として結果画面（7-7）を出し、受け取りを選べる。獲得景品一覧にも出る</td></tr>
+<tr><td>性能</td><td>購入API p95 ≤ 1.0s（生成を伴う最初の購入は ≤ 3s）。gen() は N=100,000 でも 1s 以内（JS で実測 ~50ms/1,000口）</td></tr>
+<tr><td>映像</td><td>プレイ画面の初期表示 ≤ 3s（4G）。映像は順次ロード、失敗時は再試行導線（無限スピナー禁止）</td></tr>
+<tr><td>ログ</td><td>購入・再販・予約・設定保存を監査ログに残す（誰が・いつ・何を）</td></tr>
+<tr><td>改ざん防止</td><td>結果・SCORE・景品はサーバーで決定。フロントからは box_id・rate・idem_key・choice しか受け取らない</td></tr>
+<tr><td>表示</td><td>最大倍率・口の構成・キリ番の番号・BOXの残り状況は<b>ユーザーに出さない</b>。在庫数は show_stock のときだけ</td></tr></table>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="s11" class="pb"><h2><span class="n">11</span>受け入れ条件</h2>
+<ol>
+<li>管理画面で新規RUSHを作り、初期景品が15レートに入った状態で、①の表に確定還元率・判定が出る。希望を102.1にすると保存不可</li>
+<li>5-1-6 の単体テストが通る（プロトの gen() と同一出力）</li>
+<li>stgの一覧にRUSHカードが並び、タップ → 確認モーダル → 排出カードリスト（画像＋pt）→「確認した」でプレイ画面へ</li>
+<li>SP（iPhone Safari）：フレームなし・左右余白なし・ヘッダー〜下段ボタンが1画面（バーが隠れた状態）。スクロールしても大きさが変わらない。映像は切れず、左右はぼかし背景</li>
+<li>PC：フレームあり、左にレート一覧、右に演出設定＋遊び方パネル</li>
+<li>レートを −／＋ で変更 → 再読み込みしても保持 → 一覧に戻って再度入ると初期レート</li>
+<li>STARTで残高がレート分減り、演出が最後まで再生され、結果の SCORE ＝ 7の価値の合計 ＝ 景品pt。受け取り「pt交換」で残高が増える、「発送」で獲得景品に残る</li>
+<li>1,000口のレートを完売させると「完売」になり購入不可、他レートは購入可。再販で第2周が始まる。予約日時を過ぎると自動で再販</li>
+<li>同一 idem_key の再送で口が減らない。50並列購入で no の重複が無い</li>
+<li>演出中にリロードしても、再表示で結果と受け取りが出る</li>
+<li>一撃・速度×4・オートで結果が変わらない（SCOREと景品は購入時のレスポンスどおり）</li>
+<li>管理画面の全項目（6章）が入力でき、BOXモニター・履歴・CSVが出る</li></ol>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="s12"><h2><span class="n">12</span>検証・チューニング計画（Phase 2・10日）</h2>
+<table><tr><th>#</th><th>検証</th><th>方法・合格ライン</th><th class="n">目安</th></tr>
+<tr><td>1</td><td>生成の統計</td><td>全15レート×荒さ4種×seed 1〜20 で gen()。確定還元率が希望±0.1%、u の最小3・最大 ≤ 最大倍率×10、口数一致。NG条件が正しく出る</td><td class="n">1日</td></tr>
+<tr><td>2</td><td>完売時の実還元率</td><td>stgで1,000口を自動購入（スクリプト）。Σ払い出しpt ÷ Σ購入coin ＝ 確定還元率（完全一致）。全レート1周の加重が allRet と一致</td><td class="n">1日</td></tr>
+<tr><td>3</td><td>SCORE組み立て</td><td>u=3〜1000 の全値×12シナリオ×各1,000回で compose。Σ U7 == u を全件、ゲーム数 3〜20、逆転条件（偶数・u/2≥3）、ガセ率・フリーズ率が設定値±1%</td><td class="n">1日</td></tr>
+<tr><td>4</td><td>同時購入・冪等</td><td>k6 等で 50並列×10回。no 重複0、残高の整合、idem 再送で 2口消費なし。p95 ≤ 1s</td><td class="n">1日</td></tr>
+<tr><td>5</td><td>再販・予約</td><td>完売→再販→第2周。予約→cron→自動再販→予約クリア。販売中の編集が反映されないこと</td><td class="n">0.5日</td></tr>
+<tr><td>6</td><td>SP実機</td><td>iPhone（Safari／Chrome）・Android（Chrome）：レイアウト、バー出入り、音の unlock、映像の先読み、離脱復帰</td><td class="n">1.5日</td></tr>
+<tr><td>7</td><td>演出の違和感</td><td>入江さん・ゆうぽんさんレビュー。音のタイミング（9-2 cues）、停止タイミング（flash）を設定で調整</td><td class="n">2日</td></tr>
+<tr><td>8</td><td>素材差し替え</td><td>12コマリール・新音・新カットを設定差し替えで反映。3×3に収まること</td><td class="n">1.5日</td></tr>
+<tr><td>9</td><td>文言・法務</td><td>弁護士確認後の重要事項・注意書き・在庫表示の切替</td><td class="n">0.5日</td></tr></table>
+</section>
+
+<!-- ============ 13 ============ -->
+<section id="s13"><h2><span class="n">13</span>未確定・差し替え予定</h2>
+<table><tr><th>#</th><th>内容</th><th>状況</th><th>実装への影響</th></tr>
+<tr><td>1</td><td>SPでバーが出ている時のボタン見切れ（案A：映像エリアだけ縮める）</td><td>入江さん確認中</td><td>7-4 の手順1の基準値のみ。構造は変わらない</td></tr>
+<tr><td>2</td><td>ネーミング（虎拳ATTACK／トラミラッシュ）</td><td>入江さん</td><td>表示文言・ロゴ画像のみ</td></tr>
+<tr><td>3</td><td>ロゴ・文字デザイン、TOTAL＋の見せ方</td><td>ゆうぽんさん素材待ち</td><td>art/ と total 映像の差し替え</td></tr>
+<tr><td>4</td><td>重要事項・注意書きの文言、在庫数表示</td><td>弁護士確認</td><td>rush_setting の値・show_stock</td></tr>
+<tr><td>5</td><td>新素材（12コマリール・音のタイミング・新カット）の組み込み時期</td><td>素材の完成連絡待ち</td><td>9-2 の設定差し替え</td></tr>
+<tr><td>6</td><td>何かのカードの帯の区切り、各レートの初期値</td><td>運用で調整</td><td>管理画面で変更可（実装不要）</td></tr></table>
+</section>
+
+<!-- ============ 14 ============ -->
+<section id="s14"><h2><span class="n">14</span>付録：プロトのソース対応・APIサンプル</h2>
+<h3>14-1. ソース対応表（v10）</h3>
+<table><tr><th>本書</th><th>プロト</th></tr>
+<tr><td>5-1 gen／regCheck／allRet</td><td>state.js <code>gen()</code>／<code>regCheck()</code>／<code>allRet()</code></td></tr>
+<tr><td>5-2 newBox、5-8 再販・予約</td><td>state.js <code>newBox()</code>／<code>resale()</code>／<code>tick()</code></td></tr>
+<tr><td>5-4 購入・完売</td><td>index.html <code>drawTicket()</code>／<code>doDraw()</code></td></tr>
+<tr><td>5-5 SCORE組み立て</td><td>index.html <code>compose()</code>／<code>compose0()</code>／<code>SCN</code>／<code>REACH</code>／<code>pickScn()</code>／<code>pickLv()</code></td></tr>
+<tr><td>5-6 払い出し</td><td>index.html <code>payout()</code>、state.js <code>psaName()</code>／<code>cardImg()</code></td></tr>
+<tr><td>7-2 確認モーダル・排出カードリスト</td><td>front.html <code>#mConf</code>／<code>#mList</code>／<code>paintList()</code></td></tr>
+<tr><td>7-3〜7-5 プレイ画面・fitSP・レート保持・保有コイン</td><td>index.html <code>fitSP()</code>／<code>lvh()</code>／<code>setRate()</code>／<code>RKEY</code>／<code>wal()</code>、CSS <code>@media (max-width:980px)</code></td></tr>
+<tr><td>8 演出</td><td>index.html <code>build()</code>／<code>startAt()</code>／<code>next()</code>／<code>timeline()</code>／<code>runFreeze()</code>／<code>runRev()</code>／<code>spinStopAll()</code>／<code>pickWin()</code>／<code>pickMiss()</code>／<code>sfx()</code>／<code>CLIP</code>／<code>FAST_SKIP</code></td></tr>
+<tr><td>6 管理画面</td><td>admin.html（list／edit／base／psa／monitor／hist／scn／disp）</td></tr></table>
+<h3>14-2. API一覧</h3>
+<table><tr><th>メソッド・パス</th><th>用途</th><th>認証</th></tr>
+<tr><td>GET /api/rush/[box_id]</td><td>プレイ画面の初期データ：レート一覧（販売ON・完売状態・設計還元率・平均継続率・7の価値）、目玉景品（画像）、注意書き、show_stock、保有コイン</td><td>ユーザー</td></tr>
+<tr><td>GET /api/rush/[box_id]/prizes?rate=</td><td>排出カードリスト</td><td>任意</td></tr>
+<tr><td>POST /api/rush/draw</td><td>購入・抽選（5-4）</td><td>ユーザー</td></tr>
+<tr><td>POST /api/rush/receive</td><td>受け取り（5-7）</td><td>ユーザー</td></tr>
+<tr><td>GET /api/rush/pending</td><td>未受け取りの直近結果（F-17）</td><td>ユーザー</td></tr>
+<tr><td>POST /admin/rush/preview</td><td>設定から gen() を実行して③の表を返す（保存しない）</td><td>管理者</td></tr>
+<tr><td>POST /admin/rush/save</td><td>6-2 の保存（バリデーション込み）</td><td>管理者</td></tr>
+<tr><td>POST /admin/rush/resale, /resale-schedule</td><td>再販・予約（5-8）</td><td>管理者</td></tr>
+<tr><td>GET /admin/rush/monitor, /history(.csv)</td><td>BOXモニター・当選履歴</td><td>管理者</td></tr>
+<tr><td>GET /api/cron/rush-resale</td><td>予約再販（Vercel Cron。CRON_SECRET で保護）</td><td>cron</td></tr></table>
+<h3>14-3. 初期景品のサンプル（プロト defBase）</h3>
+<table><tr><th class="n">レート</th><th>賞</th><th>カード</th><th>状態</th><th class="n">pt</th><th class="n">個数</th><th class="n">キリ番</th></tr>
+<tr><td class="n">1,000</td><td>A</td><td>テラパゴス ex SAR</td><td>美品</td><td class="n">10,000</td><td class="n">3</td><td class="n"></td></tr>
+<tr><td class="n">1,000</td><td>B</td><td>何かのSR（固定）</td><td>美品</td><td class="n">3,000</td><td class="n">10</td><td class="n"></td></tr>
+<tr><td class="n">5,000</td><td>S</td><td>リザードン SAR</td><td>PSA10</td><td class="n">150,000</td><td class="n">1</td><td class="n">800</td></tr>
+<tr><td class="n">5,000</td><td>A</td><td>ピカチュウ ex SAR</td><td>PSA10</td><td class="n">50,000</td><td class="n">3</td><td class="n"></td></tr>
+<tr><td class="n">5,000</td><td>B</td><td>ナンジャモ SAR</td><td>美品</td><td class="n">15,000</td><td class="n">10</td><td class="n"></td></tr>
+<tr><td class="n">10,000</td><td>S</td><td>ブラッキー SAR</td><td>PSA10</td><td class="n">300,000</td><td class="n">1</td><td class="n">700</td></tr>
+<tr><td class="n">10,000</td><td>A</td><td>ミュウ ex SAR</td><td>PSA10</td><td class="n">100,000</td><td class="n">2</td><td class="n"></td></tr>
+<tr><td class="n">50,000</td><td>S</td><td>ルギア V SA</td><td>PSA10</td><td class="n">1,500,000</td><td class="n">1</td><td class="n">900</td></tr>
+<tr><td class="n">100,000</td><td>S</td><td>マリオピカチュウ</td><td>PSA10</td><td class="n">1,000,000</td><td class="n">1</td><td class="n">80</td></tr>
+<tr><td class="n">1,000,000</td><td>S</td><td>ポケモンイラストレーター</td><td>PSA</td><td class="n">5,000,000</td><td class="n">1</td><td class="n">40</td></tr></table>
+</section>
+
+<footer>パレットグループ トレカ商事カンパニー　2026-12-01</footer>
+</div></body></html>
