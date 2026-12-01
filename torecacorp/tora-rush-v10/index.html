@@ -131,7 +131,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .wal .pl{width:18px;height:18px;border-radius:50%;background:#b8342a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
 @media (max-width:600px){.wal{font-size:13px}}
 @media (max-width:980px){
- /* v10 スマホ：フレームなし・左右余白なしで画面いっぱい。筐体の高さが足りない時は上の映像エリアを上下トリミング */
+ /* v10 スマホ：フレームなし・左右余白なしで画面いっぱい。リール（筐体）は高さの38%までに縮めて映像を広く見せる */
  .game{--W:var(--SWD,100vw)}
  .game:before{background:#07060c}
  .ghead{height:46px;padding:0 12px}
@@ -139,9 +139,10 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .frame{grid-column:1/-1;grid-row:1;width:var(--SWD,100%);justify-self:center;padding:0;border-radius:0;background:none;box-shadow:none}
  .frame:before,.frame:after{display:none}
  .frame .stage{border-radius:0;aspect-ratio:auto;height:var(--SH,calc(var(--W)*16/9))}
- .frame .stage .top{height:calc(100% - var(--W)*.6389)}
- .frame .stage #gl{top:auto;bottom:0;height:calc(var(--W)*.6791)}
- .frame .stage .led{top:calc(100% - var(--W)*.6489)}
+ .frame .stage{--RH:min(calc(var(--W)*.6791),38%)}
+ .frame .stage .top{height:calc(100% - var(--RH)*.9408)}
+ .frame .stage #gl{top:auto;bottom:0;height:var(--RH)}
+ .frame .stage .led{top:calc(100% - var(--RH)*.9555)}
  .lp,.startw{display:contents}
  .mpanel{display:block;grid-column:1/-1;grid-row:2/5;background:linear-gradient(#1f1c25,#141219);border-top:1px solid rgba(214,172,123,.35);z-index:0}
  .rlab,.rlist,.glinks{display:none}
@@ -483,13 +484,11 @@ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)ret
 addEventListener("resize",resize);
 // スマホ：ヘッダー〜下の操作バーまでが1画面に収まるよう、筐体（9:16）の幅を画面の高さから決める
 function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(innerWidth>980||!document.body.classList.contains("playmode")){["--SH","--SWD"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
-  // 幅は画面いっぱい。高さ＝画面に収まる分（最大 9:16）。上の映像エリアは最大44%までトリミング、それでも入らない時だけ幅を詰める
+  // 幅は画面いっぱい。高さ＝画面に収まる分（最大 9:16）。リール部分は高さの38%まで縮み、残りを映像に使う
   const vw=document.documentElement.clientWidth,vh=(window.visualViewport?visualViewport.height:innerHeight);
   g.style.setProperty("--SWD",vw+"px");g.style.setProperty("--SH",(vw*16/9)+"px");
   const rest=g.getBoundingClientRect().height-st.getBoundingClientRect().height,avail=vh-rest;
-  const nat=vw*16/9,minH=vw*(.6389+1.1388*.56);let W=vw,H=Math.min(nat,avail);
-  if(avail<minH){W=Math.max(260,avail/(.6389+1.1388*.56));H=W*(.6389+1.1388*.56)}
-  g.style.setProperty("--SWD",W+"px");g.style.setProperty("--SH",H+"px");
+  const H=Math.max(vw*1.05,Math.min(vw*16/9,avail));g.style.setProperty("--SH",H+"px");
   requestAnimationFrame(resize)}
 addEventListener("resize",fitSP);if(window.visualViewport)visualViewport.addEventListener("resize",fitSP);addEventListener("hashchange",()=>setTimeout(fitSP,50));setTimeout(fitSP,0);setTimeout(fitSP,600);
 const tl=new THREE.TextureLoader();const loadTex=f=>new Promise((res,rej)=>tl.load("model/"+f,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;res(t)},undefined,rej));
@@ -698,7 +697,7 @@ function idle(keepPlan){running=false;JUMP=false;stopAll();$("res").classList.re
   $("hud").textContent=plan&&!plan.played?"準備OK：STARTで演出を再生":"レートを選んで START";
   if(!plan&&soldOut(rate)){$("idleMsg").innerHTML=`${fmt(rate)} coin は<b>完売</b>しました。<br>再販までお待ちください（ほかのレートは購入できます）`;$("hud").textContent="完売・再販待ち"}if(plan)plan.total=0;clearFly();setPlate(0);seq=[];idx=-1;renderPlan();paintMain()}
 $("startBtn").addEventListener("click",async()=>{if(!ready||!plan)return;audioUnlock();
-  if(!seReady()){$("idleMsg").innerHTML="音を読み込み中…";for(let k=0;k<40&&!seReady();k++)await new Promise(r=>setTimeout(r,100))}$("oIdle").classList.remove("on");$("res").classList.remove("on");try{if(innerWidth<981)$("frame").scrollIntoView({behavior:"smooth",block:"start"})}catch(_){}
+  if(!seReady()){$("idleMsg").innerHTML="音を読み込み中…";for(let k=0;k<40&&!seReady();k++)await new Promise(r=>setTimeout(r,100))}$("oIdle").classList.remove("on");$("res").classList.remove("on");/* v10：1画面に収まるのでスクロールしない（右上の保有コインを見せたまま） */
   if(!plan.steps.length){plan.total=0;finish();return}
   plan.played=true;$("lcdIdle").classList.add("off");clearFly();setPlate(0);audioUnlock();seq=plan.steps.map(s=>({...s,vsfx:s.vsfx&&s.vsfx.map(x=>[...x])}));plan.total=0;hudR();running=true;cur=0;prep(els[0],0);prep(els[1],1);const u=els[1].play();if(u&&u.then)u.then(()=>els[1].pause()).catch(()=>{});setLight("dark");startAt(0)});
 function tap(){if(!running||JUMP||!step||step.k!=="wait")return;const o=$("oshi");o.classList.add("hit");setTimeout(()=>o.classList.remove("hit"),140);try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}
