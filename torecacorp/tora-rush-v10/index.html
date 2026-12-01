@@ -491,14 +491,17 @@ const camera=new THREE.PerspectiveCamera(24,1.5,10,3000);camera.position.set(0,2
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const tf=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));camera.position.z=Math.max(196/camera.aspect/tf,146/tf);camera.updateProjectionMatrix()}
 addEventListener("resize",resize);
 // スマホ：ヘッダー〜下の操作バーまでが1画面に収まるよう、筐体（9:16）の幅を画面の高さから決める
-function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(innerWidth>980||!document.body.classList.contains("playmode")){["--SH","--SWD"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
+function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(innerWidth>980||!document.body.classList.contains("playmode")){fitSP.done=false;["--SH","--SWD"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
   // 幅は画面いっぱい。高さ＝画面に収まる分（最大 9:16）。リール部分は高さの38%まで縮み、残りを映像に使う
-  const vw=document.documentElement.clientWidth,vh=(window.visualViewport?visualViewport.height:innerHeight);
+  const vw=document.documentElement.clientWidth;
+  // v10：スクロールでブラウザのバーが出入りしても大きさを変えない（チカチカ防止）。バーが隠れた時の高さ（100lvh）で固定し、幅が変わった時（回転など）だけ計算し直す
+  if(fitSP.w===vw&&fitSP.done)return;fitSP.w=vw;const vh=lvh();fitSP.done=true;
   g.style.setProperty("--SWD",vw+"px");g.style.setProperty("--SH",(vw*16/9)+"px");
   const rest=g.getBoundingClientRect().height-st.getBoundingClientRect().height,avail=vh-rest;
   const H=Math.max(vw*1.05,Math.min(vw*16/9,avail));g.style.setProperty("--SH",H+"px");
   requestAnimationFrame(resize)}
-addEventListener("resize",fitSP);if(window.visualViewport)visualViewport.addEventListener("resize",fitSP);addEventListener("hashchange",()=>setTimeout(fitSP,50));setTimeout(fitSP,0);setTimeout(fitSP,600);
+function lvh(){const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none";document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return Math.max(h,innerHeight)}
+const fitNow=()=>{fitSP.done=false;fitSP()};addEventListener("resize",fitSP);addEventListener("orientationchange",()=>setTimeout(fitNow,300));addEventListener("hashchange",()=>setTimeout(fitNow,50));setTimeout(fitNow,0);setTimeout(fitNow,600);
 const tl=new THREE.TextureLoader();const loadTex=f=>new Promise((res,rej)=>tl.load("model/"+f,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;res(t)},undefined,rej));
 const PIV={y:-18.206274,z:-28.074114},PITCH=Math.PI*2/21,REELX=[-55,0,55],W7=141.2*Math.PI/180;
 // リール帯（L/C/R・21コマ／ゆうぽんさん 11/27版をそのまま使用）。上段＝c-1、下段＝c+1
