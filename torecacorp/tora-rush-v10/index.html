@@ -38,12 +38,14 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ctl select,.ctl input{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:#fff}
 .ctl input{width:110px}
 /* stage */
-.stage{position:relative;width:100%;aspect-ratio:9/16;background:#000;border-radius:18px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.top{position:absolute;left:0;top:0;width:100%;height:64.06%;overflow:hidden;background:#000}
+.stage{position:relative;width:100%;aspect-ratio:3/4;background:#000;border-radius:18px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.top{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#000}
 .top video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .top video.show{opacity:1}
 .stage{background:#05030a}
-#gl{position:absolute;left:0;top:61.8%;width:100%;height:38.2%;display:block;background:transparent;z-index:2}
+/* v10 A-1：筐体エリア3:4。映像を全面に流し、筐体（3D）を下の帯に重ねる。--GL=筐体の高さ（今の3Dの比率）、--BAND=見せる帯（下40%）。筐体の土台側をはみ出させて帯に収める */
+.stage{--GL:calc(var(--W)*.6791);--BAND:40%}
+#gl{position:absolute;left:0;top:auto;bottom:calc(var(--BAND) - var(--GL));width:100%;height:var(--GL);display:block;background:transparent;z-index:4}
 .hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;z-index:8;pointer-events:none;gap:6px}
 .hud b{font-size:13px}
 .hud button{pointer-events:auto;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);color:#fff;border-radius:4px;font:inherit;font-size:11px;padding:1px 9px;cursor:pointer}
@@ -58,7 +60,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* ===== ゲーム画面（11/25 承認版UI） ===== */
 #p-play.act{display:block}
 body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode footer{display:none}
-.game{--W:clamp(300px,calc((100vh - 300px)*.5625),410px);--side:clamp(208px,17vw,258px);position:relative;width:100vw;margin-left:calc(50% - 50vw);background:#07060c;color:#fff;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;overflow:hidden}
+.game{--W:clamp(300px,calc((100vh - 300px)*.75),410px);--side:clamp(208px,17vw,258px);position:relative;width:100vw;margin-left:calc(50% - 50vw);background:#07060c;color:#fff;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;overflow:hidden}
 .game:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,14,.55),rgba(6,6,14,.15) 35%,rgba(6,6,14,.25) 70%,rgba(6,6,14,.7)),url(art/sanctuary.webp) center/cover no-repeat;z-index:0}
 .ghead{position:relative;z-index:5;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(14px,3vw,46px);background:#0b0d18;border-bottom:1px solid rgba(214,172,123,.22)}
 .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#f0d7a8;font:italic 900 19px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}.brand svg{width:28px;height:22px}
@@ -90,9 +92,9 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .plate.glow{filter:brightness(1.7) saturate(1.2) drop-shadow(0 3px 6px rgba(0,0,0,.6))}
 .frame{grid-column:2;grid-row:2;position:relative;width:calc(var(--W) + 12px);padding:5px 6px;border-radius:22px;background:linear-gradient(160deg,#6d6e76 0%,#1d1d22 18%,#3b3c43 40%,#0f0f13 62%,#4a4b52 82%,#16161a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.6),0 18px 40px rgba(0,0,0,.65)}
 .frame:before,.frame:after{content:"";position:absolute;top:22px;bottom:22px;width:2px;background:linear-gradient(#b8342a,#d6ac7b 50%,#b8342a);border-radius:2px}.frame:before{left:2px}.frame:after{right:2px}
-.frame .stage{width:100%;aspect-ratio:9/16;border-radius:18px}
+.frame .stage{width:100%;aspect-ratio:3/4;border-radius:18px}
 .lcdidle{position:absolute;inset:0;z-index:3;background:url(art/torami.webp) center/cover no-repeat;transition:opacity .25s}.lcdidle.off{opacity:0;pointer-events:none}
-.lcdidle .ttl{position:absolute;width:76%;left:12%;bottom:5%}
+.lcdidle .ttl{position:absolute;width:76%;left:12%;bottom:42%}
 .stage .pill{position:absolute;left:10px;top:7.6%;z-index:8;display:flex;align-items:center;gap:6px;max-width:80%;background:rgba(10,8,16,.55);backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:800;color:#fff;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage .pill i{width:6px;height:6px;border-radius:50%;background:#e3b25b;flex:none}
 .startw{grid-column:2;grid-row:3;display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:14px}
@@ -139,36 +141,30 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .gbody{grid-template-columns:1fr auto;grid-template-rows:auto auto auto auto;column-gap:8px;padding:0;justify-content:stretch}
  .frame{grid-column:1/-1;grid-row:1;width:var(--SWD,100%);justify-self:center;padding:0;border-radius:0;background:none;box-shadow:none}
  .frame:before,.frame:after{display:none}
- .frame .stage{border-radius:0;aspect-ratio:auto;height:var(--SH,calc(var(--W)*16/9))}
- .frame .stage{--RH:min(calc(var(--W)*.6791),38%)}
- .frame .stage .top{height:calc(100% - var(--RH)*.9408)}
- .frame .stage #gl{top:auto;bottom:0;height:var(--RH)}
- .frame .stage .led{top:calc(100% - var(--RH)*.9555)}
- /* v10 スマホ：映像は高さに合わせて全体を表示（切らない）。左右の空きは同じ映像をぼかして背景に */
- .frame .stage .top video{object-fit:contain;z-index:1}
- .frame .stage .top #vbg{display:block}
- .frame .stage .lcdidle{background:none}
- .frame .stage .lcdidle:before{content:"";position:absolute;inset:-8%;background:url(art/torami.webp) center/cover no-repeat;filter:blur(14px) brightness(.55) saturate(1.2)}
- .frame .stage .lcdidle:after{content:"";position:absolute;inset:0;background:url(art/torami.webp) center/contain no-repeat}
+ .frame .stage{border-radius:0;aspect-ratio:auto;height:var(--SH,calc(var(--W)*4/3))}
+ /* v10 A-1 スマホ：映像は3:4の筐体エリア全面（cover）。新素材は3:4で制作するので切れない想定 */
+ .frame .stage .top video{object-fit:cover;z-index:1}
+ .frame .stage .top #vbg{display:none}
+ .frame .stage .lcdidle{background:url(art/torami.webp) center/cover no-repeat}
  .frame .stage .lcdidle .ttl{z-index:1}
  .lp,.startw{display:contents}
  .mpanel{display:block;grid-column:1/-1;grid-row:2/5;background:linear-gradient(#1f1c25,#141219);border-top:1px solid rgba(214,172,123,.35);z-index:0}
  .rlab,.rlist,.glinks{display:none}
- .rsel{grid-column:1;grid-row:2;z-index:1;display:flex;align-items:stretch;margin:8px 0 0 10px;min-height:50px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(10,9,14,.6);overflow:hidden}
+ .rsel{grid-column:1;grid-row:2;z-index:1;display:flex;align-items:stretch;margin:4px 0 0 10px;min-height:46px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(10,9,14,.6);overflow:hidden}
  .rsel .rbt{flex:none;width:44px;border:0;background:rgba(255,255,255,.07);color:#ffe2a9;font:900 22px/1 "Helvetica Neue",Arial,sans-serif;cursor:pointer;touch-action:manipulation}
  .rsel .rbt:active{background:rgba(214,172,123,.3)}.rsel .rbt:disabled{color:#5d5866;cursor:default;background:rgba(255,255,255,.03)}
  .rsel .rv{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px 2px}
  .rsel .r1{display:flex;gap:6px;font-size:10px;font-weight:800;color:#cfc8d8;white-space:nowrap}
  .rsel .r2{margin-top:3px;white-space:nowrap}.rsel .r2 b{font:900 clamp(15px,4.6vw,19px)/1 "Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}.rsel .r2 small{font-size:10px;font-weight:700;margin-left:3px}
  .rsel.dis .rv{opacity:.6}
- .oshi{grid-column:2;grid-row:2;z-index:1;width:clamp(132px,38vw,170px);margin:8px 10px 0 0;min-height:50px;height:auto}
+ .oshi{grid-column:2;grid-row:2;z-index:1;width:clamp(132px,38vw,170px);margin:4px 10px 0 0;min-height:46px;height:auto}
  .oshi .en{font-size:22px}.oshi .jp{font-size:22px}.oshi small{font-size:9.5px;margin-top:2px}
  .waku{grid-column:1/-1;grid-row:3;z-index:1;margin:8px 10px 0}
  .infop{display:none!important}.rcol{display:contents}
- .ctlp{grid-column:1/-1;grid-row:4;z-index:1;align-self:end;background:none;border:0;box-shadow:none;border-radius:0;padding:0 4px 2px;margin-top:6px;border-top:1px solid rgba(255,255,255,.08)}
+ .ctlp{grid-column:1/-1;grid-row:4;z-index:1;align-self:end;background:none;border:0;box-shadow:none;border-radius:0;padding:0 4px 2px;margin-top:4px;border-top:1px solid rgba(255,255,255,.08)}
  .ctlh{display:none}
  .cg{grid-template-columns:repeat(5,1fr);gap:2px}
- .cb,.cb.wide{grid-column:auto;flex-direction:column;justify-content:center;gap:4px;min-height:46px;padding:3px 2px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:11px;text-align:center}
+ .cb,.cb.wide{grid-column:auto;flex-direction:column;justify-content:center;gap:3px;min-height:42px;padding:3px 2px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:11px;text-align:center}
  .cb.on{background:none;border-bottom-color:#d6ac7b}
  .volpop{margin:6px 4px 0}
 }
@@ -190,7 +186,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .puchun i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 18px 8px #7fb4ff,0 0 60px 20px rgba(80,140,255,.7);opacity:0}
 .puchun.on i{animation:pc 1.1s ease-out .2s forwards}
 @keyframes pc{0%{opacity:0;transform:scale(30,.08)}12%{opacity:1;transform:scale(14,.1)}30%{opacity:1;transform:scale(1)}55%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.2)}}
-.led{position:absolute;left:8%;right:8%;top:63.5%;height:7.5%;z-index:3;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,190,.95),rgba(255,150,40,.6) 40%,rgba(255,60,0,0) 72%);mix-blend-mode:screen;opacity:0}
+.led{position:absolute;left:8%;right:8%;top:auto;bottom:calc(var(--BAND) - var(--GL)*.0445);height:7.5%;z-index:3;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,190,.95),rgba(255,150,40,.6) 40%,rgba(255,60,0,0) 72%);mix-blend-mode:screen;opacity:0}
 .led.on{animation:led 1.6s steps(1,end)}
 @keyframes led{0%{opacity:1}6%{opacity:.15}12%{opacity:1}18%{opacity:.2}24%{opacity:1}30%{opacity:.25}36%{opacity:1}44%{opacity:.4}52%{opacity:1}64%{opacity:.6}76%{opacity:.9}100%{opacity:0}}
 .dim{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.42);opacity:0;transition:opacity .6s;pointer-events:none}.dim.on{opacity:1}
@@ -492,15 +488,16 @@ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)ret
 addEventListener("resize",resize);
 // スマホ：ヘッダー〜下の操作バーまでが1画面に収まるよう、筐体（9:16）の幅を画面の高さから決める
 function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(innerWidth>980||!document.body.classList.contains("playmode")){fitSP.done=false;["--SH","--SWD"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
-  // 幅は画面いっぱい。高さ＝画面に収まる分（最大 9:16）。リール部分は高さの38%まで縮み、残りを映像に使う
+  // 幅は画面いっぱい。高さ＝画面に収まる分（最大 3:4）。筐体は下40%の帯に重ねる（A-1）
   const vw=document.documentElement.clientWidth;
-  // v10：スクロールでブラウザのバーが出入りしても大きさを変えない（チカチカ防止）。バーが隠れた時の高さ（100lvh）で固定し、幅が変わった時（回転など）だけ計算し直す
+  // v10：スクロールでブラウザのバーが出入りしても大きさを変えない（チカチカ防止）。バーが出た時の高さ（100svh）で固定し、幅が変わった時（回転など）だけ計算し直す
   if(fitSP.w===vw&&fitSP.done)return;fitSP.w=vw;const vh=lvh();fitSP.done=true;
-  g.style.setProperty("--SWD",vw+"px");g.style.setProperty("--SH",(vw*16/9)+"px");
+  g.style.setProperty("--SWD",vw+"px");g.style.setProperty("--SH",(vw*4/3)+"px");
   const rest=g.getBoundingClientRect().height-st.getBoundingClientRect().height,avail=vh-rest;
-  const H=Math.max(vw*1.05,Math.min(vw*16/9,avail));g.style.setProperty("--SH",H+"px");
+  const H=Math.max(vw*1.0,Math.min(vw*4/3,avail));g.style.setProperty("--SH",H+"px");
   requestAnimationFrame(resize)}
-function lvh(){const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none";document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return Math.max(h,innerHeight)}
+// v10 A-1：ブラウザのバーが「出ている」状態の高さ（100svh）を基準に一度だけ決める（バーが隠れた時は下に余りができるが、サイズは変えない）
+function lvh(){const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none";document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return Math.min(h||innerHeight,innerHeight)}
 const fitNow=()=>{fitSP.done=false;fitSP()};addEventListener("resize",fitSP);addEventListener("orientationchange",()=>setTimeout(fitNow,300));addEventListener("hashchange",()=>setTimeout(fitNow,50));setTimeout(fitNow,0);setTimeout(fitNow,600);
 const tl=new THREE.TextureLoader();const loadTex=f=>new Promise((res,rej)=>tl.load("model/"+f,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;res(t)},undefined,rej));
 const PIV={y:-18.206274,z:-28.074114},PITCH=Math.PI*2/21,REELX=[-55,0,55],W7=141.2*Math.PI/180;
