@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TORAMI RUSH 説明書 v9（還元率から作るBOX・ドライバー一覧・再販）</title>
+<style>
+:root{--tx:#1a202c;--sub:#4a5568;--mut:#718096;--line:#e2e8f0;--bg:#f7fafc;--pur:#6b46c1;--pur2:#faf5ff;--red:#c53030;--grn:#2f855a;--org:#c05621}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"system-ui","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;font-size:14.5px;line-height:1.75}
+.wrap{max-width:900px;margin:0 auto;padding:22px 16px 40px}
+header{background:linear-gradient(135deg,#2d1b4e,#5b2a86);color:#fff;border-radius:14px;padding:22px 20px;margin-bottom:16px}
+header h1{margin:0 0 6px;font-size:23px;line-height:1.4}header p{margin:0;opacity:.88;font-size:13px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px}.toc a{color:var(--pur);text-decoration:none}.toc ol{margin:4px 0 0;padding-left:22px}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 18px 12px;margin-bottom:16px;break-inside:auto}
+h2{font-size:19px;margin:0 0 10px;display:flex;gap:8px;align-items:center}h2 .n{background:var(--pur);color:#fff;border-radius:6px;font-size:13px;padding:1px 8px}
+h3{font-size:15.5px;margin:16px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:#f7fafc;font-size:12px;color:var(--sub)}td.n,th.n{text-align:right}
+.key{background:var(--pur2);border:1px solid #d6bcfa;border-radius:10px;padding:11px 14px;margin:10px 0}.key b{color:var(--pur)}
+.warn{background:#fffaf0;border:1px solid #fbd38d;border-radius:10px;padding:10px 14px;margin:10px 0}
+.ng{background:#fff5f5;border:1px solid #feb2b2;border-radius:10px;padding:10px 14px;margin:10px 0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}.steps li{counter-increment:s;position:relative;padding:7px 0 7px 40px;border-bottom:1px dashed var(--line)}.steps li:before{content:counter(s);position:absolute;left:0;top:8px;width:27px;height:27px;border-radius:50%;background:var(--pur);color:#fff;text-align:center;font-weight:700;line-height:27px;font-size:13.5px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px}.flow span{background:#edf2f7;border-radius:6px;padding:4px 9px}.flow i{color:var(--mut);font-style:normal}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.shots figure{margin:0}.shots img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+figcaption{font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.5}
+.wide img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}.wide{margin:8px 0}
+.url td:first-child{white-space:nowrap;font-weight:700}.url a{color:var(--pur);word-break:break-all}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;background:#e9d8fd;color:#44337a}.tag.o{background:#feebc8;color:#7b341e}.tag.r{background:#fed7d7;color:#822727}.tag.g{background:#c6f6d5;color:#22543d}
+.req{border:2px solid var(--pur);border-radius:10px;padding:12px 14px;background:#fff}.req h3{margin-top:4px}
+footer{text-align:center;font-size:12px;color:var(--mut);margin-top:18px}
+@media print{body{background:#fff;font-size:12.5px}.wrap{padding:0;max-width:none}section{border:none;padding:6px 0;page-break-inside:auto}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pb{page-break-before:always}.shots img,.wide img{break-inside:avoid}.wide img{max-height:190mm;width:auto;max-width:100%;margin:0 auto}.wide figcaption{text-align:center}tr{break-inside:avoid}.tag,.key,.warn,.ng,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:640px){.shots{grid-template-columns:1fr 1fr}}
+</style></head><body><div class="wrap">
+<header><h1>TORAMI RUSH 説明書（v9・最新仕様）</h1><p>還元率から作るBOX／レート別 初期景品／荒さ4段階／完売→入れ替え→再販（予約）／目玉景品の画像表示　2026年11月30日</p></header>
+
+<div class="toc"><b>目次</b><ol>
+<li><a href="#s1">確認用URL</a></li><li><a href="#s2">全体の流れ（運用フロー）</a></li><li><a href="#s3">フロントの動き</a></li><li><a href="#s4">管理画面のメニュー</a></li><li><a href="#s5">ガチャ登録項目とドライバー（何が何を動かすか）</a></li><li><a href="#s6">変えると、どう変わるか（比較）</a></li><li><a href="#s7">完売・再販の動き</a></li><li><a href="#s8">景品の受け取り（登録景品・何かのカード）</a></li><li><a href="#s9">還元率と黒字の考え方</a></li><li><a href="#s10">既知の課題・確認事項</a></li></ol></div>
+
+<section id="s1"><h2><span class="n">1</span>確認用URL</h2>
+<table class="url"><tr><th style="width:170px">画面</th><th>URL</th></tr>
+<tr><td>フロント（オリパ一覧）</td><td><a href="https://jackandace.github.io/torecacorp/tora-rush-v9/front.html">https://jackandace.github.io/torecacorp/tora-rush-v9/front.html</a><br><span style="font-size:12px;color:var(--sub)">ここから見るのがおすすめ。RUSHのカードを押すとプレイ画面へ</span></td></tr>
+<tr><td>管理画面モック</td><td><a href="https://jackandace.github.io/torecacorp/tora-rush-v9/admin.html">https://jackandace.github.io/torecacorp/tora-rush-v9/admin.html</a><br><span style="font-size:12px;color:var(--sub)">ここで変えた設定・再販は、同じブラウザのフロントにすぐ反映されます（設定はブラウザに保存）</span></td></tr>
+<tr><td>この説明書</td><td><a href="https://jackandace.github.io/torecacorp/tora-rush-v9/manual.html">https://jackandace.github.io/torecacorp/tora-rush-v9/manual.html</a></td></tr></table>
+<div class="warn"><b>見るときのお願い：音は切って（ミュートで）見てください。</b>プロトは音のタイミングがずれることがあります。今回は画面の動き・流れ・管理画面の操作を見てもらう版です。</div>
+</section>
+
+<section id="s2"><h2><span class="n">2</span>全体の流れ（運用フロー）</h2>
+<div class="flow"><span>① レート別 初期景品を登録</span><i>→</i><span>② RUSHオリパを新規作成（初期景品入り）</span><i>→</i><span>③ レートごとに口数・希望還元率・最大倍率・荒さ</span><i>→</i><span>④ 相場に合わせて景品を入れ替え</span><i>→</i><span>⑤ 自動補完の構成を確認（嫌ならシャッフル）</span><i>→</i><span>⑥ 保存・販売</span><i>→</i><span>⑦ 完売したレートは購入停止</span><i>→</i><span>⑧ 中身を入れ替え・シャッフルして再販（予約も可）</span></div>
+<div class="key">考え方：<b>還元率から決める</b>。レートごとに「口数」と「希望還元率」を決め、登録した景品で足りない分を<b>何かのカード</b>（R／AR／SR／SAR／PSA）で自動補完してBOXを作ります。BOXは固定なので、<b>1周売り切ると必ず確定還元率で着地</b>します。</div>
+</section>
+
+<section id="s3" class="pb"><h2><span class="n">3</span>フロントの動き</h2>
+<div class="shots">
+<figure><img src="man/f1.jpg" alt=""><figcaption>① 通常のオリパと同じ一覧にRUSHが並ぶ</figcaption></figure>
+<figure><img src="man/f2.jpg" alt=""><figcaption>② プレイ待機画面（スマホは1画面に収まる）。レートを選んでSTART</figcaption></figure>
+<figure><img src="man/f4.jpg" alt=""><figcaption>③ 結果。SCOREと同じptの景品を「受け取る」か「ptに交換」</figcaption></figure>
+<figure><img src="man/f5.jpg" alt=""><figcaption>④ 完売したレートは「完売」表示で購入できない（ほかのレートは購入可）</figcaption></figure>
+</div>
+<div class="wide"><img src="man/p1.jpg" alt=""><figcaption>PCは、右の「演出設定」の下に<b>遊び方・注意事項のパネル</b>（目玉景品を画像で表示）。スマホは今までどおりメニューの「遊び方」から</figcaption></div>
+<ul><li>1回の購入＝1回の抽選。結果（倍率・SCORE・景品）は購入した時点で決まり、演出・AUTO・一撃・速度では変わらない</li>
+<li>必ずRUSH（最低3連）。7が揃わなかったゲームで終了。7の価値はレート×0.1／0.2／1／2</li>
+<li>目玉景品（そのレートのS賞・A賞の登録景品）は<b>画像で表示</b>。残り（在庫数）を出すかは表示設定のスイッチ（<b>弁護士確認</b>、初期値は非表示）</li></ul>
+</section>
+
+<section id="s4"><h2><span class="n">4</span>管理画面のメニュー（TORAMI RUSH）</h2>
+<table><tr><th style="width:190px">メニュー</th><th>使い方</th></tr>
+<tr><td>オリパ一覧／オリパ編集</td><td>RUSHオリパの作成・編集（既存のオリパ一覧に並ぶ）。編集画面で ①レート別の設定 ②景品の登録 ③自動補完の結果 ④販売・再販</td></tr>
+<tr><td><b>レート別 初期景品</b>（新規）</td><td>レートごとにS〜D賞の初期景品を登録。新規作成時に各レートへ入る。オリパ編集の「初期景品を読み込む」でいつでも戻せる</td></tr>
+<tr><td>何かのカード</td><td>補完に使う景品の種類（ptの帯ごとの名前：R／AR／SR／SAR／PSA）と、ptごとの固定カード</td></tr>
+<tr><td>BOXモニター</td><td>オリパ×レートごとの販売状況（販売中／完売・再販待ち／予約）、この周の還元率、キリ番の景品。「編集・再販」へ</td></tr>
+<tr><td>当選履歴／シナリオ／表示設定</td><td>引いた結果の一覧／7の出方の出やすさ・ガセ率・フリーズ率／注意書き・目玉景品の在庫表示スイッチ</td></tr></table>
+<div class="wide"><img src="man/a6_base.jpg" alt=""><figcaption>レート別 初期景品：レートのタブを選んで、S〜D賞の初期景品を登録（画像もここで登録）</figcaption></div>
+</section>
+
+<section id="s5" class="pb"><h2><span class="n">5</span>ガチャ登録項目とドライバー（何が何を動かすか）</h2>
+<p>オリパ編集の各項目が、BOXの<b>どこを動かす「ドライバー」</b>になっているかの一覧です。</p>
+<h3>① レート別の設定（レートごと）</h3>
+<div class="wide"><img src="man/a2_rate.jpg" alt=""></div>
+<table><tr><th style="width:120px">項目</th><th style="width:260px">ドライバー（これで決まるもの）</th><th>変えるとどうなるか</th></tr>
+<tr><td><b>販売</b></td><td>そのレートを売るか</td><td>外すとフロントのレート一覧から消える。NGのレートは外せば保存できる</td></tr>
+<tr><td><b>口数</b>（固定）</td><td>BOXの大きさ＝1周の売上（口数×レート）</td><td>増やすと1周が長くなり、還元率はそのままでブレ（周の途中の偏り）が小さくなる。減らすと周が早く回り、上位が早く出やすい</td></tr>
+<tr><td><b>希望還元率</b></td><td>BOX全体の払い出し額（口数×レート×還元率）</td><td>上げると補完の何かのカードが厚くなる（×1以上の口が増える）。最終的な数字は「確定還元率」（±0.1%程度）。上限102%</td></tr>
+<tr><td><b>最大倍率</b>（内部・非表示）</td><td>そのレートで出せる一番上のSCORE（レート×最大倍率）。登録景品の上限、補完の上限</td><td>下げると、それを超える登録景品はNG（BOXに入らない）。上げると補完の上位（極・荒め）が厚くなる</td></tr>
+<tr><td><b>荒さ</b>（4段階）</td><td>補完の何かのカードを何倍まで使うか（マイルド×5／通常×10／<b>荒め×20</b>／極＝最大倍率まで）</td><td>荒くするほど「最低（×0.3）の口が増え、上が厚い」BOXになる。還元率は変わらない</td></tr>
+<tr><td>確定還元率／判定／販売状況</td><td>（自動表示）</td><td>希望との差・NGの理由・販売中／完売／予約が出る。表の下に「全レートを1周ずつ完売した場合」の還元率</td></tr></table>
+<h3>② 景品の登録（選んだレート）</h3>
+<div class="wide"><img src="man/a3_reg.jpg" alt=""></div>
+<table><tr><th style="width:120px">項目</th><th style="width:260px">ドライバー</th><th>変えるとどうなるか</th></tr>
+<tr><td><b>ランク（S〜D）</b></td><td>当たり演出・目玉景品の表示（S・Aがフロントの目玉景品に画像で並ぶ）</td><td>今のガチャと同じ。SCOREには影響しない</td></tr>
+<tr><td><b>画像</b></td><td>フロントの目玉景品・結果の画像</td><td>未登録なら仮の画像</td></tr>
+<tr><td><b>交換pt</b></td><td>その景品が出たときのSCORE（＝pt）。倍率は自動（pt÷レート）</td><td>SCOREはレート×0.1刻み（A案）。刻み外・最低（レート×0.3）未満・最大倍率超えはNGで入らない</td></tr>
+<tr><td><b>個数</b></td><td>BOXに入る口の数（制限なし）</td><td>増やすほど補完の口が減る。登録景品のptが希望還元率を超える分は自動で調整できずNG</td></tr>
+<tr><td><b>キリ番</b>（任意）</td><td>その景品をBOXの何番目に置くか</td><td>空欄ならシャッフルでランダムな位置。キリ番の景品は個数1</td></tr>
+<tr><td>初期景品を読み込む／他のレートからコピー</td><td>このレートの登録景品を、初期景品や他レート（ptをレート比で換算）で置き換え</td><td>相場に合わせた入れ替えの出発点に使う</td></tr></table>
+<h3>③ 自動補完の結果</h3>
+<div class="wide"><img src="man/a4_comp.jpg" alt=""></div>
+<table><tr><th style="width:120px">項目</th><th style="width:260px">ドライバー</th><th>変えるとどうなるか</th></tr>
+<tr><td><b>シャッフルし直す</b></td><td>補完の何かのカードの組み合わせ（登録景品はそのまま）</td><td>同じ還元率のまま、倍率ごとの口数が少し変わる。気に入るまで押せる</td></tr>
+<tr><td><b>最大倍率の口を必ず1つ入れる</b></td><td>最大倍率ちょうどの口の有無</td><td>オンなら、登録景品に最大がなくても何かのPSAで1口入る</td></tr></table>
+<h3>④ 販売・再販（選んだレート）</h3>
+<div class="wide"><img src="man/a5_resale.jpg" alt=""></div>
+<table><tr><th style="width:120px">項目</th><th style="width:260px">ドライバー</th><th>変えるとどうなるか</th></tr>
+<tr><td><b>この内容で再販する</b></td><td>完売したレートに、今の設定で新しいBOX（第n周）を作り販売再開</td><td>BOXの並びは再販のたびに自動シャッフル。販売中のレートは押せない</td></tr>
+<tr><td><b>再販を予約</b></td><td>指定した日時に自動で再販</td><td>予約中も中身は編集できる（予約時に保存した設定で再販）。取り消し可</td></tr>
+<tr><td>保存</td><td>設定の確定</td><td><b>販売中のBOXは変わらない</b>。変更は次の再販から反映（販売前のレートは最初の購入から）</td></tr></table>
+<h3>オリパ全体・共通の項目</h3>
+<table><tr><th style="width:150px">項目</th><th style="width:240px">ドライバー</th><th>変えるとどうなるか</th></tr>
+<tr><td>消費タイプ</td><td>ポイント／課金額消費（チャージ限定・挑戦枠）</td><td>チャージ限定はフロントで「挑戦枠」表示・0coin</td></tr>
+<tr><td>公開/非公開</td><td>フロントの一覧に出すか</td><td>非公開は管理画面からのプロト確認のみ</td></tr>
+<tr><td>何かのカードの種類（帯）</td><td>補完の口の景品名（ptの高さで R／AR／SR／SAR／PSA）</td><td>区切りや名前を変えると、全RUSHの補完の景品名が変わる。名前を空にした帯はポイントのみ</td></tr>
+<tr><td>固定カード（何かのカード画面）</td><td>特定のptを固定のカードにする</td><td>SCOREがそのptのとき、何かのカードの代わりにそのカード</td></tr>
+<tr><td>シナリオの出やすさ・ガセ率・フリーズ率</td><td>演出（7の出方）だけ</td><td>結果（SCORE・景品）は変わらない</td></tr>
+<tr><td>表示設定：在庫数の表示</td><td>目玉景品の「残り」を出すか</td><td>弁護士確認のうえで決定（初期値：出さない）</td></tr></table>
+</section>
+
+<section id="s6" class="pb"><h2><span class="n">6</span>変えると、どう変わるか（比較：5,000レート・初期値から1項目だけ変更）</h2>
+<p style="font-size:12.5px;color:var(--sub)">初期値：口数1,000／希望還元率97.5%／最大×30／荒さ 通常／登録景品14口（リザードン×1・ピカチュウ×3・ナンジャモ×10）。数値はシステムの自動補完の結果です。</p>
+<table><tr><th>変えた項目</th><th class="n">確定還元率</th><th class="n">最低(×0.3)の口</th><th class="n">×1以上の口</th><th class="n">×10以上の口</th><th>読み方</th></tr>
+<tr style="background:#faf5ff"><td><b>初期値</b>（通常）</td><td class="n">97.5%</td><td class="n">47.2%</td><td class="n">27.1%</td><td class="n">1.7%</td><td>基準</td></tr>
+<tr><td>荒さ → マイルド</td><td class="n">97.5%</td><td class="n">43.2%</td><td class="n">30.7%</td><td class="n">0.4%</td><td>×1以上が増え、×10以上が減る（荒れにくい）</td></tr>
+<tr><td>荒さ → <b>荒め</b></td><td class="n">97.5%</td><td class="n">49.7%</td><td class="n">24.7%</td><td class="n">1.9%</td><td>最低が増え、上が厚くなる</td></tr>
+<tr><td>荒さ → 極</td><td class="n">97.5%</td><td class="n">50.7%</td><td class="n">23.3%</td><td class="n">1.9%</td><td>最も荒い。×20・×30の補完も入る</td></tr>
+<tr><td>希望還元率 → 95%</td><td class="n">95.0%</td><td class="n">48.0%</td><td class="n">26.4%</td><td class="n">1.6%</td><td>全体に少し薄くなる</td></tr>
+<tr><td>希望還元率 → 99%</td><td class="n">99.0%</td><td class="n">47.5%</td><td class="n">27.4%</td><td class="n">1.8%</td><td>全体に少し厚くなる</td></tr>
+<tr><td>口数 → 2,000</td><td class="n">97.5%</td><td class="n">46.1%</td><td class="n">28.0%</td><td class="n">1.7%</td><td>BOXが大きくなり（1周1,000万）、周の途中のブレが小さい</td></tr>
+<tr><td>口数 → 500</td><td class="n">97.5%</td><td class="n">49.0%</td><td class="n">26.2%</td><td class="n">1.6%</td><td>1周250万。周が早く回る</td></tr>
+<tr><td>最大倍率 → ×10</td><td class="n">97.5%</td><td class="n">46.2%</td><td class="n">27.7%</td><td class="n">1.7%</td><td><b>リザードン（×30）がNGになりBOXから外れる</b></td></tr>
+<tr><td>A賞を10口追加（5万pt）</td><td class="n">97.5%</td><td class="n">49.5%</td><td class="n">24.8%</td><td class="n">2.4%</td><td>登録景品が厚くなる分、補完が薄くなる（還元率は同じ）</td></tr></table>
+<div class="key"><b>ポイント</b>：還元率は「希望還元率」でしか変わりません。荒さ・口数・最大倍率・登録景品は、<b>同じ還元率の中での「中身の配り方」</b>を変えるドライバーです。</div>
+</section>
+
+<section id="s7"><h2><span class="n">7</span>完売・再販の動き</h2>
+<ol class="steps">
+<li>BOXは<b>オリパ×レートごと</b>。最初の購入で、その時点の設定でBOXが作られる</li>
+<li>レートのBOXが<b>完売すると、そのレートだけ購入停止</b>（フロントは「完売」表示）。ほかのレートは販売を続ける</li>
+<li>運営は「BOXモニター」または「オリパ編集」で、完売したレートの<b>中身を入れ替え・シャッフル</b>（販売中のレートとは別に編集できる）</li>
+<li><b>「この内容で再販する」</b>で即再販、または<b>「再販を予約」</b>で日時を指定して自動再販。新しいBOXは毎回シャッフルされる</li>
+<li>販売中のレートを編集して保存しても、<b>販売中のBOXは変わらない</b>（次の再販から反映）</li></ol>
+<div class="wide"><img src="man/a8_mon.jpg" alt=""><figcaption>BOXモニター：レートごとの販売状況。完売したレートは「編集・再販」から再販</figcaption></div>
+</section>
+
+<section id="s8"><h2><span class="n">8</span>景品の受け取り</h2>
+<table><tr><th style="width:170px">当たった口</th><th>景品</th><th>受け取り</th></tr>
+<tr><td>登録景品の口</td><td>登録したカード（画像・名前）。SCORE＝その交換pt</td><td>受け取る（発送）か ptに交換</td></tr>
+<tr><td>補完の口</td><td><b>SCOREと同じpt</b>の 何かのR／AR／SR／SAR／PSA（または固定カード）</td><td>受け取る（発送）か 同じptに交換</td></tr></table>
+<p style="font-size:12.5px;color:var(--sub)">何かのカードの帯（初期値）：〜999 R／1,000〜 AR／3,000〜 SR／5,000〜 SAR／10,000〜 PSA。銘柄・状態は運営が選定（遊び方に明記）。</p>
+</section>
+
+<section id="s9"><h2><span class="n">9</span>還元率と黒字の考え方</h2>
+<ul><li>BOXは固定なので、<b>1周売り切ると必ず確定還元率</b>で着地（運に左右されない）</li>
+<li>オリパ編集の表の下に<b>「全レートを1周ずつ完売した場合」</b>の還元率（1周の売上で重みづけ）を表示。初期値は98.9%（高レート101%が1周の売上の大きさで効くため）</li>
+<li>実際の売上は低レートが多いため、売上ベースでは97〜98%に寄る。高レートの期待値を100%超にする場合は、<b>そこだけ打たれ続けると完売1周ごとに持ち出し</b>になる点に注意（上限102%）</li>
+<li>SCOREと景品ptは完全一致なので、全員がptに交換しても交換時の還元率＝確定還元率。100%以下のレートはコインが膨らまず収束する（前回のシミュレーションどおり）</li></ul>
+</section>
+
+<section id="s10"><h2><span class="n">10</span>既知の課題・確認事項</h2>
+<table><tr><th style="width:30px">#</th><th>内容</th><th>状況</th></tr>
+<tr><td>1</td><td>目玉景品の在庫数（残り）を表示するか</td><td>弁護士確認。表示設定のスイッチで切替（初期値：非表示）</td></tr>
+<tr><td>2</td><td>注意書き（BOX全体の設計値・キリ番・完売で購入停止・何かのカードは運営が選定）</td><td>弁護士確認</td></tr>
+<tr><td>3</td><td>音のズレ</td><td>本番実装で合わせ直し（今回は音なしで確認）</td></tr>
+<tr><td>4</td><td>リールが3×3に収まらない（窓に約5コマ見える）</td><td>ゆうぽんさんにリール画像の作り直しを依頼（12コマ・1コマ＝窓の1/3）</td></tr>
+<tr><td>5</td><td>何かのカードの帯の区切り（R／AR／SR／SAR／PSA）</td><td>相場感の確認</td></tr></table>
+</section>
+<footer>パレットグループ トレカ商事カンパニー</footer>
+
+</div></body></html>
