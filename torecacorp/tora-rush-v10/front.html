@@ -27,7 +27,7 @@
 .rush .nm{position:absolute;left:6px;bottom:6px;right:6px;color:#fff;font-weight:800;font-size:11.5px;text-shadow:0 1px 3px #000}
 .tag{position:absolute;left:4px;top:4px;display:flex;gap:4px}.tag span{font:900 10px/1 system-ui;padding:3px 5px;border-radius:3px;background:#dc2626;color:#fff}.tag span.g{background:linear-gradient(90deg,#b45309,#facc15);color:#1f1300}
 .chip{font-size:10.5px;font-weight:700;color:#7c3aed;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:999px;padding:2px 7px;white-space:nowrap}
-.rush .ft{flex-wrap:wrap;row-gap:4px}.rush .rm{margin-left:auto;min-width:0}@media(max-width:480px){.rush .pr{font-size:15px}.rush .rm{margin-left:0;width:100%;text-align:left}}
+.rush .ft{flex-wrap:wrap;row-gap:4px}.rush .buy{width:100%;height:40px;border:0;border-radius:8px;background:#dc2626;color:#fff;font:800 14px/1 inherit;cursor:pointer;margin-top:2px}.rush .pr{font-size:14px}.rush .rm{margin-left:auto;min-width:0}@media(max-width:480px){.rush .pr{font-size:15px}.rush .rm{margin-left:0;width:100%;text-align:left}}
 .rush.gold .th{background-image:linear-gradient(rgba(120,80,0,.35),rgba(0,0,0,.2)),url(art/sanctuary.webp)}
 .bot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:572px;background:#fff;border-top:1px solid #eee;display:grid;grid-template-columns:repeat(4,1fr);height:58px;z-index:5}
 .bot a{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#374151;gap:3px}.bot a.on{color:#d97706;font-weight:700}.bot i{width:20px;height:18px;border:2px solid currentColor;border-radius:4px}
@@ -76,7 +76,7 @@ const DUMMY=[{c:"ポケモン",p:574,rest:10000,n:10000,ret:"105%"},{c:"ポケ�
 let CAT="ポケモン";
 function rushCard(g){const r=RS.rates(g);const price=g.charge?"0":r.length===1?fmt(r[0]):`${man(r[0])}〜${man(r[r.length-1])}`;
  return`<a class="card rush ${g.charge?"gold":""}" href="index.html?id=${g.id}${g.charge?"&g=gold":""}#play" data-gid="${g.id}"><div class="th"><img class="tor" src="art/torami.webp" alt=""><img class="ttl" src="art/title.webp" alt="TORAMI RUSH"><div class="tag"><span>RUSH</span>${g.charge?'<span class="g">チャージ限定</span>':""}</div><div class="nm">${g.name}</div></div>
- <div class="ft"><span class="pr"><span class="ci"></span>${price}<small>/1回</small></span><span class="rm">${g.charge?'<span class="chip">挑戦枠で遊べる</span>':`<span class="chip">${r.length}レートから選べる</span>`}</span></div></a>`}
+ <div class="ft rf"><span class="pr"><span class="ci"></span>${price}<small>/1回</small></span><span class="rm">${g.charge?'<span class="chip">挑戦枠で遊べる</span>':`<span class="chip">${r.length}レートから選べる</span>`}</span><button type="button" class="buy">購入する</button></div></a>`}
 function dummyCard(d){return`<a class="card"><div class="th dummy">通常オリパ（既存）${d.ret?`<span class="ret">総還元率<br>${d.ret}</span>`:""}</div><div class="ft"><span class="pr"><span class="ci"></span>${fmt(d.p)}<small>/1回</small></span><span class="rm">残り <b>${fmt(d.rest)}</b> / ${fmt(d.n)}<div class="gb"><i style="width:${d.rest/d.n*100}%"></i></div></span></div></a>`}
 function render(){const S=RS.load();const rush=CAT==="ポケモン"?S.gachas.filter(g=>g.pub!==false&&RS.rates(g).length):[];const dm=DUMMY.filter(d=>d.c===CAT);
  // 並び：通常オリパの間にRUSHが入る（2番目から）

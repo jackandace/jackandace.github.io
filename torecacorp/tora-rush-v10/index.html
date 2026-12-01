@@ -121,7 +121,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .volpop input{flex:1;accent-color:#d6ac7b;min-width:60px}.volpop span{font:700 12px/1 ui-monospace,Menlo,monospace;color:#ffe2a9;min-width:36px;text-align:right}
 .mpanel{display:none}
 .fly{position:fixed;left:0;top:0;z-index:60;pointer-events:none;text-align:center;transform-origin:50% 50%;will-change:transform,opacity}
-.fly b{display:block;font:900 clamp(32px,calc(var(--W,360px)*.14),58px)/1 "Helvetica Neue",Arial,sans-serif;color:#ffe2a9;font-variant-numeric:tabular-nums;-webkit-text-stroke:1.5px #2a1206;paint-order:stroke fill;text-shadow:0 2px 0 #3a1a06,0 0 18px rgba(255,170,60,.55),0 0 2px #000}
+.fly b{display:block;font:900 clamp(36px,calc(var(--W,360px)*.17),68px)/1 "Helvetica Neue",Arial,sans-serif;color:#ffe2a9;font-variant-numeric:tabular-nums;-webkit-text-stroke:1.5px #2a1206;paint-order:stroke fill;text-shadow:0 2px 0 #3a1a06,0 0 18px rgba(255,170,60,.55),0 0 2px #000}
 .fly small{display:block;margin-top:4px;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}
 .res{background:linear-gradient(rgba(41,38,47,.96),rgba(25,23,31,.96))!important;border-color:#d6ac7b!important}
 /* v10 */
@@ -281,7 +281,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
     <button class="cb" type="button" id="spdBtn"><i id="spdX">&times;1</i><span>速度</span></button>
     <button class="cb wide" type="button" id="autoBtn"><i>&#8635;</i><span>オート</span></button>
    </div>
-   <div class="volpop" id="volPop"><button type="button" id="snd">ON</button><input type="range" id="volR" min="0" max="100" value="80" aria-label="音量"><span id="volPct">80%</span></div>
+   <div class="volpop" id="volPop"><button type="button" id="snd">ON</button><button type="button" id="vib" title="バイブ">バイブ ON</button><input type="range" id="volR" min="0" max="100" value="80" aria-label="音量"><span id="volPct">80%</span></div>
   </div>
   <div class="mpanel" aria-hidden="true"></div>
  </div>
@@ -615,6 +615,7 @@ function bgm(on){bgmWant=on;stopSfx("bgm");/* 読み込み前なら、読み込�
 /* =============== player =============== */
 const CLIP={miss:{f:"miss",flash:1.65,miss:true},green:{f:"win_green",flash:1.70},red:{f:"win_red",flash:1.60},gold:{f:"win_gold",flash:1.70},rainbow:{f:"win_rainbow",flash:1.70}}; // 本番映像 No.09（11/22受領）から切り出し
 const COLN={green:"緑",red:"赤",gold:"金",rainbow:"虹"};
+let VIB=true;try{VIB=localStorage.getItem("toraRush.vib")!=="0"}catch(_){}
 const els=[$("va"),$("vb")];let SPD=1,AUTO=false,JUMP=false;let cur=0,seq=[],idx=-1,running=false,step=null,plan=null,activeTab="play";
 
 // v10：スマホで映像の左右が空く時、表示中の映像をぼかして背景に描く（低解像度キャンバスに縮小して描画）
@@ -634,6 +635,7 @@ function startAt(i){$("dim").classList.remove("on");$("puchun").classList.toggle
   if(step.bgm)bgm(true);if(step.bgmOff)bgm(false);
   if(step.sfx)step.sfx.forEach(([n,d,v])=>setTimeout(()=>{if(running)sfx(n,v)},(d||0)/SPD));
   if(step.k==="wait"&&AUTO)setTimeout(()=>{if(running&&step&&step.k==="wait"&&AUTO)tap()},700/SPD);
+  if(step.align&&ready){const tg=pickWin(step.align).ang;reels.forEach((r,i)=>{r.state="stopped";r.w=0;r.home=null;r.ang=tg[i];r.g.rotation.x=tg[i];r.mat.map=r.tex.reel});setLight("on")} // プチュンのあと：7が揃った状態で虎拳ATTACKへ
   if(step.k==="chall"){runChall(step);return}
   if(step.k==="rev"){runRev(step);return}
   if(step.freeze&&!step._fz){step._fz=true;runFreeze(i);return}
@@ -655,7 +657,7 @@ function timeline(){if(!running||!step)return;
   const vt=el.currentTime,C=CLIP[step.clip];
   if(!step.fist&&vt>=3.1){step.fist=true;sfx("devilrush",.8);sfx("punch",.9)} // 継続の拳突き上げ（7のあとに虎美が拳を上げる場面）
   if(!step.stops[0]&&vt>=C.flash-1.0){step.stops[0]=true; /* ガタガタ（停止→震え）はなし：回ったまま1回転して止める（11/28） */sfx(Math.random()<.5?"reellock_t1":"reellock_t2")}
-  if(C.miss){if(!step.stops[1]&&vt>=C.flash-FULL_MS/1000){step.stops[1]=true;spinStopAll(step.target,!!step.pre); /* 1回転してハズレ。「滑ってズレる」は右だけ回転しすぎた感じで、揃う位置をゆっくり通り過ぎて1コマ先で止まる */stopSfx("reellock_t1");stopSfx("reellock_t2");setTimeout(()=>{if(!running)return;setLight("dark");$("dim").classList.add("on");callout("RUSH 終了<small>7揃わず</small>")},420+(FULL_MS+(step.pre?380:0))/SPD)}return}
+  if(C.miss){if(!step.stops[1]&&vt>=C.flash-FULL_MS/1000){step.stops[1]=true;spinStopAll(step.target,!!step.pre); /* 1回転してハズレ。「滑ってズレる」は右だけ回転しすぎた感じで、揃う位置をゆっくり通り過ぎて1コマ先で止まる */stopSfx("reellock_t1");stopSfx("reellock_t2");setTimeout(()=>{if(!running)return;setLight("dark");$("dim").classList.add("on")},420+(FULL_MS+(step.pre?380:0))/SPD)}return}
   if(!step.stops[1]&&vt>=C.flash-FULL_MS/1000){step.stops[1]=true;spinStopAll(step.target);stopSfx("reellock_t1");stopSfx("reellock_t2");setTimeout(()=>{if(running)sfx("s777")},FULL_MS/SPD-40);
     if(step.clip==="rainbow")sfx("rainbow05",.9);else if(step.clip==="gold")setTimeout(()=>sfx("v_tempai"),500)}}
 function onStop(i){if(!running||!step)return;
@@ -663,7 +665,7 @@ function onStop(i){if(!running||!step)return;
   if(step.k==="chall"&&i===2){if(step.ok){flicker();sfx("voltageup",.8);callout(`倍チャレンジ成功！<small>×2　+${fmt(step.add)}</small>`);plan.total+=step.add;hudR()}else{setLight("dark");sfx("v_madamada");callout("まだまだ…<small>失敗</small>")}setTimeout(()=>{if(running&&step&&step.k==="chall")next()},1500)}}
 // 心音（どっくん）：WebAudioで低音を鳴らす＋画面をドクンと揺らす
 function heartbeat(n){try{if(AC&&soundOn){for(let i=0;i<n;i++)[0,.2].forEach(o=>{const t=AC.currentTime+i*.75/SPD+o,os=AC.createOscillator(),g=AC.createGain();os.frequency.setValueAtTime(75,t);os.frequency.exponentialRampToValueAtTime(38,t+.16);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o?0.7:1,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.24);os.connect(g).connect(master());os.start(t);os.stop(t+.26)})}}catch(_){}
-  const st=$("stage");st.style.setProperty("--bt",(.75/SPD)+"s");st.style.setProperty("--bn",n);st.classList.remove("beat");void st.offsetWidth;st.classList.add("beat");try{navigator.vibrate&&navigator.vibrate([60,140,40,560,60,140,40])}catch(_){}}
+  const st=$("stage");st.style.setProperty("--bt",(.75/SPD)+"s");st.style.setProperty("--bn",n);st.classList.remove("beat");void st.offsetWidth;st.classList.add("beat");try{VIB&&navigator.vibrate&&navigator.vibrate([60,140,40,560,60,140,40])}catch(_){}}
 // ダブル揃いの前のフリーズ（どっくん）：映像を止めて暗転→心音→そのまま揃う
 function runFreeze(i){setWait(false);banner("");els.forEach(e=>e.pause());setLight("dark");$("dim").classList.add("on");const ov=$("revov");ov.className="revov on lv-pre frz";ov.innerHTML="<b>・・・</b>";heartbeat(3);
   setTimeout(()=>{if(!running)return;ov.className="revov";$("dim").classList.remove("on");startAt(i)},2400/SPD)}
@@ -697,7 +699,7 @@ function hudR(){}
 let DISP=0,FLY=[],CNT=null;const RM=matchMedia("(prefers-reduced-motion: reduce)");
 function setPlate(v){DISP=v;$("plateVal").textContent=fmt(v)}
 function countTo(to,ms){if(CNT)cancelAnimationFrame(CNT);const from=DISP,t0=performance.now();
-  const st=t=>{const p=Math.min(1,(t-t0)/ms);const v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));$("plateVal").textContent=fmt(v);if(p<1)CNT=requestAnimationFrame(st);else{DISP=to;CNT=null}};CNT=requestAnimationFrame(st)}
+  const st=t=>{const p=Math.max(0,Math.min(1,(t-t0)/ms));const v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));$("plateVal").textContent=fmt(v);if(p<1)CNT=requestAnimationFrame(st);else{DISP=to;CNT=null}};CNT=requestAnimationFrame(st)}
 function plateGlow(){const pl=$("plate");pl.classList.add("glow");setTimeout(()=>pl.classList.remove("glow"),380)}
 function clearFly(){FLY.forEach(f=>{try{f.a&&f.a.cancel()}catch(_){}f.el.remove()});FLY=[];if(CNT){cancelAnimationFrame(CNT);CNT=null}}
 function flyScore(add,label,newTotal){const st=$("stage").getBoundingClientRect(),pv=$("plateVal").getBoundingClientRect();
@@ -705,10 +707,11 @@ function flyScore(add,label,newTotal){const st=$("stage").getBoundingClientRect(
   const w=el.offsetWidth,h=el.offsetHeight;const x0=st.left+st.width/2-w/2,y0=st.top+st.height*.35-h/2;const dx=(pv.left+pv.width/2)-(st.left+st.width/2),dy=(pv.top+pv.height/2)-(st.top+st.height*.35);
   const f={el};FLY.push(f);const done=()=>{el.remove();FLY=FLY.filter(z=>z!==f);if(!running&&!FLY.length)return;plateGlow();countTo(newTotal,RM.matches?1:340/Math.sqrt(SPD))};
   if(RM.matches){el.style.transform=`translate(${x0}px,${y0}px)`;setTimeout(done,380);return}
-  const hold=1200*.57/Math.sqrt(SPD),move=1200*.43/Math.sqrt(SPD),T=hold+move,o=v=>v/T;const base=`translate(${x0}px,${y0}px)`;
+  const hold=1500*.6/Math.sqrt(SPD),move=1500*.4/Math.sqrt(SPD),T=hold+move,o=v=>v/T;const base=`translate(${x0}px,${y0}px)`;
   f.a=el.animate([{transform:base+" scale(.8)",opacity:0,offset:0},{transform:base+" scale(1.08)",opacity:1,offset:o(1200*.12)},{transform:base+" scale(1)",opacity:1,offset:o(1200*.23)},{transform:base+" scale(1)",opacity:1,offset:o(hold)},{transform:`translate(${x0+dx}px,${y0+dy}px) scale(.24)`,opacity:0,offset:1}],{duration:T,easing:"linear",fill:"forwards"});
   f.a.onfinish=done}
-function finish(){running=false;if(last&&last.t&&!last.t.demo&&!last.cr&&(last.po.kind==="ptonly"||last.po.kind==="coin")){last.cr=1;walSet(wal()+last.score)}$("dim").classList.remove("on");$("revov").className="revov";bgm(false);setTimeout(()=>{if(!FLY.length&&plan)setPlate(plan.total);paintMain()},0);setWait(false);banner("");setLight("on");const mu=plan.mul||0;$("res").classList.remove("m-red","m-gold","m-rainbow");if(mu>=10)$("res").classList.add("m-rainbow");else if(mu>=5)$("res").classList.add("m-gold");else if(mu>=2)$("res").classList.add("m-red");$("res").innerHTML=plan.result()+`<button class="closebtn" type="button" id="again">もう一度見る</button>`;$("res").classList.add("on");$("again").addEventListener("click",()=>{idle(true)});$("hud").textContent="リザルト";idx=-1;renderPlan()}
+function finish(){running=false;if(last&&last.t&&!last.t.demo&&!last.cr&&(last.po.kind==="ptonly"||last.po.kind==="coin")){last.cr=1;walSet(wal()+last.score)}$("dim").classList.remove("on");$("revov").className="revov";bgm(false);setTimeout(()=>{if(!FLY.length&&plan)setPlate(plan.total);paintMain()},0);setWait(false);banner("");setLight("on");const mu=plan.mul||0;$("res").classList.remove("m-red","m-gold","m-rainbow");if(mu>=10)$("res").classList.add("m-rainbow");else if(mu>=5)$("res").classList.add("m-gold");else if(mu>=2)$("res").classList.add("m-red");$("res").innerHTML=plan.result()+`<div style="display:flex;gap:8px"><button class="closebtn" type="button" id="again">もう一度見る</button><button class="closebtn" type="button" id="resClose">閉じる</button></div>`;$("res").classList.add("on");
+  $("again").addEventListener("click",()=>{if(!plan)return;plan.played=false;idle(true);$("startBtn").click()});$("resClose").addEventListener("click",()=>{idle(true)});$("hud").textContent="リザルト";idx=-1;renderPlan()}
 function idle(keepPlan){running=false;JUMP=false;stopAll();$("res").classList.remove("on");banner("");els.forEach(e=>{e.pause();e.classList.remove("show")});setWait(false);
   if(ready){setLight("dark");reels.forEach((r,i)=>{r.state="idle";r.w=0;r.home=null;r.ang=HOME[i];r.g.rotation.x=HOME[i];r.mat.map=r.tex.reel})}
   $("oIdle").classList.add("on");const can=ready&&plan;$("startBtn").style.display=can?"inline-block":"none";
@@ -719,11 +722,12 @@ $("startBtn").addEventListener("click",async()=>{if(!ready||!plan)return;audioUn
   if(!seReady()){$("idleMsg").innerHTML="音を読み込み中…";for(let k=0;k<40&&!seReady();k++)await new Promise(r=>setTimeout(r,100))}$("oIdle").classList.remove("on");$("res").classList.remove("on");/* v10：1画面に収まるのでスクロールしない（右上の保有コインを見せたまま） */
   if(!plan.steps.length){plan.total=0;finish();return}
   plan.played=true;$("lcdIdle").classList.add("off");clearFly();setPlate(0);audioUnlock();seq=plan.steps.map(s=>({...s,vsfx:s.vsfx&&s.vsfx.map(x=>[...x])}));plan.total=0;hudR();running=true;cur=0;prep(els[0],0);prep(els[1],1);const u=els[1].play();if(u&&u.then)u.then(()=>els[1].pause()).catch(()=>{});setLight("dark");startAt(0)});
-function tap(){if(!running||JUMP||!step||step.k!=="wait")return;const o=$("oshi");o.classList.add("hit");setTimeout(()=>o.classList.remove("hit"),140);try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}
+function tap(){if(!running||JUMP||!step||step.k!=="wait")return;const o=$("oshi");o.classList.add("hit");setTimeout(()=>o.classList.remove("hit"),140);try{VIB&&navigator.vibrate&&navigator.vibrate(25)}catch(_){}
   const f=document.createElement("div");f.className="flash";$("stage").appendChild(f);setTimeout(()=>f.remove(),320);audioUnlock();setLight("on");sfx("punch",1);[0,1,2].forEach(spin);setWait(false);next()}
 $("oshi").addEventListener("pointerdown",e=>{e.preventDefault();if(running){tap();return}
   if(!ready)return;if(!plan||plan.played){$("drawBtn").click();if(!plan||!plan.steps)return}$("startBtn").click()});
 // v10：スキップボタンは廃止（一撃でTOTALまで飛ばせる）
+$("vib").textContent=VIB?"バイブ ON":"バイブ OFF";$("vib").classList.toggle("off",!VIB);$("vib").addEventListener("click",()=>{VIB=!VIB;try{localStorage.setItem("toraRush.vib",VIB?"1":"0")}catch(_){}$("vib").textContent=VIB?"バイブ ON":"バイブ OFF";$("vib").classList.toggle("off",!VIB);if(VIB)try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}});
 $("snd").addEventListener("click",()=>{soundOn=!soundOn;if(!soundOn)stopAll();else{audioUnlock();if(running)bgm(true)}$("snd").textContent=soundOn?"ON":"OFF";$("snd").classList.toggle("off",!soundOn);$("volBtn").classList.toggle("on",$("volPop").classList.contains("on"))});
 /* AUTO・一撃・スピード・音量 */
 $("volR").addEventListener("input",e=>{VOL=+e.target.value/100;if(MASTER)MASTER.gain.value=VOL;$("volPct").textContent=e.target.value+"%"});
@@ -831,7 +835,7 @@ function payout(score,t){
   const v=RS.psaFor(STATE,score);if(!v)return{kind:"ptonly",rank:"",name:"ポイント"};
   const nm=RS.psaName(STATE,v);return{kind:"npsa",rank:"",v,card:nm,name:`${nm}（${fmt(v)}pt）`}}
 /* =============== プロトの操作 =============== */
-let rate=5000,last=null;
+let rate=0,last=null;
 // v10：前回プレイしたレートを覚える（ゲーム内にいる間＝sessionStorage。一覧 front.html に戻ると消す）
 const RKEY=()=>"toraRush.v10.rate."+((GACHAS[GK].g||{}).id||GK);
 {const qr=+new URLSearchParams(location.search).get("r");if(qr)rate=qr;else{try{const sv=+sessionStorage.getItem(RKEY());if(sv)rate=sv}catch(_){}}} // ?r= は管理画面の「プロトで遊ぶ」から
@@ -880,7 +884,7 @@ $("scnSel").addEventListener("change",()=>{if(last&&last.c){last.c=compose(last.
 function poTxt(po,score){return po.kind==="npsa"?`${po.rank?po.rank+"賞 ":""}${po.name}（発送 か ${fmt(po.v)}pt に交換）`:po.kind==="ptcard"?`${po.rank?po.rank+"賞 ":""}PTカード ${fmt(score)}PT（ポイントで自動付与）`:po.kind==="feat"?`<span class="mid">S賞</span> ${po.name}（${fmt(score)}PT）`:po.kind==="coin"?`ポイント ${fmt(score)}（${fmt(STATE.psa.min)}未満のため自動で付与）`:po.kind==="ptonly"?`ポイント ${fmt(score)}（${man(po.tier)}帯の景品が在庫切れのため、ポイントのみ・発送不可）`:po.name}
 function build(L){const {R,t,score,c,po}=L;let PM;
   const steps=[];
-  steps.push({k:"play",f:"freeze",l:"プチュン",sfx:[["puchun",0,.9]]},{k:"play",f:"op",l:"OP",bgm:true,vsfx:[["v_miseteyaru",0.05],["v_attack",1.97]]});
+  steps.push({k:"play",f:"freeze",l:"プチュン",sfx:[["puchun",0,.9]]},{k:"play",f:"op",l:"OP",bgm:true,align:"pS",vsfx:[["v_miseteyaru",0.05],["v_attack",1.97]]});
   c.games.forEach((g,i)=>{const s=SYM[g.k];
     steps.push({k:"play",f:"lead",l:`${i+1}ゲーム目 導入`},{k:"wait",f:"loop",l:`${i+1}ゲーム目 押せ！`});
     const pw=pickWin(g.k);steps.push({k:"win",f:CLIP[s.clip].f,clip:s.clip,target:pw.ang,line:pw.line,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,freeze:s.d&&Math.random()*100<(STATE.freezeP??25)})});
@@ -917,12 +921,12 @@ $("scnTable").innerHTML=`<tr><th>#</th><th>シナリオ</th><th>ゲーム数</th
 const STAT={};let howRate=5000;
 // 目玉景品（そのレートのS賞・A賞の登録景品）を画像で。残り（在庫数）は表示設定のスイッチ次第（弁護士確認）
 function featList(r){const g=GACHAS[GK].g;if(!g||!g.rc[r])return[];const b=BOXES[tk(g,r)];const regs=b&&b.regs?b.regs:g.rc[r].reg;
-  return regs.map((p,i)=>({p,i})).filter(x=>x.p.rank==="S"||x.p.rank==="A").map(({p,i})=>{let left=null;if(b&&b.meta){left=0;for(let k=b.pos;k<b.meta.length;k++)if(b.meta[k]===i)left++}else{const q=(g.rc[r].reg[i]||{}).qty;left=q}return{p,left}})}
-function featGrid(r,cols){const L=featList(r);if(!L.length)return`<div style="font-size:11.5px;opacity:.7">このレートの目玉景品はありません</div>`;
+  const ORD={S:0,A:1,B:2,C:3,D:4};return regs.map((p,i)=>({p,i})).sort((a,b)=>(ORD[a.p.rank]??9)-(ORD[b.p.rank]??9)||b.p.pt-a.p.pt).map(({p,i})=>{let left=null;if(b&&b.meta){left=0;for(let k=b.pos;k<b.meta.length;k++)if(b.meta[k]===i)left++}else{const q=(g.rc[r].reg[i]||{}).qty;left=q}return{p,left}})}
+function featGrid(r,cols){const L=featList(r);if(!L.length)return`<div style="font-size:11.5px;opacity:.7">このレートの固有カードはありません（SCOREに応じた「何かのカード」が排出されます）</div>`;
   return`<div style="display:grid;grid-template-columns:repeat(${cols||3},1fr);gap:8px">${L.map(({p,left})=>`<div style="text-align:center;font-size:10.5px;line-height:1.35"><div style="position:relative"><img src="${RS.cardImg(p)}" alt="" style="width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:6px;display:block;border:1px solid rgba(255,255,255,.15)${STATE.showStock&&left===0?";filter:grayscale(1);opacity:.5":""}"><span style="position:absolute;left:4px;top:4px;background:${p.rank==="S"?"#d4a017":"#e0457b"};color:#fff;font-weight:900;font-size:10px;border-radius:4px;padding:0 5px">${p.rank}</span>${STATE.showStock?`<span style="position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;border-radius:4px;padding:0 5px">${left>0?"残り"+left:"終了"}</span>`:""}</div><div style="margin-top:3px;font-weight:700">${p.card}</div><div style="opacity:.8">${p.cond}・${fmt(p.pt)}pt</div></div>`).join("")}</div>`}
 function renderInfoP(){const el=$("infop");if(!el)return;const g=GACHAS[GK];
   el.innerHTML=`<div class="ipt"><button type="button" data-ip="0" class="${IPT===0?"on":""}">遊び方</button><button type="button" data-ip="1" class="${IPT===1?"on":""}">注意事項</button></div><div class="ipb">${IPT===0?`
-   <div style="font-weight:800;margin-bottom:6px">目玉景品（${fmt(rate)} coin）</div>${featGrid(rate,3)}
+   <div style="font-weight:800;margin-bottom:6px">排出カード（${fmt(rate)} coin）</div>${featGrid(rate,3)}
    <div style="font-size:11.5px;line-height:1.75;margin-top:10px">① レートを選んでSTART → 必ずRUSH（最低3連）<br>② 押せ！で7が揃うたびに累計SCOREが増える<br>③ 7が揃わなかったゲームで終了<br>④ SCOREと同じptの景品 →「受け取る」か「ptに交換」</div>
    <a href="#howto" data-jump="howto" style="display:block;margin-top:8px;color:#ffd36b;font-size:11.5px">詳しい遊び方・7の価値 →</a>`:`
    <div style="font-size:11px;line-height:1.7;opacity:.92"><b style="color:#ffd36b">${NOTICE}</b><br>・結果は購入した時点で決まります。演出・AUTO・一撃・スピードで結果は変わりません<br>・何かのカードの銘柄・状態は当社が選定します<br>・PTは当社が定める数値で、市場価格を示すものではありません</div>
@@ -944,8 +948,8 @@ function renderHow(){if(!RATES.find(x=>x.r===howRate))howRate=RATES[0].r;const V
   <div style="font-weight:800;margin-bottom:4px">7の価値（レート ${fmt(R.r)}）</div>
   ${["wW","wS","pW","pS"].map(k=>`<div class="rw" style="display:flex;justify-content:space-between;border-bottom:1px solid #2d2442;padding:4px 0"><span><span class="chip k-${k}">${SYM[k].n}</span> <span style="font-size:10.5px;opacity:.7">（レート×${{wW:2,wS:1,pW:0.2,pS:0.1}[k]}）</span></span><b>${fmt(V[k])} PT</b></div>`).join("")}
 
-  <div style="font-weight:800;margin:12px 0 6px">目玉景品（レート ${fmt(R.r)}・BOXのどこかに入っています）</div>${featGrid(R.r,3)}
-  <div style="font-size:12px;line-height:1.8;margin-top:10px">・1回引くと必ずRUSH（最低3連）。<b>7が揃わなかったゲームで終了</b>します<br>・${STATE.psa.min>0?`SCOREが<b>${fmt(STATE.psa.min)}未満ならポイント</b>で自動付与。それ以上は `:""}<b>SCOREと同じpt</b>（例：SCORE 225,000 → 225,000pt）の<b>${STATE.psa.tiers.filter(t=>t[1]).map(t=>t[1]).join("／")}</b>（ptの高さで種類が変わります。同じ価値の固定カードの場合もあります）になり、<b>カードを受け取る</b>か<b>そのptに交換</b>かを選べます。目玉景品（BOXのどこかに入っています）が当たった場合は目玉景品を受け取るかptかを選べます<br>・<b>AUTO</b>：押せ！を自動で押します　<b>一撃</b>：残りのゲームを飛ばしてTOTALへ　<b>スピード</b>：×1／×1.5／×2／×4（×4はボイスなし）</div>
+  <div style="font-weight:800;margin:12px 0 2px">排出カード（レート ${fmt(R.r)}）</div><div style="font-size:11px;opacity:.75;margin-bottom:6px">このレートで排出される固有カードの例です。このほか、SCOREに応じたptの「何かのカード」が排出されます</div>${featGrid(R.r,3)}
+  <div style="font-size:12px;line-height:1.8;margin-top:10px">・1回引くと必ずRUSH（最低3連）。<b>7が揃わなかったゲームで終了</b>します<br>・${STATE.psa.min>0?`SCOREが<b>${fmt(STATE.psa.min)}未満ならポイント</b>で自動付与。それ以上は `:""}<b>SCOREと同じpt</b>（例：SCORE 225,000 → 225,000pt）の<b>${STATE.psa.tiers.filter(t=>t[1]).map(t=>t[1]).join("／")}</b>（ptの高さで種類が変わります。同じ価値の固定カードの場合もあります）になり、<b>カードを受け取る</b>か<b>そのptに交換</b>かを選べます。固有カードが当たった場合はそのカードを受け取るかptかを選べます<br>・<b>AUTO</b>：押せ！を自動で押します　<b>一撃</b>：残りのゲームを飛ばしてTOTALへ　<b>スピード</b>：×1／×1.5／×2／×4（×4はボイスなし）</div>
   <div style="font-weight:800;margin:12px 0 4px">ご注意</div>
   <ul style="font-size:11px;opacity:.9;margin:0;padding-left:16px;line-height:1.7">
   <li><b style="color:#ffd36b">${NOTICE}</b></li>
