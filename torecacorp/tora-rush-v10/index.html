@@ -43,9 +43,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .top video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .top video.show{opacity:1}
 .stage{background:#05030a}
-/* v10 A-1：筐体エリア3:4。映像を全面に流し、筐体（3D）を下の帯に重ねる。--GL=筐体の高さ（今の3Dの比率）、--BAND=見せる帯（下40%）。筐体の土台側をはみ出させて帯に収める */
-.stage{--GL:calc(var(--W)*.6791);--BAND:40%}
-#gl{position:absolute;left:0;top:auto;bottom:calc(var(--BAND) - var(--GL));width:100%;height:var(--GL);display:block;background:transparent;z-index:4}
+/* v10 A-1：筐体エリア3:4。映像を全面に流し、筐体（3D）を下38%の帯に重ねる */
+.stage{--BAND:38%}
+#gl{position:absolute;left:0;top:auto;bottom:0;width:100%;height:var(--BAND);display:block;background:transparent;z-index:4} /* 筐体は帯の高さに合わせて丸ごと表示（今の3Dは幅が余る。2:1で作り直すと左右いっぱいになる） */
 .hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;z-index:8;pointer-events:none;gap:6px}
 .hud b{font-size:13px}
 .hud button{pointer-events:auto;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);color:#fff;border-radius:4px;font:inherit;font-size:11px;padding:1px 9px;cursor:pointer}
@@ -186,7 +186,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .puchun i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 18px 8px #7fb4ff,0 0 60px 20px rgba(80,140,255,.7);opacity:0}
 .puchun.on i{animation:pc 1.1s ease-out .2s forwards}
 @keyframes pc{0%{opacity:0;transform:scale(30,.08)}12%{opacity:1;transform:scale(14,.1)}30%{opacity:1;transform:scale(1)}55%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.2)}}
-.led{position:absolute;left:8%;right:8%;top:auto;bottom:calc(var(--BAND) - var(--GL)*.0445);height:7.5%;z-index:3;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,190,.95),rgba(255,150,40,.6) 40%,rgba(255,60,0,0) 72%);mix-blend-mode:screen;opacity:0}
+.led{position:absolute;left:8%;right:8%;top:auto;bottom:calc(var(--BAND)*.9555);height:7.5%;z-index:3;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,190,.95),rgba(255,150,40,.6) 40%,rgba(255,60,0,0) 72%);mix-blend-mode:screen;opacity:0}
 .led.on{animation:led 1.6s steps(1,end)}
 @keyframes led{0%{opacity:1}6%{opacity:.15}12%{opacity:1}18%{opacity:.2}24%{opacity:1}30%{opacity:.25}36%{opacity:1}44%{opacity:.4}52%{opacity:1}64%{opacity:.6}76%{opacity:.9}100%{opacity:0}}
 .dim{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.42);opacity:0;transition:opacity .6s;pointer-events:none}.dim.on{opacity:1}
