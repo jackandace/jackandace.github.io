@@ -811,7 +811,7 @@ function compose(u,V,si){
   const sc0=SCN[si];
   if(sc0&&sc0.rev){if(u%2===0&&u/2>=3){const b=compose0(u/2,V,pickScn(true));return{...b,si,rev:{type:sc0.rev,ok:true,lv:pickLv(true),base:b.score},score:Math.round(u*V.pS)}}si=pickScn(true)}
   const c=compose0(u,V,si);
-  if(Math.random()*100<(STATE.revFake??12))c.rev={type:Math.random()<.5?"push":"tensei",ok:false,lv:pickLv(false),base:c.score};
+  if(Math.random()*100<(STATE.revFake??0))c.rev={type:Math.random()<.5?"push":"tensei",ok:false,lv:pickLv(false),base:c.score};
   return c}
 function compose0(u,V,si){
   const sc=SCN[si];const gmin=Math.max(3,Math.ceil(u/20)),gmax=Math.min(20,u); // 最低3連（×0.3＝紫7シングル3回）・最大20ゲーム
@@ -936,7 +936,7 @@ const NOTICE=STATE.notice||"表示している還元率は、BOX全体（1周分
 function renderHow(){if(!RATES.find(x=>x.r===howRate))howRate=RATES[0].r;const V=VALS[howRate],st=STAT[howRate]||{},R=RATES.find(x=>x.r===howRate),k=R.t,ts=tStat(k),rows=TBL[k].rows;
   $("howCard").innerHTML=`<div style="text-align:center;font-weight:900;font-size:17px;letter-spacing:.05em">${GACHAS[GK].name} の遊び方</div>${GACHAS[GK].charge?`<div style="text-align:center;font-size:11.5px;color:#ffd36b;margin-top:4px">チャージ限定：チャージでもらえる挑戦枠で遊べます（購入は0コイン）</div>`:""}
   <p style="font-size:12px;opacity:.85;margin:6px 0 10px">レートを選んで1回引くと、BOXから倍率の口を1つ引きます。<b>SCORE＝倍率×レート</b>。SCOREまで7が連鎖し、7が揃うたびに獲得PTと累計SCOREが増えていきます。</p>
-  <div style="background:#1b1530;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;margin-bottom:10px"><b style="color:#ffd36b">ゲームのルール</b><br>① レートを選んでSTART → 必ずRUSHスタート<br>② 押せ！でリールが止まり、7が揃うと7の価値ぶんPTを獲得（累計SCOREに加算）<br>③ 7が揃い続ける限りRUSH継続（最低3連）<br>④ 7が揃わなかったゲームでRUSH終了 → TOTAL表示<br>⑤ SCOREと同じPTの景品を獲得 →「発送」か「ポイント」を選ぶ<br><span style="opacity:.85">※RUSH終了後に「7を狙え」「輪廻転生」などの逆転演出が起きることがあります。成功・失敗を含め、SCOREは購入時に決まっています</span></div>
+  <div style="background:#1b1530;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;margin-bottom:10px"><b style="color:#ffd36b">ゲームのルール</b><br>① レートを選んでSTART → 必ずRUSHスタート<br>② 押せ！でリールが止まり、7が揃うと7の価値ぶんPTを獲得（累計SCOREに加算）<br>③ 7が揃い続ける限りRUSH継続（最低3連）<br>④ 7が揃わなかったゲームでRUSH終了 → TOTAL表示<br>⑤ SCOREと同じPTの景品を獲得 →「発送」か「ポイント」を選ぶ<br><span style="opacity:.85">※SCOREは購入時に決まっています。演出の速さや操作で結果は変わりません</span></div>
   <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px">${RATES.map(x=>`<button type="button" data-hr="${x.r}" style="flex:1 0 18%;border:1px solid ${x.r===howRate?"#ffd36b":"#4a3f66"};background:${x.r===howRate?"#ffd36b":"transparent"};color:${x.r===howRate?"#111":"#fff"};border-radius:6px;padding:4px;font:inherit;font-size:11.5px;cursor:pointer">${man(x.r)}</button>`).join("")}</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 12px;text-align:center">
    <div style="background:#1b1530;border-radius:8px;padding:6px"><div style="font-size:10.5px;opacity:.8">還元率（設計値）</div><div style="font-size:19px;font-weight:900;color:#ffd36b">${(ts.ret*100).toFixed(1)}%</div></div>

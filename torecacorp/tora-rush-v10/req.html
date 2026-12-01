@@ -26,7 +26,7 @@ ul,ol{margin:4px 0 8px;padding-left:22px}li{margin:2px 0}
 footer{text-align:center;font-size:12px;color:var(--mut);margin-top:18px}
 @media print{body{background:#fff;font-size:11.5px}.wrap{padding:0;max-width:none}section{border:none;padding:6px 0}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pb{page-break-before:always}tr{break-inside:avoid}pre{white-space:pre-wrap}.toc ol{columns:2}h2{break-after:avoid}}
 </style></head><body><div class="wrap">
-<header><h1>【TORA】虎拳アタックRUSH（TORAMI RUSH）要件定義書</h1><p>実装用・v10準拠／依頼先：睦宮さん／作成：パレットグループ トレカ商事カンパニー　2026年12月1日<br>対象：既存TORAオリパ（Next.js on Vercel＋Supabase）への追加実装。本書どおりに実装すると、動くプロト v10 と同じ完成度になることを目的に書いています。</p></header>
+<header><h1>【TORA】虎拳アタックRUSH（TORAMI RUSH）要件定義書</h1><p>実装用・v10準拠（12/1 改訂：逆転演出を初期リリースのスコープ外に）／依頼先：睦宮さん／作成：パレットグループ トレカ商事カンパニー　2026年12月1日<br>対象：既存TORAオリパ（Next.js on Vercel＋Supabase）への追加実装。本書どおりに実装すると、動くプロト v10 と同じ完成度になることを目的に書いています。</p></header>
 
 <div class="toc"><b>目次</b><ol>
 <li><a href="#s0">この文書の使い方・進め方（22人日の配分）</a></li>
@@ -104,10 +104,10 @@ footer{text-align:center;font-size:12px;color:var(--mut);margin-top:18px}
 <tr><td>レート別の初期値 <span class="id">defRate</span></td><td>〜50,000：口数1,000・希望97.5%・最大倍率×30・通常<br>100,000〜300,000：口数100・希望98%・最大倍率×10・通常<br>500,000〜：口数50・希望101%・最大倍率×5・極<br>共通：販売ON・「最大倍率の口を必ず入れる」ON・seed=1</td></tr>
 <tr><td>GOLD（チャージ限定）</td><td>レート5,000のみ、希望99%、購入0coin、挑戦枠を1消費</td></tr>
 <tr><td>何かのカードの帯 <span class="id">rush_filler_tier</span></td><td>0pt〜「何かのR」／1,000〜「何かのAR」／3,000〜「何かのSR」／5,000〜「何かのSAR」／10,000〜「何かのPSA」。名前が空の帯はポイントのみ（発送不可）</td></tr>
-<tr><td>シナリオ出やすさ <span class="id">scnw</span></td><td>12種：[10,10,10,10,10,10,10,10,10,10,6,6]（重み。合計で割って確率）</td></tr>
-<tr><td>ガセ逆転率 <span class="id">rev_fake_pct</span></td><td>12（%）</td></tr>
+<tr><td>シナリオ出やすさ <span class="id">scnw</span></td><td>12種：[10,10,10,10,10,10,10,10,10,10,0,0]（重み。合計で割って確率）。<b>#10 倍プッシュ・#11 輪廻転生は初期リリースのスコープ外（重み0・非表示）</b></td></tr>
+<tr><td>ガセ逆転率 <span class="id">rev_fake_pct</span></td><td>0（%）。<b>初期リリースはスコープ外</b>（逆転演出ごと出さない）</td></tr>
 <tr><td>フリーズ率 <span class="id">freeze_pct</span></td><td>25（%）：ダブル揃いの前に暗転＋心音</td></tr>
-<tr><td>期待度の配分</td><td>成功時 弱10／中30／強40／プレミア20（%）、失敗（ガセ）時 60／32／8／0</td></tr>
+<tr><td>期待度の配分</td><td>（逆転演出用・スコープ外）成功時 弱10／中30／強40／プレミア20（%）、失敗（ガセ）時 60／32／8／0</td></tr>
 <tr><td>在庫表示 <span class="id">show_stock</span></td><td>false（弁護士確認後に切替）</td></tr>
 <tr><td>注意書き（初期文）</td><td>「表示している還元率は、BOX全体（1周分）の設計値です。BOXはレートごとに用意し、販売開始時に全口をシャッフルしています。販売中のBOXでは上位の景品がすでに排出されている場合があります。一部の景品は、キリ番（決まった順番）で排出されます。完売したレートは、再販まで購入できません。」</td></tr>
 <tr><td>保有コイン表示</td><td>プレイ画面右上。本番は<b>既存のユーザー保有pt</b>を表示（プロトはデモ残高）</td></tr></table>
@@ -119,7 +119,8 @@ footer{text-align:center;font-size:12px;color:var(--mut);margin-top:18px}
 <tr><td class="id">F-01</td><td>RUSHオリパの作成・編集（レート別設定・景品登録・自動補完・判定）</td><td>6-2</td><td>必須</td></tr>
 <tr><td class="id">F-02</td><td>BOX生成（希望還元率から口の並びを生成、seedで再現、シャッフル、キリ番、スナップショット）</td><td>5-1〜5-3</td><td>必須</td></tr>
 <tr><td class="id">F-03</td><td>購入・抽選（原子的、冪等、完売判定、コイン減算）</td><td>5-4</td><td>必須</td></tr>
-<tr><td class="id">F-04</td><td>SCOREの組み立て（7の構成・シナリオ・逆転・ガセ・フリーズ）</td><td>5-5</td><td>必須</td></tr>
+<tr><td class="id">F-04</td><td>SCOREの組み立て（7の構成・シナリオ・フリーズ）</td><td>5-5</td><td>必須</td></tr>
+<tr><td class="id">F-04b</td><td>逆転演出（倍プッシュ／輪廻転生・ガセ）</td><td>5-5-4, 8-5</td><td><span class="tag o">初期リリース スコープ外</span>（データ構造だけ残す）</td></tr>
 <tr><td class="id">F-05</td><td>払い出し（登録景品／何かのカード／固定カード）と受け取り（発送／pt交換）</td><td>5-6, 5-7</td><td>必須</td></tr>
 <tr><td class="id">F-06</td><td>完売・再販・再販予約（cron）</td><td>5-8</td><td>必須</td></tr>
 <tr><td class="id">F-07</td><td>レート別 初期景品（新規作成時にコピー）</td><td>6-3</td><td>必須</td></tr>
@@ -186,8 +187,8 @@ create table rush_fixed_card ( pt integer primary key, card_id bigint null, card
 -- 共通設定（1行）
 create table rush_setting (
   id smallint primary key default 1,
-  scenario_weights integer[] not null default '{10,10,10,10,10,10,10,10,10,10,6,6}',
-  rev_fake_pct integer not null default 12,
+  scenario_weights integer[] not null default '{10,10,10,10,10,10,10,10,10,10,0,0}', -- 末尾2つ（逆転系）は初期リリース0固定
+  rev_fake_pct integer not null default 0,      -- 初期リリース0固定（逆転演出なし）
   freeze_pct   integer not null default 25,
   notice       text not null,
   show_stock   boolean not null default false
@@ -324,6 +325,7 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <p>フロントは <code>play</code> をそのまま再生する（8章）。<b>リールの停止位置（どのラインで揃うか）はフロントで決めてよい</b>（結果に影響しないため）。</p>
 
 <h3>5-5. SCOREの組み立て <span class="id">compose(u, scenario)</span>（F-04・プロト index.html <code>compose/compose0/SCN/REACH</code>）</h3>
+<div class="warn"><b>初期リリースの範囲：</b>逆転演出（#10 倍プッシュ・#11 輪廻転生・ガセ）は<b>スコープ外</b>。scenario_weights の末尾2つと rev_fake_pct は 0 固定で、管理画面にも出さない（またはグレー表示）。<code>rev</code> は常に null。下記の手順2・3の逆転部分は<b>実装しなくてよい</b>が、play_json の <code>rev</code> フィールドは将来用に残す。</div>
 <h4>5-5-1. 到達可能表 REACH</h4>
 <p>REACH[L][s]：Lゲーム（1〜20）で u 合計 s（0〜420）を {1,2,10,20} の和で作れるか。REACH[0][0]=1 から DP で作る（起動時に1回計算してメモリに置く）。</p>
 <h4>5-5-2. シナリオ（12種）</h4>
@@ -339,13 +341,13 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <tr><td>7</td><td>紫→白の昇格</td><td>5–8</td><td>p&lt;.5：(3,2,0,0)／以降：(0,0,3,2)</td><td></td></tr>
 <tr><td>8</td><td>紫と白が交互</td><td>6–10</td><td>i奇数：(0,0,2,1)／偶数：(2,1,0,0)</td><td></td></tr>
 <tr><td>9</td><td>短く決着</td><td>3–5</td><td>(.5,1,2,3)</td><td></td></tr>
-<tr><td>10</td><td>最後に倍プッシュ（7を狙え）</td><td>4–10</td><td>(1,1,1,1)</td><td>push</td></tr>
-<tr><td>11</td><td>輪廻転生（終了後に復活して×2）</td><td>4–10</td><td>(1,1,1,1)</td><td>tensei</td></tr></table>
+<tr><td>10</td><td>最後に倍プッシュ（7を狙え）<span class="tag o">スコープ外</span></td><td>4–10</td><td>(1,1,1,1)</td><td>push</td></tr>
+<tr><td>11</td><td>輪廻転生（終了後に復活して×2）<span class="tag o">スコープ外</span></td><td>4–10</td><td>(1,1,1,1)</td><td>tensei</td></tr></table>
 <h4>5-5-3. 手順</h4>
 <ol class="steps">
 <li>シナリオ si を scenario_weights で重み抽選（pickScn）</li>
-<li>si が逆転系のとき：<b>u が偶数 かつ u/2 ≥ 3</b> なら、通常シナリオ（逆転系を除いて再抽選）で compose0(u/2) を作り、rev={type, ok:true, level: 成功配分で抽選, base: u/2×rate/10}。score は u 全体。条件を満たさなければ通常シナリオに差し替えて続行</li>
-<li>通常：compose0(u, si)。さらに rev_fake_pct % で rev={type: push/tensei を1/2, ok:false, level: 失敗配分で抽選, base: score}（ガセ。SCOREは変わらない）</li>
+<li>（スコープ外）si が逆転系のとき：<b>u が偶数 かつ u/2 ≥ 3</b> なら、通常シナリオ（逆転系を除いて再抽選）で compose0(u/2) を作り、rev={type, ok:true, level: 成功配分で抽選, base: u/2×rate/10}。score は u 全体。条件を満たさなければ通常シナリオに差し替えて続行</li>
+<li>compose0(u, si)。（スコープ外）さらに rev_fake_pct % で rev={type: push/tensei を1/2, ok:false, level: 失敗配分で抽選, base: score}（ガセ。SCOREは変わらない）</li>
 <li><b>compose0</b>：gmin = max(3, ceil(u/20))、gmax = min(20, u)。G を [g0,g1] の一様乱数で選び [gmin,gmax] にクランプ。gmin &gt; g1 のときは G = min(gmax, gmin+2+rand(0..3))。REACH[G][u] が偽なら、G±d（d=1..20、+側優先）で [gmin,gmax] 内かつ到達可能な最も近い G にする（無ければ gmax）</li>
 <li>各ゲーム i=0..G−1：p=i/(G−1)（G=1なら1）、left=G−i−1。候補 = {k : U7[k] ≤ R かつ REACH[left][R−U7[k]]}。候補に sym(p,i) の重みをかけて抽選（全候補の重みが0なら候補から一様）。R −= U7[k]</li>
 <li>各ゲームにフリーズ：sym がダブル（pW/wW）のとき freeze_pct % で true</li>
@@ -424,7 +426,7 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <h3>6-6. 当選履歴</h3>
 <p>列：日時／ユーザー／オリパ／レート／BOX（第n周・m口目）／倍率／SCORE／シナリオ・連数／払い出し（種類・名前）／受け取り（未選択・発送・pt）。フィルタ（オリパ・レート・期間）、CSV出力。</p>
 <h3>6-7. 共通設定</h3>
-<ul><li>シナリオ：12種の出やすさ（整数の重み）。逆転系2種は別枠で表示</li><li>ガセ逆転率（%）／フリーズ率（%）</li><li>表示設定：注意書き（複数行）／目玉景品の残り（在庫数）を表示する（トグル、初期OFF）</li></ul>
+<ul><li>シナリオ：10種の出やすさ（整数の重み）。逆転系2種（倍プッシュ・輪廻転生）は初期リリースでは非表示（重み0固定）</li><li>フリーズ率（%）。ガセ逆転率は非表示（0固定）</li><li>表示設定：注意書き（複数行）／目玉景品の残り（在庫数）を表示する（トグル、初期OFF）</li></ul>
 </section>
 
 <!-- ============ 7 ============ -->
@@ -478,12 +480,12 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <tr><td>演出：再生中</td><td>グレー「再生中」</td><td>無効</td></tr>
 <tr><td>結果表示中</td><td>「もう一度」</td><td>結果を閉じて待機へ</td></tr></table>
 <h3>7-7. 結果画面（筐体内のオーバーレイ）</h3>
-<ul><li>「TORAMI RUSH 結果」／SCORE（大）／「購入 5,000 coin の ×2.5」／7の種類×個数（紫7シングル ×3 …）／逆転成功なら「倍プッシュ SCORE ×2」</li>
+<ul><li>「TORAMI RUSH 結果」／SCORE（大）／「購入 5,000 coin の ×2.5」／7の種類×個数（紫7シングル ×3 …）</li>
 <li>獲得景品：画像・賞・名前・pt。ボタン「カードを受け取る（発送）」「{pt}pt に交換」→ 5-7。選択後はボタン無効＋メッセージ。ptonly は「ポイントで付与しました（発送不可）」</li>
 <li>倍率で枠色：×5以上 金、×10以上 虹、×2以上 赤</li>
 <li>「もう一度」で閉じる。保有コインは購入時に減算表示、pt交換時に加算表示（本番は /api/points を再取得）</li></ul>
 <h3>7-8. ガイド（下段ボタン → モーダル）</h3>
-<ul><li>「{オリパ名} の遊び方」／ルール①〜⑤（2章の文言）／逆転演出の注記（SCOREは購入時に決まっている）</li>
+<ul><li>「{オリパ名} の遊び方」／ルール①〜⑤（2章の文言）／注記「SCOREは購入時に決まっています。演出の速さや操作で結果は変わりません」</li>
 <li>レートのチップ（15）→ 選択レートの「還元率（設計値）」「平均継続率」（= 1口あたり平均ゲーム数から算出した継続率。プロト <code>tStat</code>）、「7の価値」表（紫7S/W・白7S/W の pt）</li>
 <li>目玉景品（そのレートのS・A賞を画像で、残りは show_stock 時のみ）</li>
 <li>注意事項（rush_setting.notice）</li></ul>
@@ -505,7 +507,7 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <tr><td>6</td><td>play / wait</td><td>lead → loop（最終ゲーム）</td><td>同上</td></tr>
 <tr><td>7</td><td>win(miss)</td><td>miss</td><td>ハズレ停止（8-3）→ 420ms後に暗転＋「RUSH 終了／7揃わず」</td></tr>
 <tr><td>8</td><td>play</td><td>total（最後が wW）／total_green</td><td>BGM停止。jingle（0s）、v_result（0.82s）。累計SCOREを最終値へ</td></tr>
-<tr><td>9</td><td>rev（任意）</td><td>映像停止・暗転</td><td>8-5</td></tr>
+<tr><td>9</td><td>rev（<b>スコープ外</b>）</td><td>映像停止・暗転</td><td>8-5（初期リリースでは実装しない）</td></tr>
 <tr><td>10</td><td>result</td><td>—</td><td>結果オーバーレイ（7-7）</td></tr></table>
 <h3>8-2. 揃い（win）のタイミング（映像の再生位置 vt 基準）</h3>
 <table><tr><th>タイミング</th><th>動作</th></tr>
@@ -520,7 +522,7 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <li>停止後 420ms＋停止時間で暗転・「RUSH 終了」</li></ul>
 <h3>8-4. フリーズ（ダブルの前）</h3>
 <p>映像を一時停止 → 暗転 → オーバーレイ「・・・」→ 心音3回（WebAudio 75→38Hz、0.75s間隔）＋画面の拍動＋バイブ → 2,400ms 後に win を再生。</p>
-<h3>8-5. 逆転（倍プッシュ／輪廻転生）</h3>
+<h3>8-5. 逆転（倍プッシュ／輪廻転生）<span class="tag o">初期リリース スコープ外・参考</span></h3>
 <ol class="steps"><li>TOTAL後に暗転。オーバーレイに「期待度 弱/中/強/プレミア」（色：弱=白、中=青、強=赤、プレミア=虹）と「7を狙え！／揃えば SCORE ×2」または「輪廻転生／復活すれば SCORE ×2」。心音（強以上3回、それ以外2回）</li>
 <li>1.0s：3リール回転＋tempai／2.1s：reellock_t2／3.0s：停止（成功＝白7ダブル揃い、失敗＝Wのテンパイハズレ）</li>
 <li>成功：s777 → voltageup、「成功！ SCORE ×2」、base 分を加算して累計を最終SCOREへ／失敗：v_madamada「失敗… SCORE そのまま」</li>
@@ -597,7 +599,7 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <table><tr><th>#</th><th>検証</th><th>方法・合格ライン</th><th class="n">目安</th></tr>
 <tr><td>1</td><td>生成の統計</td><td>全15レート×荒さ4種×seed 1〜20 で gen()。確定還元率が希望±0.1%、u の最小3・最大 ≤ 最大倍率×10、口数一致。NG条件が正しく出る</td><td class="n">1日</td></tr>
 <tr><td>2</td><td>完売時の実還元率</td><td>stgで1,000口を自動購入（スクリプト）。Σ払い出しpt ÷ Σ購入coin ＝ 確定還元率（完全一致）。全レート1周の加重が allRet と一致</td><td class="n">1日</td></tr>
-<tr><td>3</td><td>SCORE組み立て</td><td>u=3〜1000 の全値×12シナリオ×各1,000回で compose。Σ U7 == u を全件、ゲーム数 3〜20、逆転条件（偶数・u/2≥3）、ガセ率・フリーズ率が設定値±1%</td><td class="n">1日</td></tr>
+<tr><td>3</td><td>SCORE組み立て</td><td>u=3〜1000 の全値×10シナリオ×各1,000回で compose。Σ U7 == u を全件、ゲーム数 3〜20、フリーズ率が設定値±1%、rev が常に null</td><td class="n">1日</td></tr>
 <tr><td>4</td><td>同時購入・冪等</td><td>k6 等で 50並列×10回。no 重複0、残高の整合、idem 再送で 2口消費なし。p95 ≤ 1s</td><td class="n">1日</td></tr>
 <tr><td>5</td><td>再販・予約</td><td>完売→再販→第2周。予約→cron→自動再販→予約クリア。販売中の編集が反映されないこと</td><td class="n">0.5日</td></tr>
 <tr><td>6</td><td>SP実機</td><td>iPhone（Safari／Chrome）・Android（Chrome）：レイアウト、バー出入り、音の unlock、映像の先読み、離脱復帰</td><td class="n">1.5日</td></tr>
@@ -614,7 +616,8 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <tr><td>3</td><td>ロゴ・文字デザイン、TOTAL＋の見せ方</td><td>ゆうぽんさん素材待ち</td><td>art/ と total 映像の差し替え</td></tr>
 <tr><td>4</td><td>重要事項・注意書きの文言、在庫数表示</td><td>弁護士確認</td><td>rush_setting の値・show_stock</td></tr>
 <tr><td>5</td><td>新素材（12コマリール・音のタイミング・新カット）の組み込み時期</td><td>素材の完成連絡待ち</td><td>9-2 の設定差し替え</td></tr>
-<tr><td>6</td><td>何かのカードの帯の区切り、各レートの初期値</td><td>運用で調整</td><td>管理画面で変更可（実装不要）</td></tr></table>
+<tr><td>6</td><td>何かのカードの帯の区切り、各レートの初期値</td><td>運用で調整</td><td>管理画面で変更可（実装不要）</td></tr>
+<tr><td>7</td><td>逆転演出（倍プッシュ・輪廻転生・ガセ）</td><td><b>初期リリース スコープ外</b>（2026-12-01 決定）</td><td>実装しない。rush_setting の列と play_json.rev は将来用に残す</td></tr></table>
 </section>
 
 <!-- ============ 14 ============ -->
