@@ -125,6 +125,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .fly small{display:block;margin-top:4px;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}
 .res{background:linear-gradient(rgba(41,38,47,.96),rgba(25,23,31,.96))!important;border-color:#d6ac7b!important}
 /* v10 */
+#vbg{display:none;position:absolute;left:-8%;top:-8%;width:116%;height:116%;filter:blur(14px) brightness(.55) saturate(1.2);z-index:0}
 .gname,.stage .pill{display:none!important}
 .wal{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(214,172,123,.45);border-radius:999px;padding:5px 6px 5px 9px;font:800 14px/1 "Helvetica Neue",Arial,sans-serif;color:#ffe2a9;font-variant-numeric:tabular-nums}
 .wal .ci{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#d97706);flex:none}
@@ -143,6 +144,13 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .frame .stage .top{height:calc(100% - var(--RH)*.9408)}
  .frame .stage #gl{top:auto;bottom:0;height:var(--RH)}
  .frame .stage .led{top:calc(100% - var(--RH)*.9555)}
+ /* v10 スマホ：映像は高さに合わせて全体を表示（切らない）。左右の空きは同じ映像をぼかして背景に */
+ .frame .stage .top video{object-fit:contain;z-index:1}
+ .frame .stage .top #vbg{display:block}
+ .frame .stage .lcdidle{background:none}
+ .frame .stage .lcdidle:before{content:"";position:absolute;inset:-8%;background:url(art/torami.webp) center/cover no-repeat;filter:blur(14px) brightness(.55) saturate(1.2)}
+ .frame .stage .lcdidle:after{content:"";position:absolute;inset:0;background:url(art/torami.webp) center/contain no-repeat}
+ .frame .stage .lcdidle .ttl{z-index:1}
  .lp,.startw{display:contents}
  .mpanel{display:block;grid-column:1/-1;grid-row:2/5;background:linear-gradient(#1f1c25,#141219);border-top:1px solid rgba(214,172,123,.35);z-index:0}
  .rlab,.rlist,.glinks{display:none}
@@ -297,7 +305,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <div id="stageHome" style="display:none">
 <div class="stage" id="stage">
   <div class="plate" id="plate"><span class="pl">累計SCORE</span><span class="pv" id="plateVal">0</span></div>
-  <div class="top"><div class="lcdidle" id="lcdIdle"><img src="art/title.webp" alt="TORAMI RUSH" class="ttl"></div><video id="va" playsinline webkit-playsinline muted preload="auto"></video><video id="vb" playsinline webkit-playsinline muted preload="auto"></video></div>
+  <div class="top"><canvas id="vbg" width="54" height="62" aria-hidden="true"></canvas><div class="lcdidle" id="lcdIdle"><img src="art/title.webp" alt="TORAMI RUSH" class="ttl"></div><video id="va" playsinline webkit-playsinline muted preload="auto"></video><video id="vb" playsinline webkit-playsinline muted preload="auto"></video></div>
   <canvas id="gl"></canvas><div class="led" id="led"></div><div class="puchun" id="puchun"><i></i></div>
   <div class="pill"><i></i><span id="hud">読み込み中</span><b id="hudR" hidden></b></div>
   <div class="banner" id="banner"></div>
@@ -605,6 +613,14 @@ function bgm(on){bgmWant=on;stopSfx("bgm");/* 読み込み前なら、読み込�
 const CLIP={miss:{f:"miss",flash:1.65,miss:true},green:{f:"win_green",flash:1.70},red:{f:"win_red",flash:1.60},gold:{f:"win_gold",flash:1.70},rainbow:{f:"win_rainbow",flash:1.70}}; // 本番映像 No.09（11/22受領）から切り出し
 const COLN={green:"緑",red:"赤",gold:"金",rainbow:"虹"};
 const els=[$("va"),$("vb")];let SPD=1,AUTO=false,JUMP=false;let cur=0,seq=[],idx=-1,running=false,step=null,plan=null,activeTab="play";
+
+// v10：スマホで映像の左右が空く時、表示中の映像をぼかして背景に描く（低解像度キャンバスに縮小して描画）
+{const cv=$("vbg"),cx=cv.getContext("2d");let lt=0;
+ function vbgLoop(t){requestAnimationFrame(vbgLoop);if(t-lt<66||innerWidth>980)return;lt=t;
+  const v=els.find(e=>e.classList.contains("show"))||els[cur];if(!v||v.readyState<2||!v.videoWidth)return;
+  const W=cv.width,H=cv.height,s=Math.max(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s;
+  try{cx.drawImage(v,(W-w)/2,(H-h)/2,w,h)}catch(_){}}
+ requestAnimationFrame(vbgLoop)}
 function callout(html){const c=$("callout");c.innerHTML=html;c.classList.remove("on");void c.offsetWidth;c.classList.add("on")}
 function banner(t){const b=$("banner");if(t){b.textContent=t;b.classList.add("on")}else b.classList.remove("on")}
 function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="wait"||seq[i].k==="chall";el.src=`v/${seq[i].f}.mp4`;el.load()}
