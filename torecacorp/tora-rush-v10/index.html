@@ -887,7 +887,7 @@ function build(L){const {R,t,score,c,po}=L;let PM;
   steps.push({k:"play",f:"freeze",l:"プチュン",sfx:[["puchun",0,.9]]},{k:"play",f:"op",l:"OP",bgm:true,align:"pS",vsfx:[["v_miseteyaru",0.05],["v_attack",1.97]]});
   c.games.forEach((g,i)=>{const s=SYM[g.k];
     steps.push({k:"play",f:"lead",l:`${i+1}ゲーム目 導入`},{k:"wait",f:"loop",l:`${i+1}ゲーム目 押せ！`});
-    const pw=pickWin(g.k);steps.push({k:"win",f:CLIP[s.clip].f,clip:s.clip,target:pw.ang,line:pw.line,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,freeze:s.d&&Math.random()*100<(STATE.freezeP??25)})});
+    const pw=pickWin(g.k);steps.push({k:"win",f:CLIP[s.clip].f,clip:s.clip,target:pw.ang,line:pw.line,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,freeze:s.d&&Math.random()*100<(STATE.freezeP??0)})});
   const nE=c.games.length+1;steps.push({k:"play",f:"lead",l:`${nE}ゲーム目 導入`},{k:"wait",f:"loop",l:`${nE}ゲーム目 押せ！`},{k:"win",f:"miss",clip:"miss",target:(PM=pickMiss(Math.random()<.5?"P":"W")).ang,pre:PM.slideFrom!=null?[PM.ang[0],PM.ang[1],PM.slideFrom]:null,l:`${nE}G ハズレ（右リール${PM.kind}）→ 終了`});
   steps.push({k:"play",f:c.games[c.games.length-1].k==="wW"?"total":"total_green",l:"TOTAL",bgmOff:true,vsfx:[["jingle",0.0],["v_result",0.82]]});
   if(c.rev)steps.push({k:"rev",rev:c.rev,add:c.rev.ok?score-c.rev.base:0,l:(c.rev.type==="push"?"倍プッシュ":"輪廻転生")+"（"+LV[c.rev.lv].n+"）"+(c.rev.ok?"成功":"失敗")});

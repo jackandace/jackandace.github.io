@@ -58,7 +58,7 @@ function gen(g,r){const c=g.rc[r];const R0=Math.round(c.N*10*c.tgt/100),maxU=c.m
   function fin(){const tot=items.reduce((x,y)=>x+y.u,0);return{items,err,ret:tot/(c.N*10),regN,fillN:items.filter(x=>x.t==="f").length,max:Math.max(...items.map(x=>x.u))/10,tot}}}
 const TIERS=[[0,"何かのR"],[1000,"何かのAR"],[3000,"何かのSR"],[5000,"何かのSAR"],[10000,"何かのPSA"]];
 const tierMin=t=>{const x=t.find(r=>r[1]);return x?x[0]:Infinity};
-function defState(){const base=defBase();const gs=[mkGacha(1301,false,base),mkGacha(1302,true,base)];return{v:9,base,psa:{name:"何かのカード",cap:0,fixed:{},tiers:TIERS.map(r=>r.slice()),min:tierMin(TIERS),vals:[]},scnw:[10,10,10,10,10,10,10,10,10,10,0,0],revFake:0,freezeP:25,notice:NOTICE,showStock:false,gachas:gs,boxes:{},rounds:[],hist:[],acc:{}}}
+function defState(){const base=defBase();const gs=[mkGacha(1301,false,base),mkGacha(1302,true,base)];return{v:9,base,psa:{name:"何かのカード",cap:0,fixed:{},tiers:TIERS.map(r=>r.slice()),min:tierMin(TIERS),vals:[]},scnw:[10,10,10,10,10,10,10,10,10,10,0,0],revFake:0,freezeP:0,notice:NOTICE,showStock:false,gachas:gs,boxes:{},rounds:[],hist:[],acc:{}}}
 function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.v===9&&s.gachas&&s.base){tick(s);return s}}catch(e){}return defState()}
 function save(s){try{localStorage.setItem(LS,JSON.stringify(s))}catch(e){}}
 function reset(){try{localStorage.removeItem(LS)}catch(e){}}

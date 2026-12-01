@@ -106,7 +106,7 @@ footer{text-align:center;font-size:12px;color:var(--mut);margin-top:18px}
 <tr><td>何かのカードの帯 <span class="id">rush_filler_tier</span></td><td>0pt〜「何かのR」／1,000〜「何かのAR」／3,000〜「何かのSR」／5,000〜「何かのSAR」／10,000〜「何かのPSA」。名前が空の帯はポイントのみ（発送不可）</td></tr>
 <tr><td>シナリオ出やすさ <span class="id">scnw</span></td><td>12種：[10,10,10,10,10,10,10,10,10,10,0,0]（重み。合計で割って確率）。<b>#10 倍プッシュ・#11 輪廻転生は初期リリースのスコープ外（重み0・非表示）</b></td></tr>
 <tr><td>ガセ逆転率 <span class="id">rev_fake_pct</span></td><td>0（%）。<b>初期リリースはスコープ外</b>（逆転演出ごと出さない）</td></tr>
-<tr><td>フリーズ率 <span class="id">freeze_pct</span></td><td>25（%）：ダブル揃いの前に暗転＋心音</td></tr>
+<tr><td>フリーズ率 <span class="id">freeze_pct</span></td><td>0（%）。<b>初期リリースはスコープ外</b>（ダブル揃い前の暗転＋心音「フリーズ」は出さない。12/1 入江さん判断）</td></tr>
 <tr><td>期待度の配分</td><td>（逆転演出用・スコープ外）成功時 弱10／中30／強40／プレミア20（%）、失敗（ガセ）時 60／32／8／0</td></tr>
 <tr><td>在庫表示 <span class="id">show_stock</span></td><td>false（弁護士確認後に切替）</td></tr>
 <tr><td>注意書き（初期文）</td><td>「表示している還元率は、BOX全体（1周分）の設計値です。BOXはレートごとに用意し、販売開始時に全口をシャッフルしています。販売中のBOXでは上位の景品がすでに排出されている場合があります。一部の景品は、キリ番（決まった順番）で排出されます。完売したレートは、再販まで購入できません。」</td></tr>
@@ -119,8 +119,8 @@ footer{text-align:center;font-size:12px;color:var(--mut);margin-top:18px}
 <tr><td class="id">F-01</td><td>RUSHオリパの作成・編集（レート別設定・景品登録・自動補完・判定）</td><td>6-2</td><td>必須</td></tr>
 <tr><td class="id">F-02</td><td>BOX生成（希望還元率から口の並びを生成、seedで再現、シャッフル、キリ番、スナップショット）</td><td>5-1〜5-3</td><td>必須</td></tr>
 <tr><td class="id">F-03</td><td>購入・抽選（原子的、冪等、完売判定、コイン減算）</td><td>5-4</td><td>必須</td></tr>
-<tr><td class="id">F-04</td><td>SCOREの組み立て（7の構成・シナリオ・フリーズ）</td><td>5-5</td><td>必須</td></tr>
-<tr><td class="id">F-04b</td><td>逆転演出（倍プッシュ／輪廻転生・ガセ）</td><td>5-5-4, 8-5</td><td><span class="tag o">初期リリース スコープ外</span>（データ構造だけ残す）</td></tr>
+<tr><td class="id">F-04</td><td>SCOREの組み立て（7の構成・シナリオ）</td><td>5-5</td><td>必須</td></tr>
+<tr><td class="id">F-04b</td><td>逆転演出（倍プッシュ／輪廻転生・ガセ）、ダブル前のフリーズ</td><td>5-5-4, 8-4, 8-5</td><td><span class="tag o">初期リリース スコープ外</span>（データ構造だけ残す）</td></tr>
 <tr><td class="id">F-05</td><td>払い出し（登録景品／何かのカード／固定カード）と受け取り（発送／pt交換）</td><td>5-6, 5-7</td><td>必須</td></tr>
 <tr><td class="id">F-06</td><td>完売・再販・再販予約（cron）</td><td>5-8</td><td>必須</td></tr>
 <tr><td class="id">F-07</td><td>レート別 初期景品（新規作成時にコピー）</td><td>6-3</td><td>必須</td></tr>
@@ -129,7 +129,7 @@ footer{text-align:center;font-size:12px;color:var(--mut);margin-top:18px}
 <tr><td class="id">F-10</td><td>共通設定（シナリオ出やすさ・ガセ率・フリーズ率・注意書き・在庫表示）</td><td>6-7</td><td>必須</td></tr>
 <tr><td class="id">F-11</td><td>一覧カード → プレイ前のご確認（重要事項・排出カードリスト）→ プレイ画面</td><td>7-1, 7-2</td><td>必須</td></tr>
 <tr><td class="id">F-12</td><td>プレイ画面（SP：フレームなし全画面／PC：フレームあり）、レート±、前回レート保持、保有コイン、下段ボタン</td><td>7-3〜7-6</td><td>必須</td></tr>
-<tr><td class="id">F-13</td><td>演出再生エンジン（映像パーツ・3Dリール・音・速度・一撃・オート・フリーズ・逆転）</td><td>8</td><td>必須</td></tr>
+<tr><td class="id">F-13</td><td>演出再生エンジン（映像パーツ・3Dリール・音・速度・一撃・オート）</td><td>8</td><td>必須</td></tr>
 <tr><td class="id">F-14</td><td>結果画面・受け取り選択・ガイド（遊び方・注意事項・7の価値・目玉景品）</td><td>7-7, 7-8</td><td>必須</td></tr>
 <tr><td class="id">F-15</td><td>GOLD（チャージ限定・挑戦枠）</td><td>7-9</td><td>必須（既存流用）</td></tr>
 <tr><td class="id">F-16</td><td>素材・タイミングの設定化（映像／音／リールの差し替え）</td><td>9</td><td>必須（構造のみ）</td></tr>
@@ -189,7 +189,7 @@ create table rush_setting (
   id smallint primary key default 1,
   scenario_weights integer[] not null default '{10,10,10,10,10,10,10,10,10,10,0,0}', -- 末尾2つ（逆転系）は初期リリース0固定
   rev_fake_pct integer not null default 0,      -- 初期リリース0固定（逆転演出なし）
-  freeze_pct   integer not null default 25,
+  freeze_pct   integer not null default 0,       -- 初期リリース0固定（フリーズ演出なし）
   notice       text not null,
   show_stock   boolean not null default false
 );
@@ -350,7 +350,7 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <li>compose0(u, si)。（スコープ外）さらに rev_fake_pct % で rev={type: push/tensei を1/2, ok:false, level: 失敗配分で抽選, base: score}（ガセ。SCOREは変わらない）</li>
 <li><b>compose0</b>：gmin = max(3, ceil(u/20))、gmax = min(20, u)。G を [g0,g1] の一様乱数で選び [gmin,gmax] にクランプ。gmin &gt; g1 のときは G = min(gmax, gmin+2+rand(0..3))。REACH[G][u] が偽なら、G±d（d=1..20、+側優先）で [gmin,gmax] 内かつ到達可能な最も近い G にする（無ければ gmax）</li>
 <li>各ゲーム i=0..G−1：p=i/(G−1)（G=1なら1）、left=G−i−1。候補 = {k : U7[k] ≤ R かつ REACH[left][R−U7[k]]}。候補に sym(p,i) の重みをかけて抽選（全候補の重みが0なら候補から一様）。R −= U7[k]</li>
-<li>各ゲームにフリーズ：sym がダブル（pW/wW）のとき freeze_pct % で true</li>
+<li>（スコープ外）各ゲームにフリーズ：sym がダブル（pW/wW）のとき freeze_pct % で true。初期リリースは常に false</li>
 <li>最終ハズレ：reel7 = P/W を1/2、kind = top（上段で止まる）/slide（滑ってズレる）を 50/50</li>
 <li>total_clip = 最後の揃いが wW なら "total"、それ以外 "total_green"</li></ol>
 <div class="ok"><b>不変条件：</b>Σ U7[games[i].sym] == u（常に）。これを購入APIのテストで全件チェックする。</div>
@@ -426,7 +426,7 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <h3>6-6. 当選履歴</h3>
 <p>列：日時／ユーザー／オリパ／レート／BOX（第n周・m口目）／倍率／SCORE／シナリオ・連数／払い出し（種類・名前）／受け取り（未選択・発送・pt）。フィルタ（オリパ・レート・期間）、CSV出力。</p>
 <h3>6-7. 共通設定</h3>
-<ul><li>シナリオ：10種の出やすさ（整数の重み）。逆転系2種（倍プッシュ・輪廻転生）は初期リリースでは非表示（重み0固定）</li><li>フリーズ率（%）。ガセ逆転率は非表示（0固定）</li><li>表示設定：注意書き（複数行）／目玉景品の残り（在庫数）を表示する（トグル、初期OFF）</li></ul>
+<ul><li>シナリオ：10種の出やすさ（整数の重み）。逆転系2種（倍プッシュ・輪廻転生）は初期リリースでは非表示（重み0固定）</li><li>フリーズ率・ガセ逆転率は非表示（0固定）</li><li>表示設定：注意書き（複数行）／目玉景品の残り（在庫数）を表示する（トグル、初期OFF）</li></ul>
 </section>
 
 <!-- ============ 7 ============ -->
@@ -502,7 +502,7 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <tr><td>2</td><td>play</td><td>op</td><td>BGM開始。v_miseteyaru（0.05s）、v_attack（1.97s）</td></tr>
 <tr><td>3</td><td>play</td><td>lead（iゲーム目 導入）</td><td></td></tr>
 <tr><td>4</td><td>wait</td><td>loop（ループ）</td><td>STARTが「押せ！」。タップ（AUTOなら自動 約600ms後）で：画面フラッシュ・punch・3リール回転開始→次へ</td></tr>
-<tr><td>5</td><td>win</td><td>win_green／win_red／win_gold／win_rainbow（sym別）</td><td>8-2 のタイミングで停止・加算。freeze=true のときは win の前に 8-4 のフリーズ</td></tr>
+<tr><td>5</td><td>win</td><td>win_green／win_red／win_gold／win_rainbow（sym別）</td><td>8-2 のタイミングで停止・加算</td></tr>
 <tr><td colspan="4">3〜5 をゲーム数分くり返し</td></tr>
 <tr><td>6</td><td>play / wait</td><td>lead → loop（最終ゲーム）</td><td>同上</td></tr>
 <tr><td>7</td><td>win(miss)</td><td>miss</td><td>ハズレ停止（8-3）→ 420ms後に暗転＋「RUSH 終了／7揃わず」</td></tr>
@@ -520,7 +520,7 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <h3>8-3. ハズレ（miss）</h3>
 <ul><li>右リールの7（reel7: P/W）が必ず見える「テンパイ」。kind=top：右が上段で止まる／slide：右だけ揃う位置をゆっくり通り過ぎて1コマ先で止まる（停止時間 +380ms）</li>
 <li>停止後 420ms＋停止時間で暗転・「RUSH 終了」</li></ul>
-<h3>8-4. フリーズ（ダブルの前）</h3>
+<h3>8-4. フリーズ（ダブルの前）<span class="tag o">初期リリース スコープ外・参考</span></h3>
 <p>映像を一時停止 → 暗転 → オーバーレイ「・・・」→ 心音3回（WebAudio 75→38Hz、0.75s間隔）＋画面の拍動＋バイブ → 2,400ms 後に win を再生。</p>
 <h3>8-5. 逆転（倍プッシュ／輪廻転生）<span class="tag o">初期リリース スコープ外・参考</span></h3>
 <ol class="steps"><li>TOTAL後に暗転。オーバーレイに「期待度 弱/中/強/プレミア」（色：弱=白、中=青、強=赤、プレミア=虹）と「7を狙え！／揃えば SCORE ×2」または「輪廻転生／復活すれば SCORE ×2」。心音（強以上3回、それ以外2回）</li>
@@ -599,7 +599,7 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <table><tr><th>#</th><th>検証</th><th>方法・合格ライン</th><th class="n">目安</th></tr>
 <tr><td>1</td><td>生成の統計</td><td>全15レート×荒さ4種×seed 1〜20 で gen()。確定還元率が希望±0.1%、u の最小3・最大 ≤ 最大倍率×10、口数一致。NG条件が正しく出る</td><td class="n">1日</td></tr>
 <tr><td>2</td><td>完売時の実還元率</td><td>stgで1,000口を自動購入（スクリプト）。Σ払い出しpt ÷ Σ購入coin ＝ 確定還元率（完全一致）。全レート1周の加重が allRet と一致</td><td class="n">1日</td></tr>
-<tr><td>3</td><td>SCORE組み立て</td><td>u=3〜1000 の全値×10シナリオ×各1,000回で compose。Σ U7 == u を全件、ゲーム数 3〜20、フリーズ率が設定値±1%、rev が常に null</td><td class="n">1日</td></tr>
+<tr><td>3</td><td>SCORE組み立て</td><td>u=3〜1000 の全値×10シナリオ×各1,000回で compose。Σ U7 == u を全件、ゲーム数 3〜20、freeze が常に false、rev が常に null</td><td class="n">1日</td></tr>
 <tr><td>4</td><td>同時購入・冪等</td><td>k6 等で 50並列×10回。no 重複0、残高の整合、idem 再送で 2口消費なし。p95 ≤ 1s</td><td class="n">1日</td></tr>
 <tr><td>5</td><td>再販・予約</td><td>完売→再販→第2周。予約→cron→自動再販→予約クリア。販売中の編集が反映されないこと</td><td class="n">0.5日</td></tr>
 <tr><td>6</td><td>SP実機</td><td>iPhone（Safari／Chrome）・Android（Chrome）：レイアウト、バー出入り、音の unlock、映像の先読み、離脱復帰</td><td class="n">1.5日</td></tr>
@@ -617,7 +617,7 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <tr><td>4</td><td>重要事項・注意書きの文言、在庫数表示</td><td>弁護士確認</td><td>rush_setting の値・show_stock</td></tr>
 <tr><td>5</td><td>新素材（12コマリール・音のタイミング・新カット）の組み込み時期</td><td>素材の完成連絡待ち</td><td>9-2 の設定差し替え</td></tr>
 <tr><td>6</td><td>何かのカードの帯の区切り、各レートの初期値</td><td>運用で調整</td><td>管理画面で変更可（実装不要）</td></tr>
-<tr><td>7</td><td>逆転演出（倍プッシュ・輪廻転生・ガセ）</td><td><b>初期リリース スコープ外</b>（2026-12-01 決定）</td><td>実装しない。rush_setting の列と play_json.rev は将来用に残す</td></tr></table>
+<tr><td>7</td><td>逆転演出（倍プッシュ・輪廻転生・ガセ）、ダブル前のフリーズ（暗転＋心音）</td><td><b>初期リリース スコープ外</b>（2026-12-01 決定）</td><td>実装しない。rush_setting の列と play_json の rev／freeze は将来用に残す</td></tr></table>
 </section>
 
 <!-- ============ 14 ============ -->
