@@ -25,7 +25,7 @@ function defBase(){const base={};ALLR.forEach(r=>base[r]=[]);const add=(r,...x)=
   add(1000000,"S","ポケモンイラストレーター","PSA",5000000,1,40);return base}
 function mkGacha(id,charge,base){base=base||defBase();const rc={};(charge?[5000]:ALLR).forEach(r=>{rc[r]=defRate(r);rc[r].reg=(base[r]||[]).map(p=>({...p}))});
   if(charge){rc[5000].tgt=99}
-  return{id,name:charge?"TORAMI RUSH GOLD":"TORAMI RUSH",charge:!!charge,pub:true,style:"通常",rc}}
+  return{id,name:charge?"虎拳ATTACK GOLD":"虎拳ATTACK",charge:!!charge,pub:true,style:"通常",rc}}
 // 登録景品のチェック（A案：刻み・範囲）
 function regCheck(r,c,p){const U=r/10;if(!(p.pt>0))return"交換ptを入力";if(Math.abs(p.pt/U-Math.round(p.pt/U))>1e-9)return`${fmt(U)}pt刻みにしてください（SCOREはレート×0.1刻み）`;
   const u=Math.round(p.pt/U);if(u<UMIN)return`最小 ${fmt(r*0.3)}pt（最低3連のため）`;if(u>c.max*10)return`最大倍率×${c.max}（${fmt(r*c.max)}pt）を超えています`;

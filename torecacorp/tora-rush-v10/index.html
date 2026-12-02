@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>TORAMI RUSH プロト v10（プレイUI改修）</title>
+<title>虎拳ATTACK プロト v10（プレイUI改修）</title>
 <style>
 :root{--bg:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#e5e7eb;--soft:#f6f7f9;--ok:#067647;--oks:#e7f6ee;--warn:#b54708;--warns:#fdf3e7;--ng:#b42318;--ngs:#fdecea;--acc:#1f5fbf;--accs:#e8f0fc;--p1:#6d28d9;--p2:#c2410c}
 *{box-sizing:border-box}
@@ -38,14 +38,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ctl select,.ctl input{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:#fff}
 .ctl input{width:110px}
 /* stage */
-.stage{position:relative;width:100%;aspect-ratio:3/4;background:#000;border-radius:18px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.top{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#000}
+.stage{position:relative;width:100%;aspect-ratio:9/16;background:#000;border-radius:18px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.top{position:absolute;left:0;top:0;width:100%;height:64.06%;overflow:hidden;background:#000}
 .top video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .top video.show{opacity:1}
 .stage{background:#05030a}
-/* v10 A-1：筐体エリア3:4。映像を全面に流し、筐体（3D）を下38%の帯に重ねる */
-.stage{--BAND:38%}
-#gl{position:absolute;left:0;top:auto;bottom:0;width:100%;height:var(--BAND);display:block;background:transparent;z-index:4} /* 筐体は帯の高さに合わせて丸ごと表示（今の3Dは幅が余る。2:1で作り直すと左右いっぱいになる） */
+#gl{position:absolute;left:0;top:61.8%;width:100%;height:38.2%;display:block;background:transparent;z-index:2}
 .hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;z-index:8;pointer-events:none;gap:6px}
 .hud b{font-size:13px}
 .hud button{pointer-events:auto;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);color:#fff;border-radius:4px;font:inherit;font-size:11px;padding:1px 9px;cursor:pointer}
@@ -60,7 +58,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* ===== ゲーム画面（11/25 承認版UI） ===== */
 #p-play.act{display:block}
 body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode footer{display:none}
-.game{--W:clamp(300px,calc((100vh - 300px)*.75),410px);--side:clamp(208px,17vw,258px);position:relative;width:100vw;margin-left:calc(50% - 50vw);background:#07060c;color:#fff;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;overflow:hidden}
+.game{--W:clamp(300px,calc((100vh - 300px)*.5625),410px);--side:clamp(208px,17vw,258px);position:relative;width:100vw;margin-left:calc(50% - 50vw);background:#07060c;color:#fff;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;overflow:hidden}
 .game:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,14,.55),rgba(6,6,14,.15) 35%,rgba(6,6,14,.25) 70%,rgba(6,6,14,.7)),url(art/sanctuary.webp) center/cover no-repeat;z-index:0}
 .ghead{position:relative;z-index:5;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(14px,3vw,46px);background:#0b0d18;border-bottom:1px solid rgba(214,172,123,.22)}
 .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#f0d7a8;font:italic 900 19px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}.brand svg{width:28px;height:22px}
@@ -92,9 +90,19 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .plate.glow{filter:brightness(1.7) saturate(1.2) drop-shadow(0 3px 6px rgba(0,0,0,.6))}
 .frame{grid-column:2;grid-row:2;position:relative;width:calc(var(--W) + 12px);padding:5px 6px;border-radius:22px;background:linear-gradient(160deg,#6d6e76 0%,#1d1d22 18%,#3b3c43 40%,#0f0f13 62%,#4a4b52 82%,#16161a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.6),0 18px 40px rgba(0,0,0,.65)}
 .frame:before,.frame:after{content:"";position:absolute;top:22px;bottom:22px;width:2px;background:linear-gradient(#b8342a,#d6ac7b 50%,#b8342a);border-radius:2px}.frame:before{left:2px}.frame:after{right:2px}
-.frame .stage{width:100%;aspect-ratio:3/4;border-radius:18px}
-.lcdidle{position:absolute;inset:0;z-index:3;background:url(art/torami.webp) center/cover no-repeat;transition:opacity .25s}.lcdidle.off{opacity:0;pointer-events:none}
-.lcdidle .ttl{position:absolute;width:76%;left:12%;bottom:42%}
+.frame .stage{width:100%;aspect-ratio:9/16;border-radius:18px}
+/* v10 待機画面：虎拳ATTACKロゴ（ゆうぽんさんの15秒ループの静止画を仮置き。mp4受領後に差し替え）＋メラメラ・稲妻のアニメ */
+.lcdidle{position:absolute;inset:0;z-index:3;background:url(art/attack_idle.jpg) center/cover no-repeat;transition:opacity .25s;animation:idlePulse 2.6s ease-in-out infinite}
+@keyframes idlePulse{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.12) saturate(1.18)}}
+.lcdidle .fire{position:absolute;inset:0;background:
+  radial-gradient(ellipse 70% 45% at 50% 100%,rgba(255,140,40,.55),transparent 70%),
+  radial-gradient(ellipse 40% 30% at 20% 95%,rgba(255,90,30,.5),transparent 70%),
+  radial-gradient(ellipse 40% 30% at 80% 95%,rgba(255,90,30,.5),transparent 70%);
+  mix-blend-mode:screen;animation:fire 1.1s ease-in-out infinite alternate}
+@keyframes fire{from{opacity:.55;transform:scaleY(1) translateY(0)}to{opacity:1;transform:scaleY(1.12) translateY(-3%)}}
+.lcdidle .bolt{position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 30%,rgba(255,255,255,.0),transparent 70%);mix-blend-mode:screen;animation:bolt 3.4s steps(1,end) infinite}
+@keyframes bolt{0%,88%,100%{background-color:transparent}89%{background-color:rgba(230,200,255,.35)}90%{background-color:transparent}92%{background-color:rgba(230,200,255,.22)}93%{background-color:transparent}}.lcdidle.off{opacity:0;pointer-events:none}
+.lcdidle .ttl{position:absolute;width:76%;left:12%;bottom:5%}
 .stage .pill{position:absolute;left:10px;top:7.6%;z-index:8;display:flex;align-items:center;gap:6px;max-width:80%;background:rgba(10,8,16,.55);backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:800;color:#fff;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage .pill i{width:6px;height:6px;border-radius:50%;background:#e3b25b;flex:none}
 .startw{grid-column:2;grid-row:3;display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:14px}
@@ -141,30 +149,42 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .gbody{grid-template-columns:1fr auto;grid-template-rows:auto auto auto auto;column-gap:8px;padding:0;justify-content:stretch}
  .frame{grid-column:1/-1;grid-row:1;width:var(--SWD,100%);justify-self:center;padding:0;border-radius:0;background:none;box-shadow:none}
  .frame:before,.frame:after{display:none}
- .frame .stage{border-radius:0;aspect-ratio:auto;height:var(--SH,calc(var(--W)*4/3))}
- /* v10 A-1 スマホ：映像は3:4の筐体エリア全面（cover）。新素材は3:4で制作するので切れない想定 */
- .frame .stage .top video{object-fit:cover;z-index:1}
+ .frame .stage{border-radius:0;aspect-ratio:auto;height:var(--SH,calc(var(--W)*16/9))}
+ .frame .stage{--RH:min(calc(var(--W)*.6791),38%)}
+ .frame .stage .top{height:calc(100% - var(--RH)*.9408)}
+ .frame .stage #gl{top:auto;bottom:0;height:var(--RH)}
+ .frame .stage .led{top:calc(100% - var(--RH)*.9555)}
+ /* v10 スマホ：映像は高さに合わせて全体を表示（切らない）。左右の空きは同じ映像をぼかして背景に */
+ .frame .stage .top video{object-fit:contain;z-index:1}
  .frame .stage .top #vbg{display:none}
- .frame .stage .lcdidle{background:url(art/torami.webp) center/cover no-repeat}
- .frame .stage .lcdidle .ttl{z-index:1}
+ .frame .stage .top{background:#0b0712}
+ .frame .stage .top:before{content:"";position:absolute;inset:-20%;z-index:0;background:
+   radial-gradient(ellipse at 50% 40%,rgba(214,120,60,.35),transparent 60%),
+   repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 6px,transparent 6px 26px),
+   repeating-linear-gradient(45deg,rgba(214,172,123,.07) 0 2px,transparent 2px 38px),
+   linear-gradient(#1a0f22,#0b0712);
+   animation:ptn 28s linear infinite}
+ @keyframes ptn{from{transform:translate3d(0,0,0)}to{transform:translate3d(-52px,52px,0)}}
+ .frame .stage .top:after{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.55) 100%)}
+ .frame .stage .lcdidle{background-size:contain}
  .lp,.startw{display:contents}
  .mpanel{display:block;grid-column:1/-1;grid-row:2/5;background:linear-gradient(#1f1c25,#141219);border-top:1px solid rgba(214,172,123,.35);z-index:0}
  .rlab,.rlist,.glinks{display:none}
- .rsel{grid-column:1;grid-row:2;z-index:1;display:flex;align-items:stretch;margin:4px 0 0 10px;min-height:46px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(10,9,14,.6);overflow:hidden}
+ .rsel{grid-column:1;grid-row:2;z-index:1;display:flex;align-items:stretch;margin:8px 0 0 10px;min-height:50px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(10,9,14,.6);overflow:hidden}
  .rsel .rbt{flex:none;width:44px;border:0;background:rgba(255,255,255,.07);color:#ffe2a9;font:900 22px/1 "Helvetica Neue",Arial,sans-serif;cursor:pointer;touch-action:manipulation}
  .rsel .rbt:active{background:rgba(214,172,123,.3)}.rsel .rbt:disabled{color:#5d5866;cursor:default;background:rgba(255,255,255,.03)}
  .rsel .rv{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px 2px}
  .rsel .r1{display:flex;gap:6px;font-size:10px;font-weight:800;color:#cfc8d8;white-space:nowrap}
  .rsel .r2{margin-top:3px;white-space:nowrap}.rsel .r2 b{font:900 clamp(15px,4.6vw,19px)/1 "Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}.rsel .r2 small{font-size:10px;font-weight:700;margin-left:3px}
  .rsel.dis .rv{opacity:.6}
- .oshi{grid-column:2;grid-row:2;z-index:1;width:clamp(132px,38vw,170px);margin:4px 10px 0 0;min-height:46px;height:auto}
+ .oshi{grid-column:2;grid-row:2;z-index:1;width:clamp(132px,38vw,170px);margin:8px 10px 0 0;min-height:50px;height:auto}
  .oshi .en{font-size:22px}.oshi .jp{font-size:22px}.oshi small{font-size:9.5px;margin-top:2px}
  .waku{grid-column:1/-1;grid-row:3;z-index:1;margin:8px 10px 0}
  .infop{display:none!important}.rcol{display:contents}
- .ctlp{grid-column:1/-1;grid-row:4;z-index:1;align-self:end;background:none;border:0;box-shadow:none;border-radius:0;padding:0 4px 2px;margin-top:4px;border-top:1px solid rgba(255,255,255,.08)}
+ .ctlp{grid-column:1/-1;grid-row:4;z-index:1;align-self:end;background:none;border:0;box-shadow:none;border-radius:0;padding:0 4px 2px;margin-top:6px;border-top:1px solid rgba(255,255,255,.08)}
  .ctlh{display:none}
  .cg{grid-template-columns:repeat(5,1fr);gap:2px}
- .cb,.cb.wide{grid-column:auto;flex-direction:column;justify-content:center;gap:3px;min-height:42px;padding:3px 2px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:11px;text-align:center}
+ .cb,.cb.wide{grid-column:auto;flex-direction:column;justify-content:center;gap:4px;min-height:46px;padding:3px 2px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:11px;text-align:center}
  .cb.on{background:none;border-bottom-color:#d6ac7b}
  .volpop{margin:6px 4px 0}
 }
@@ -186,7 +206,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .puchun i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 18px 8px #7fb4ff,0 0 60px 20px rgba(80,140,255,.7);opacity:0}
 .puchun.on i{animation:pc 1.1s ease-out .2s forwards}
 @keyframes pc{0%{opacity:0;transform:scale(30,.08)}12%{opacity:1;transform:scale(14,.1)}30%{opacity:1;transform:scale(1)}55%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.2)}}
-.led{position:absolute;left:8%;right:8%;top:auto;bottom:calc(var(--BAND)*.9555);height:7.5%;z-index:3;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,190,.95),rgba(255,150,40,.6) 40%,rgba(255,60,0,0) 72%);mix-blend-mode:screen;opacity:0}
+.led{position:absolute;left:8%;right:8%;top:63.5%;height:7.5%;z-index:3;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,190,.95),rgba(255,150,40,.6) 40%,rgba(255,60,0,0) 72%);mix-blend-mode:screen;opacity:0}
 .led.on{animation:led 1.6s steps(1,end)}
 @keyframes led{0%{opacity:1}6%{opacity:.15}12%{opacity:1}18%{opacity:.2}24%{opacity:1}30%{opacity:.25}36%{opacity:1}44%{opacity:.4}52%{opacity:1}64%{opacity:.6}76%{opacity:.9}100%{opacity:0}}
 .dim{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.42);opacity:0;transition:opacity .6s;pointer-events:none}.dim.on{opacity:1}
@@ -242,7 +262,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 </head>
 <body>
 <header><div class="in">
-<h1>TORAMI RUSH プロト v10｜還元率から作るBOX（レート別の口数・希望還元率 → 登録景品 → 何かのカードで自動補完）</h1>
+<h1>虎拳ATTACK（旧 TORAMI RUSH）プロト v10｜還元率から作るBOX（レート別の口数・希望還元率 → 登録景品 → 何かのカードで自動補完）</h1>
 <div class="meta"><b style="color:#b42318">12/01 v10</b>（プレイUI改修：スマホはフレームなし全画面／レート±ボタン／前回レート保持／右上に保有コイン／下段 ガイド・音量・一撃・速度・オート／スキップ・HUD・パネル名を削除／一覧→プレイ前のご確認→プレイ）<br><b style="color:#b42318">11/29 v9</b>（レートごとに口数・希望還元率・最大倍率（内部）を決め、S〜D賞に景品を登録すると、残りを何かのカードで自動補完。ゲーム・演出・リールはv8と同じ）｜<a href="front.html"><b>フロント（オリパ一覧）</b></a>｜<a href="admin.html" target="_blank"><b>管理画面モック</b></a>｜<a href="/torecacorp/tora-rush-v8/">v8（倍率で景品表）</a></div>
 <nav id="tabs"><a href="#play" data-t="play">▶ プロトで遊ぶ</a><a href="#spec" data-t="spec">確定仕様とロジック</a><a href="#howto" data-t="howto">遊び方画面（ユーザー向け）</a><a href="#admin" data-t="admin">管理画面</a><a href="#est" data-t="est">工数見積もり依頼</a></nav>
 </div></header>
@@ -251,11 +271,11 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <!-- ======== プロト ======== -->
 <section class="pane" id="p-play">
 <div class="game" id="game">
- <div class="ghead"><a class="gback" href="front.html" aria-label="オリパ一覧に戻る">‹<span> 一覧</span></a><a class="brand" href="#play"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M3 21 12 1h4L7 21zm8 0 9-20h4l-9 20zm8 0 6-13h3l-6 13z" fill="#d6ac7b"/></svg><span>TORAMI RUSH</span></a>
+ <div class="ghead"><a class="gback" href="front.html" aria-label="オリパ一覧に戻る">‹<span> 一覧</span></a><a class="brand" href="#play"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M3 21 12 1h4L7 21zm8 0 9-20h4l-9 20zm8 0 6-13h3l-6 13z" fill="#d6ac7b"/></svg><span>虎拳ATTACK</span></a>
   <nav class="gnav"><span class="wal" id="wal" title="保有コイン"><span class="ci"></span><b id="walN">0</b><span class="pl">＋</span></span></nav></div>
  <div class="gbody">
   <div class="lp">
-   <div class="gname" id="gname">TORAMI RUSH</div>
+   <div class="gname" id="gname">虎拳ATTACK</div>
    <div class="rlab">購入レート</div>
    <div class="rlist" id="rateBtns"></div>
    <div class="rsel" id="rsel"><button type="button" class="rbt" id="rDn" aria-label="レートを下げる">−</button><div class="rv"><span class="r1"><span id="rsLab">購入レート</span><span id="rsCnt">10連</span></span><span class="r2"><b id="rsAmt">5,000</b><small>coin</small></span></div><button type="button" class="rbt" id="rUp" aria-label="レートを上げる">＋</button><select id="rateSel" aria-label="購入レート" hidden></select></div>
@@ -301,7 +321,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <div id="stageHome" style="display:none">
 <div class="stage" id="stage">
   <div class="plate" id="plate"><span class="pl">累計SCORE</span><span class="pv" id="plateVal">0</span></div>
-  <div class="top"><canvas id="vbg" width="54" height="62" aria-hidden="true"></canvas><div class="lcdidle" id="lcdIdle"><img src="art/title.webp" alt="TORAMI RUSH" class="ttl"></div><video id="va" playsinline webkit-playsinline muted preload="auto"></video><video id="vb" playsinline webkit-playsinline muted preload="auto"></video></div>
+  <div class="top"><canvas id="vbg" width="54" height="62" aria-hidden="true"></canvas><div class="lcdidle" id="lcdIdle"><div class="fire" aria-hidden="true"></div><div class="bolt" aria-hidden="true"></div></div><video id="va" playsinline webkit-playsinline muted preload="auto"></video><video id="vb" playsinline webkit-playsinline muted preload="auto"></video></div>
   <canvas id="gl"></canvas><div class="led" id="led"></div><div class="puchun" id="puchun"><i></i></div>
   <div class="pill"><i></i><span id="hud">読み込み中</span><b id="hudR" hidden></b></div>
   <div class="banner" id="banner"></div>
@@ -488,15 +508,15 @@ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)ret
 addEventListener("resize",resize);
 // スマホ：ヘッダー〜下の操作バーまでが1画面に収まるよう、筐体（9:16）の幅を画面の高さから決める
 function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(innerWidth>980||!document.body.classList.contains("playmode")){fitSP.done=false;["--SH","--SWD"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
-  // 幅は画面いっぱい。高さ＝画面に収まる分（最大 3:4）。筐体は下40%の帯に重ねる（A-1）
+  // 幅は画面いっぱい。高さ＝画面に収まる分（最大 9:16）。リール部分は高さの38%まで縮み、残りを映像に使う
   const vw=document.documentElement.clientWidth;
   // v10：スクロールでブラウザのバーが出入りしても大きさを変えない（チカチカ防止）。バーが出た時の高さ（100svh）で固定し、幅が変わった時（回転など）だけ計算し直す
   if(fitSP.w===vw&&fitSP.done)return;fitSP.w=vw;const vh=lvh();fitSP.done=true;
-  g.style.setProperty("--SWD",vw+"px");g.style.setProperty("--SH",(vw*4/3)+"px");
+  g.style.setProperty("--SWD",vw+"px");g.style.setProperty("--SH",(vw*16/9)+"px");
   const rest=g.getBoundingClientRect().height-st.getBoundingClientRect().height,avail=vh-rest;
-  const H=Math.max(vw*1.0,Math.min(vw*4/3,avail));g.style.setProperty("--SH",H+"px");
+  const H=Math.max(vw*1.05,Math.min(vw*16/9,avail));g.style.setProperty("--SH",H+"px");
   requestAnimationFrame(resize)}
-// v10 A-1：ブラウザのバーが「出ている」状態の高さ（100svh）を基準に一度だけ決める（バーが隠れた時は下に余りができるが、サイズは変えない）
+// v10：ブラウザのバーが「出ている」状態の高さ（100svh）を基準に一度だけ決める（バーが隠れた時は下に余りができるが、サイズは変えない）
 function lvh(){const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none";document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return Math.min(h||innerHeight,innerHeight)}
 const fitNow=()=>{fitSP.done=false;fitSP()};addEventListener("resize",fitSP);addEventListener("orientationchange",()=>setTimeout(fitNow,300));addEventListener("hashchange",()=>setTimeout(fitNow,50));setTimeout(fitNow,0);setTimeout(fitNow,600);
 const tl=new THREE.TextureLoader();const loadTex=f=>new Promise((res,rej)=>tl.load("model/"+f,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;res(t)},undefined,rej));
@@ -575,8 +595,14 @@ const easeOutBack=p=>{const c1=1.15,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.
 const easeSlam=p=>{const c1=2.6,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2)};
 // 1回転して止める（11/28）：一気に1周回ってから、少し行き過ぎて戻る
 const FULL_MS=600;
-function fullEase(p,D,pw){return D*(1-Math.pow(1-p,pw||2))} // 回転の速さのまま減速に入る（途中で止まって見えないように） // 行き過ぎて戻る動きはなし（止まってから動いて見えるため 11/28）
-function spinStopAll(targets,slowR){const t0=performance.now();reels.forEach((r,i)=>{const tg=targets[i];const D=norm(tg-r.ang)+Math.PI*2;const sl=slowR&&i===2;r.stop={a0:r.ang,D,t0,dur:(FULL_MS+(sl?380:0))/SPD,full:true,pw:sl?3:2};r.state="stopping"})} // slowR：右だけ勢いが余って、揃う位置を少し通り過ぎてから止まる
+// v10（12/1 入江さん「ヌルヌル止まる」指摘）：回転の速さのまま一定速で回り、止まる瞬間にガチッと止める（パチスロの停止）。最後に小さな戻り（2%）だけ
+const STAG=100; // 左→中→右の停止ずらし（ms）
+function fullEase(p,D,pw){const q=0.9;if(p<q)return D*(p/q);const u=(p-q)/(1-q);return D*(1+0.02*Math.sin(u*Math.PI)*(1-u))}
+function clickSE(vol){try{if(!AC||!soundOn)return;const t=AC.currentTime,len=0.05,buf=AC.createBuffer(1,Math.ceil(AC.sampleRate*len),AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const src=AC.createBufferSource();src.buffer=buf;const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=1800;f.Q.value=0.8;const g=AC.createGain();g.gain.value=vol||0.5;src.connect(f).connect(g).connect(master());src.start(t)}catch(_){}} // 停止音「ガチッ」（ノイズの短い塊）
+function spinStopAll(targets,slowR){const t0=performance.now();reels.forEach((r,i)=>{const tg=targets[i];const sl=slowR&&i===2;const dur=(FULL_MS+i*STAG+(sl?380:0))/SPD;
+  // 一定速で回り切ってから止まる：回る距離を「今の速さ×時間」に合わせて周回数を選ぶ
+  let D=norm(tg-r.ang);const need=MAXW*dur/1000*0.9;while(D<need-Math.PI)D+=Math.PI*2;
+  r.stop={a0:r.ang,D,t0,dur,full:true,pw:sl?3:2};r.state="stopping"})} // slowR：右だけ勢いが余って、揃う位置を少し通り過ぎてから止まる
 let lastT=performance.now();
 function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
   if(ready){reels.forEach((r,i)=>{
@@ -598,6 +624,9 @@ function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkit
   try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(_){} // iPhoneのマナーモードでも鳴らす
   SE.forEach(n=>fetch(`se/${n}.mp3`).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{buf[n]=b;if(n==="bgm"&&bgmWant&&running)bgm(true)}).catch(()=>{}))}catch(_){}}
 function audioUnlock(){audioInit();try{if(AC&&AC.state!=="running")AC.resume()}catch(_){}}
+// v10 待機画面のBGM（入江さん 12/1）：ブラウザは操作前の自動再生を止めるので、画面内の最初のタップから待機BGMを鳴らす。プチュン（演出開始）で一度止め、OPで演出用BGMに
+let idleBgm=false;function idleBgmStart(){if(running||idleBgm||!soundOn)return;audioUnlock();idleBgm=true;const go=()=>{if(buf.bgm){if(!running&&idleBgm)bgm(true)}else setTimeout(go,300)};go()}
+document.addEventListener("pointerdown",e=>{if(e.target.closest("#game")&&document.body.classList.contains("playmode"))idleBgmStart()},{passive:true});
 const SE_CORE=["puchun","v_miseteyaru","punch","reellock_t1","reellock_t2","s777","devilrush","v_attack"];
 const seReady=()=>!AC||SE_CORE.every(n=>buf[n]);
 audioInit();
@@ -617,7 +646,7 @@ const els=[$("va"),$("vb")];let SPD=1,AUTO=false,JUMP=false;let cur=0,seq=[],idx
 
 // v10：スマホで映像の左右が空く時、表示中の映像をぼかして背景に描く（低解像度キャンバスに縮小して描画）
 {const cv=$("vbg"),cx=cv.getContext("2d");let lt=0;
- function vbgLoop(t){requestAnimationFrame(vbgLoop);if(t-lt<66||innerWidth>980)return;lt=t;
+ function vbgLoop(t){requestAnimationFrame(vbgLoop);if(true||t-lt<66||innerWidth>980)return; // v10：ぼかし背景は柄背景に置き換えたため停止lt=t;
   const v=els.find(e=>e.classList.contains("show"))||els[cur];if(!v||v.readyState<2||!v.videoWidth)return;
   const W=cv.width,H=cv.height,s=Math.max(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s;
   try{cx.drawImage(v,(W-w)/2,(H-h)/2,w,h)}catch(_){}}
@@ -655,9 +684,9 @@ function timeline(){if(!running||!step)return;
   if(!step.fist&&vt>=3.1){step.fist=true;sfx("devilrush",.8);sfx("punch",.9)} // 継続の拳突き上げ（7のあとに虎美が拳を上げる場面）
   if(!step.stops[0]&&vt>=C.flash-1.0){step.stops[0]=true; /* ガタガタ（停止→震え）はなし：回ったまま1回転して止める（11/28） */sfx(Math.random()<.5?"reellock_t1":"reellock_t2")}
   if(C.miss){if(!step.stops[1]&&vt>=C.flash-FULL_MS/1000){step.stops[1]=true;spinStopAll(step.target,!!step.pre); /* 1回転してハズレ。「滑ってズレる」は右だけ回転しすぎた感じで、揃う位置をゆっくり通り過ぎて1コマ先で止まる */stopSfx("reellock_t1");stopSfx("reellock_t2");setTimeout(()=>{if(!running)return;setLight("dark");$("dim").classList.add("on")},420+(FULL_MS+(step.pre?380:0))/SPD)}return}
-  if(!step.stops[1]&&vt>=C.flash-FULL_MS/1000){step.stops[1]=true;spinStopAll(step.target);stopSfx("reellock_t1");stopSfx("reellock_t2");setTimeout(()=>{if(running)sfx("s777")},FULL_MS/SPD-40);
+  if(!step.stops[1]&&vt>=C.flash-FULL_MS/1000){step.stops[1]=true;spinStopAll(step.target);stopSfx("reellock_t1");stopSfx("reellock_t2");setTimeout(()=>{if(running)sfx("s777")},(FULL_MS+2*STAG)/SPD-30);
     if(step.clip==="rainbow")sfx("rainbow05",.9);else if(step.clip==="gold")setTimeout(()=>sfx("v_tempai"),500)}}
-function onStop(i){if(!running||!step)return;
+function onStop(i){clickSE(i===2?.7:.5);if(!running||!step)return;
   if(step.k==="win"&&i===2&&step.clip!=="miss"){flicker();if(step.add!=null){plan.total+=step.add;flyScore(step.add,step.lab||"",plan.total)}}
   if(step.k==="chall"&&i===2){if(step.ok){flicker();sfx("voltageup",.8);callout(`倍チャレンジ成功！<small>×2　+${fmt(step.add)}</small>`);plan.total+=step.add;hudR()}else{setLight("dark");sfx("v_madamada");callout("まだまだ…<small>失敗</small>")}setTimeout(()=>{if(running&&step&&step.k==="chall")next()},1500)}}
 // 心音（どっくん）：WebAudioで低音を鳴らす＋画面をドクンと揺らす
@@ -707,7 +736,7 @@ function flyScore(add,label,newTotal){const st=$("stage").getBoundingClientRect(
   const hold=1500*.6/Math.sqrt(SPD),move=1500*.4/Math.sqrt(SPD),T=hold+move,o=v=>v/T;const base=`translate(${x0}px,${y0}px)`;
   f.a=el.animate([{transform:base+" scale(.8)",opacity:0,offset:0},{transform:base+" scale(1.08)",opacity:1,offset:o(1200*.12)},{transform:base+" scale(1)",opacity:1,offset:o(1200*.23)},{transform:base+" scale(1)",opacity:1,offset:o(hold)},{transform:`translate(${x0+dx}px,${y0+dy}px) scale(.24)`,opacity:0,offset:1}],{duration:T,easing:"linear",fill:"forwards"});
   f.a.onfinish=done}
-function finish(){running=false;if(last&&last.t&&!last.t.demo&&!last.cr&&(last.po.kind==="ptonly"||last.po.kind==="coin")){last.cr=1;walSet(wal()+last.score)}$("dim").classList.remove("on");$("revov").className="revov";bgm(false);setTimeout(()=>{if(!FLY.length&&plan)setPlate(plan.total);paintMain()},0);setWait(false);banner("");setLight("on");const mu=plan.mul||0;$("res").classList.remove("m-red","m-gold","m-rainbow");if(mu>=10)$("res").classList.add("m-rainbow");else if(mu>=5)$("res").classList.add("m-gold");else if(mu>=2)$("res").classList.add("m-red");$("res").innerHTML=plan.result()+`<div style="display:flex;gap:8px"><button class="closebtn" type="button" id="again">もう一度見る</button><button class="closebtn" type="button" id="resClose">閉じる</button></div>`;$("res").classList.add("on");
+function finish(){running=false;setTimeout(()=>{if(!running&&soundOn){idleBgm=false;idleBgmStart()}},400);if(last&&last.t&&!last.t.demo&&!last.cr&&(last.po.kind==="ptonly"||last.po.kind==="coin")){last.cr=1;walSet(wal()+last.score)}$("dim").classList.remove("on");$("revov").className="revov";bgm(false);setTimeout(()=>{if(!FLY.length&&plan)setPlate(plan.total);paintMain()},0);setWait(false);banner("");setLight("on");const mu=plan.mul||0;$("res").classList.remove("m-red","m-gold","m-rainbow");if(mu>=10)$("res").classList.add("m-rainbow");else if(mu>=5)$("res").classList.add("m-gold");else if(mu>=2)$("res").classList.add("m-red");$("res").innerHTML=plan.result()+`<div style="display:flex;gap:8px"><button class="closebtn" type="button" id="again">もう一度見る</button><button class="closebtn" type="button" id="resClose">閉じる</button></div>`;$("res").classList.add("on");
   $("again").addEventListener("click",()=>{if(!plan)return;plan.played=false;idle(true);$("startBtn").click()});$("resClose").addEventListener("click",()=>{idle(true)});$("hud").textContent="リザルト";idx=-1;renderPlan()}
 function idle(keepPlan){running=false;JUMP=false;stopAll();$("res").classList.remove("on");banner("");els.forEach(e=>{e.pause();e.classList.remove("show")});setWait(false);
   if(ready){setLight("dark");reels.forEach((r,i)=>{r.state="idle";r.w=0;r.home=null;r.ang=HOME[i];r.g.rotation.x=HOME[i];r.mat.map=r.tex.reel})}
@@ -718,7 +747,7 @@ function idle(keepPlan){running=false;JUMP=false;stopAll();$("res").classList.re
 $("startBtn").addEventListener("click",async()=>{if(!ready||!plan)return;audioUnlock();
   if(!seReady()){$("idleMsg").innerHTML="音を読み込み中…";for(let k=0;k<40&&!seReady();k++)await new Promise(r=>setTimeout(r,100))}$("oIdle").classList.remove("on");$("res").classList.remove("on");/* v10：1画面に収まるのでスクロールしない（右上の保有コインを見せたまま） */
   if(!plan.steps.length){plan.total=0;finish();return}
-  plan.played=true;$("lcdIdle").classList.add("off");clearFly();setPlate(0);audioUnlock();seq=plan.steps.map(s=>({...s,vsfx:s.vsfx&&s.vsfx.map(x=>[...x])}));plan.total=0;hudR();running=true;cur=0;prep(els[0],0);prep(els[1],1);const u=els[1].play();if(u&&u.then)u.then(()=>els[1].pause()).catch(()=>{});setLight("dark");startAt(0)});
+  plan.played=true;$("lcdIdle").classList.add("off");clearFly();setPlate(0);audioUnlock();idleBgm=false;bgm(false);seq=plan.steps.map(s=>({...s,vsfx:s.vsfx&&s.vsfx.map(x=>[...x])}));plan.total=0;hudR();running=true;cur=0;prep(els[0],0);prep(els[1],1);const u=els[1].play();if(u&&u.then)u.then(()=>els[1].pause()).catch(()=>{});setLight("dark");startAt(0)});
 function tap(){if(!running||JUMP||!step||step.k!=="wait")return;const o=$("oshi");o.classList.add("hit");setTimeout(()=>o.classList.remove("hit"),140);try{VIB&&navigator.vibrate&&navigator.vibrate(25)}catch(_){}
   const f=document.createElement("div");f.className="flash";$("stage").appendChild(f);setTimeout(()=>f.remove(),320);audioUnlock();setLight("on");sfx("punch",1);[0,1,2].forEach(spin);setWait(false);next()}
 $("oshi").addEventListener("pointerdown",e=>{e.preventDefault();if(running){tap();return}
@@ -752,7 +781,7 @@ const genOf=(g,r)=>GEN[tk(g,r)]||(GEN[tk(g,r)]=RS.gen(g,r));
 STATE.gachas.forEach(g=>RS.rates(g).forEach(r=>{TBL[tk(g,r)]={get rows(){const m={};genOf(g,r).items.forEach(x=>{const k=x.u/10;m[k]=(m[k]||0)+1});return Object.entries(m).map(([k,q])=>[+k,q]).sort((a,b)=>b[0]-a[0])},get name(){const s=tStat(tk(g,r));return fmt(s.N)+"口・確定還元率"+(s.ret*100).toFixed(1)+"%"}}}));
 function tStat(k,rows){rows=rows||TBL[k].rows;const N=rows.reduce((a,b)=>a+b[1],0),S=rows.reduce((a,b)=>a+b[0]*b[1],0);return{N,ret:N?S/N:0,w7:N?rows.filter(x=>x[0]>=1).reduce((a,b)=>a+b[1],0)/N:0,max:Math.max(...rows.filter(x=>x[1]>0).map(x=>x[0])),min:Math.min(...rows.filter(x=>x[1]>0).map(x=>x[0])),ceil:rows.reduce((a,b)=>a+Math.max(0,b[0]-1)*b[1],0)}}
 // シリーズ：通常／GOLD（チャージ限定）。レートを選ぶ＝そのレートのオリパを選ぶ
-const GACHAS={normal:{name:"TORAMI RUSH",charge:false},gold:{name:"TORAMI RUSH GOLD",charge:true}};
+const GACHAS={normal:{name:"虎拳ATTACK",charge:false},gold:{name:"虎拳ATTACK GOLD",charge:true}};
 const QID=new URLSearchParams(location.search).get("id");
 Object.values(GACHAS).forEach(G=>{G.g=(QID&&STATE.gachas.find(g=>String(g.id)===QID&&!!g.charge===G.charge))||STATE.gachas.find(g=>!!g.charge===G.charge&&g.pub!==false);if(G.g)G.name=G.g.name;G.feat=G.g?RS.rates(G.g).flatMap(r=>G.g.rc[r].reg.filter(p=>p.rank==="S"&&!RS.regCheck(r,G.g.rc[r],p)).map(p=>({name:p.card+" "+p.cond,pt:p.pt,rate:r,no:p.no,stock:p.qty}))):[]});
 let GK="",RATES=[];const VALS={};
@@ -857,7 +886,7 @@ $("rateBtns").addEventListener("click",e=>{const b=e.target.closest("button");if
 paintRate();
 function renderWaku(){if(!$("wakuBox"))return;$("wakuBox").style.display=GACHAS[GK].charge?"flex":"none";$("wakuN").textContent=WAKU}
 if(GACHAS[GK].charge){rate=RATES[0].r;renderRates();paintRate()}
-$("gname").textContent=GACHAS[GK].name;document.title=GACHAS[GK].name+"｜TORAMI RUSH プロト v10";
+$("gname").textContent=GACHAS[GK].name;document.title=GACHAS[GK].name+"｜虎拳ATTACK プロト v10";
 $("chargeBtn").addEventListener("click",()=>{WAKU++;renderWaku();$("drawOut").textContent="10,000円チャージ（デモ）で挑戦枠が1回分増えました。"});
 renderWaku();paintWal();
 $("scnSel").innerHTML=`<option value="-1">おまかせ（出やすさの設定どおり）</option>`+SCN.map((s,i)=>`<option value="${i}">${i+1}. ${s.n}（${s.g[0]}〜${s.g[1]}ゲーム）</option>`).join("");
@@ -896,7 +925,7 @@ function build(L){const {R,t,score,c,po}=L;let PM;
     <div style="display:flex;gap:8px;margin-top:8px"><button class="closebtn" style="margin:0;background:#fff;color:#111" type="button" data-pick="ship">発送する</button><button class="closebtn" style="margin:0" type="button" data-pick="coin">ポイントにする（${fmt(score)}）</button></div><div id="pickMsg" style="font-size:12px;margin-top:6px;text-align:center"></div>`;
   plan={steps,total:0,fullTotal:c.rev&&c.rev.ok?c.rev.base:score,mul,lastTarget:steps.filter(x=>x.k==="win"&&x.clip!=="miss").pop().target,hud:()=>`SCORE ${fmt(plan.total)}`,
     idleText:`<b>レート ${fmt(R.r)}</b><br>SCORE ${fmt(score)}（${mulTxt(mul)}）<br>${SCN[c.si].n}・${c.games.length}ゲーム<br><span style="font-size:11px;opacity:.8">STARTで再生</span>`,
-    result:()=>`<div style="text-align:center;opacity:.8">TORAMI RUSH 結果</div><div class="big">SCORE ${fmt(score)}</div><div class="mul">購入 ${fmt(R.r)} coin の ${mulTxt(mul)}</div>
+    result:()=>`<div style="text-align:center;opacity:.8">虎拳ATTACK 結果</div><div class="big">SCORE ${fmt(score)}</div><div class="mul">購入 ${fmt(R.r)} coin の ${mulTxt(mul)}</div>
       ${["pS","pW","wS","wW"].filter(k=>cnt[k]).map(k=>`<div class="rw"><span>${SYM[k].n}</span><span>×${cnt[k]}</span></div>`).join("")}${c.rev&&c.rev.ok?`<div class="rw" style="color:#ffd36b;font-weight:900"><span>${c.rev.type==="push"?"倍プッシュ":"輪廻転生"}</span><span>SCORE ×2</span></div>`:""}
       <div style="margin-top:10px;font-weight:800">獲得景品</div>${prize}`};
   $("drawOut").innerHTML=`<b>レート ${fmt(R.r)}</b>（${TBL[tblKey(R.r)].name}）${t.demo?"・<span class='mid'>デモ（BOXは消費しない）</span>":`<br>BOX：第${t.round}周 ${t.no}／${t.N}口目`}<br>引いた口：<b>${mulTxt(mul)}</b> → SCORE <b>${fmt(score)}</b>（${mulTxt(mul)}×${fmt(R.r)}）→ シナリオ「${SCN[c.si].n}」${c.games.length}ゲーム${c.rev?`<br>逆転演出：${c.rev.type==="push"?"倍プッシュ":"輪廻転生"}（期待度 ${LV[c.rev.lv].n}）→ <b>${c.rev.ok?"成功：SCORE "+fmt(c.rev.base)+" → ×2":"失敗（ガセ）"}</b>`:""}${c.games.some((g,i)=>steps.find(x=>x.k==="win"&&x.freeze&&x.l.startsWith((i+1)+"G")))?"<br>ダブル揃いでフリーズ演出あり":""}
