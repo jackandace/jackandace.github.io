@@ -950,14 +950,14 @@ function build(L){const {R,t,score,c,po}=L;let PM;
   const revP=(STATE.reviveP??20);const GAME={green:["r_game_green",2.91],red:["r_game_red",2.91],gold:["r_game_gold",2.87],rainbow:["r_game_rainbow",2.90]};
   c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);
     const revive=i>0&&s.clip==="red"&&Math.random()*100<revP; // 全滑り → 暗転 → TOTAL表示 →「まだまだ」→ 7が揃って継続（参考動画 22.2〜34.6秒をそのまま）
-    steps.push({k:"play",f:s.d?"r_leadB":"r_lead",ref:true,l:`${i+1}ゲーム目`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
-    if(revive)steps.push({k:"win",f:"r_revive_red",ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,hold:[1.6,2.6,2.78],l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
+    steps.push({k:"play",f:s.d?"r_leadB":"r_lead",ref:true,l:`${i+1}ゲーム目`},{k:"wait",f:s.d?"r_waitB":"r_wait",keepLight:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
+    if(revive)steps.push({k:"win",f:"r_revive_red",ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:4.0,fn:"undark"},{t:7.40,fn:"snap",ang:pw.ang},{t:7.53,fn:"flicker"},{t:9.0,fn:"flicker"}]});
-    else{const G=GAME[s.clip];steps.push({k:"win",f:G[0],ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,hold:[1.75,2.65,G[1]-0.12],l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
+    else{const G=GAME[s.clip];steps.push({k:"win",f:G[0],ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"spin"},{t:1.44,fn:"lock"},{t:G[1]-0.10,fn:"snap",ang:pw.ang},{t:G[1],fn:"flicker"},{t:G[1]+1.43,fn:"flicker"}]})}});
   const nE=c.games.length+1;
-  steps.push({k:"play",f:"r_lead",ref:true,l:`${nE}ゲーム目`},
-    {k:"win",f:"r_miss",ref:true,clip:"miss",hold:[1.6,2.6,2.78],l:`${nE}G ハズレ（7が全滑り → コインで停止）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"}]},
+  steps.push({k:"play",f:"r_lead",ref:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait",keepLight:true,l:`${nE}ゲーム目 押せ！`},
+    {k:"win",f:"r_miss",ref:true,clip:"miss",l:`${nE}G ハズレ（7が全滑り → コインで停止）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"}]},
     {k:"play",f:"r_total",l:"TOTAL",ref:true,ev:[{t:0.0,fn:"undark"},{t:0.64,fn:"flicker"}]});
   const cnt={};c.games.forEach(g=>cnt[g.k]=(cnt[g.k]||0)+1);const mul=t.u/10;
   const prize=po.kind==="npsa"?`<div class="prize" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}${po.card}</span><b>${fmt(po.v)}pt</b></div><div style="font-size:11.5px;opacity:.85;margin-top:3px">SCORE ${fmt(score)} → ${fmt(po.v)}ptの${po.card}。カードを受け取るか、ptに交換するかを選べます</div>
