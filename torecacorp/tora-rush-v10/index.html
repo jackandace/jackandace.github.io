@@ -635,7 +635,8 @@ audioInit();
 let MASTER=null,VOL=.8;function master(){if(!MASTER&&AC){MASTER=AC.createGain();MASTER.gain.value=VOL;MASTER.connect(AC.destination)}return MASTER}
 // ×4のときは音が重なって崩れる（ゆうぽんさん指摘）ので、ボイスと長い音は鳴らさず、同じ効果音は前の音を止めてから鳴らす（少し速めに再生）
 const FAST_SKIP=/^v_|^devilrush$|^jingle$|^rainbow05$|^voltageup$|^tempai$/;
-let clipSrc=null;function clipAudio(n){try{if(clipSrc){clipSrc.stop();clipSrc=null}}catch(_){}if(!n||!soundOn||!AC||!buf[n])return;const s=AC.createBufferSource();s.buffer=buf[n];s.playbackRate.value=SPD;s.connect(master());s.start();clipSrc=s;s.onended=()=>{if(clipSrc===s)clipSrc=null}}
+const PRE=0.25; // 各映像の頭に同じコマを0.25秒入れてある（助走）。次の映像を隠したまま先に再生し始め、助走が終わった瞬間に表示を切り替える＝iPhoneでも切替で止まらない
+let pend=null,clipSrc=null;function clipAudio(n){try{if(clipSrc){clipSrc.stop();clipSrc=null}}catch(_){}if(!n||!soundOn||!AC||!buf[n])return;const s=AC.createBufferSource();s.buffer=buf[n];s.playbackRate.value=SPD;s.connect(master());s.start();clipSrc=s;s.onended=()=>{if(clipSrc===s)clipSrc=null}}
 function sfx(n,vol=1){if(!soundOn||!AC||!buf[n])return;if(SPD>=4){if(FAST_SKIP.test(n))return;stopSfx(n)}const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=vol;s.buffer=buf[n];if(SPD>=4)s.playbackRate.value=1.25;s.connect(g).connect(master());s.start();(live[n]=live[n]||[]).push(s);s.onended=()=>{live[n]=(live[n]||[]).filter(x=>x!==s)}}
 function stopSfx(n){(live[n]||[]).forEach(s=>{try{s.stop()}catch(_){}});live[n]=[]}
 function stopAll(){Object.keys(live).forEach(stopSfx)}
@@ -658,7 +659,7 @@ let SPD=1,AUTO=false,JUMP=false;let cur=0,seq=[],idx=-1,running=false,step=null,
  requestAnimationFrame(vbgLoop)}
 function callout(html){const c=$("callout");c.innerHTML=html;c.classList.remove("on");void c.offsetWidth;c.classList.add("on")}
 function banner(t){const b=$("banner");if(t){b.textContent=t;b.classList.add("on")}else b.classList.remove("on")}
-function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"||(AUTO&&seq[i].k==="wait")||(!AUTO&&seq[i].autoOnly)))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="chall"||(seq[i].k==="wait"&&!seq[i].loopFrom);el.src=`v/${seq[i].f}.mp4`;el.muted=true;el._live=false;el.load();const pr=el.play();if(pr&&pr.then)pr.then(()=>{if(!el._live){el.pause();try{el.currentTime=0}catch(_){}}}).catch(()=>{})} // 先に一瞬再生して止めておく（iPhoneは再生しないと読み込まないため）
+function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"||(AUTO&&seq[i].k==="wait")||(!AUTO&&seq[i].autoOnly)))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="chall"||(seq[i].k==="wait"&&!seq[i].loopFrom);el.src=`v/${seq[i].f}.mp4`;el.muted=true;el._live=false;el._pre=false;el.load();const pr=el.play();if(pr&&pr.then)pr.then(()=>{if(!el._live){el.pause()}}).catch(()=>{})} // 先に一瞬再生して止めておく（iPhoneは再生しないと読み込まないため）
 function renderPlan(){const box=$("plan-"+activeTab);if(!box)return;box.innerHTML=(seq.length?seq:[]).map((s,i)=>s.l?`<span class="${i===idx?"cur":""}">${s.l}</span>`:"").join("")}
 function startAt(i){$("dim").classList.remove("on");$("puchun").classList.remove("on"); /* 12/2：プチュンはゆうぽんさんの映像（v/freeze.mp4）に差し替え。CSSの仮演出は使わない */idx=i;step=seq[i];renderPlan();
   $("hud").textContent=step.l||"";setWait(step.k==="wait");banner(step.k==="wait"&&step.banner?step.banner:"");
@@ -666,7 +667,7 @@ function startAt(i){$("dim").classList.remove("on");$("puchun").classList.remove
   if(step.bgm)bgm(true);if(step.bgmOff)bgm(false);
   if(step.k==="wait"&&step.ref2)bgm(true); // 押せ待ちの間は動画が無音なのでBGMを流す。押したら止めて動画の音に戻す
   if(step.sfx&&!step.ref)step.sfx.forEach(([n,d,v])=>setTimeout(()=>{if(running)sfx(n,v)},(d||0)/SPD));
-  if(step.ev)step.ev.forEach(e=>e.done=false);step.pushed=false;step.waiting=false;
+  if(step.ev)step.ev.forEach(e=>e.done=false);step.pushed=false;step.waiting=false;step.preNext=false;
   if(step.k==="wait"&&AUTO)setTimeout(()=>{if(running&&step&&step.k==="wait"&&AUTO)tap()},0);
   if(step.align&&ready){const tg=pickWin(step.align).ang;reels.forEach((r,i)=>{r.state="stopped";r.w=0;r.home=null;r.ang=tg[i];r.g.rotation.x=tg[i];r.mat.map=r.tex.reel});setLight("on")} // プチュンのあと：7が揃った状態で虎拳ATTACKへ
   if(step.k==="hold"){$("puchun").classList.add("on");els.forEach(e=>{e.classList.remove("show");e.pause()});setLight("dark");setTimeout(()=>{if(running&&step===seq[i])next()},(step.ms||0)/SPD);return} // 参考動画：プチュンの後の黒
@@ -677,9 +678,9 @@ function startAt(i){$("dim").classList.remove("on");$("puchun").classList.remove
   const el=els[cur],other=els[1-cur];
   if(step.f&&!(el.getAttribute("src")||"").endsWith("/"+step.f+".mp4")){prep(el,i)} // 先読みと違う時（オート切替など）は読み直す
   if(step.k==="win"){step.stops=[false,false,false]}
-  el._live=true;if(el.currentTime>0.08){try{el.currentTime=0}catch(_){}}
-  el.playbackRate=SPD;const p=el.play();const vis=()=>{el.classList.add("show");other.classList.remove("show");other.pause();clipAudio(step.ref?step.f:null);prep(other,i+1)};
-  if(p&&p.then)p.then(vis).catch(()=>{$("hud").textContent="再生できませんでした。STARTを押し直してください";idle()});else vis();
+  const st=step;const vis=()=>{if(step!==st)return;el.classList.add("show");other.classList.remove("show");other.pause();clipAudio(st.ref?st.f:null);prep(other,i+1)};
+  if(!(el._pre&&!el.paused)){el._live=true;if(el.currentTime>PRE-0.05){try{el.currentTime=0}catch(_){}}el.playbackRate=SPD;const p=el.play();if(p&&p.catch)p.catch(()=>{$("hud").textContent="再生できませんでした。STARTを押し直してください";idle()})}
+  el._pre=false;pend={el,vis};
 }
 function next(){if(!running||JUMP)return;
   let n=idx+1;while(seq[n]&&((AUTO&&seq[n].k==="wait")||(!AUTO&&seq[n].autoOnly)))n++; // オート：押せ待ちを飛ばす
@@ -689,14 +690,16 @@ function next(){if(!running||JUMP)return;
   cur=1-cur;startAt(idx+1)}
 els.forEach(el=>el.addEventListener("ended",()=>{if(running&&el===els[cur]&&step&&(step.k==="play"||step.k==="win")){if(step.clip==="miss"&&!step.ref){const st=step;setTimeout(()=>{if(running&&step===st)next()},1100/SPD)}else next()}}));
 function timeline(){if(!running||!step)return;
-  if(step.k==="wait"&&step.loopFrom){const ve=els[cur];if(ve.classList.contains("show")&&ve.duration&&(ve.ended||ve.currentTime>=ve.duration-0.07)){ve.currentTime=step.loopFrom;if(ve.paused)ve.play().catch(()=>{})}} // 導入つきの待ち映像：導入のあとの部分だけ繰り返す
+  if(pend&&pend.el.currentTime>=PRE-0.012){const v=pend.vis;pend=null;v()}
+  {const ve=els[cur],ot=els[1-cur];if(!pend&&(step.k==="play"||step.k==="win")&&!step.preNext&&ve.classList.contains("show")&&ve.duration&&ve.duration-ve.currentTime<=PRE*SPD&&ot.getAttribute("src")&&ot.paused){step.preNext=true;ot._live=true;ot._pre=true;ot.playbackRate=SPD;if(ot.currentTime>PRE-0.05){try{ot.currentTime=0}catch(_){}}ot.play().catch(()=>{})}} // 終わる0.25秒前に次を裏で再生開始
+  if(step.k==="wait"&&step.loopFrom){const ve=els[cur];if(ve.classList.contains("show")&&ve.duration&&(ve.ended||ve.currentTime>=ve.duration-0.07)){ve.currentTime=step.loopFrom+PRE;if(ve.paused)ve.play().catch(()=>{})}} // 導入つきの待ち映像：導入のあとの部分だけ繰り返す
   // 映像の再生位置に合わせて鳴らす音（虎拳アタックの声は、声の出だしをタイトルが出る瞬間 2.2秒 に合わせる）
-  if(step.vsfx){const ve=els[cur];if(ve.classList.contains("show"))step.vsfx.forEach(x=>{if(!x.done&&ve.currentTime>=x[1]){x.done=true;sfx(x[0])}})}
+  if(step.vsfx){const ve=els[cur];if(ve.classList.contains("show"))step.vsfx.forEach(x=>{if(!x.done&&ve.currentTime-PRE>=x[1]){x.done=true;sfx(x[0])}})}
   if(step.hold&&!step.pushed){const ve=els[cur];if(ve.classList.contains("show")){const vt=ve.currentTime;
     if(AUTO){step.pushed=true;if(step.waiting){step.waiting=false;setWait(false);ve.muted=!soundOn}}
     else{if(vt>=step.hold[0]&&!step.waiting){step.waiting=true;setWait(true)}
       if(vt>=step.hold[1]){ve.currentTime=step.hold[0];ve.muted=true}}}} // 手動：リールがコインで震えている場面を動かしたまま「押せ！」を待つ（待ちの間は無音）
-  if(step.ev){const ve=els[cur];if(!ve.classList.contains("show"))return;const vt=ve.currentTime;step.ev.forEach(e=>{if(e.done||vt<e.t)return;e.done=true;runEv(e)});return}
+  if(step.ev){const ve=els[cur];if(!ve.classList.contains("show"))return;const vt=ve.currentTime-PRE;step.ev.forEach(e=>{if(e.done||vt<e.t)return;e.done=true;runEv(e)});return}
   if(step.opReel){const ve=els[cur];if(!ve.classList.contains("show"))return;const vt=ve.currentTime;
     if(!step.opStops[0]&&vt>=REF.opStop-1.2){step.opStops[0]=true;sfx("reellock_t1")}
     if(!step.opStops[1]&&vt>=REF.opStop-FULL_MS/1000){step.opStops[1]=true;stopSfx("reellock_t1");spinStopAll(pickWin("pS").ang);setTimeout(()=>{if(running)sfx("s777")},FULL_MS/SPD-30)}return}
@@ -774,7 +777,7 @@ function flyScore(add,label,newTotal){const st=$("stage").getBoundingClientRect(
   f.a.onfinish=done}
 function finish(){running=false;clipAudio(null);reels.forEach(r=>{if(r.state==="shakeB"){r.state="stopped";r.ang=r.base}});setTimeout(()=>{if(!running&&soundOn){idleBgm=false;idleBgmStart()}},400);if(last&&last.t&&!last.t.demo&&!last.cr&&(last.po.kind==="ptonly"||last.po.kind==="coin")){last.cr=1;walSet(wal()+last.score)}$("dim").classList.remove("on");$("revov").className="revov";bgm(false);setTimeout(()=>{if(!FLY.length&&plan)setPlate(plan.total);paintMain()},0);setWait(false);banner("");setLight("on");const mu=plan.mul||0;$("res").classList.remove("m-red","m-gold","m-rainbow");if(mu>=10)$("res").classList.add("m-rainbow");else if(mu>=5)$("res").classList.add("m-gold");else if(mu>=2)$("res").classList.add("m-red");$("res").innerHTML=plan.result()+`<div style="display:flex;gap:8px"><button class="closebtn" type="button" id="again">もう一度見る</button><button class="closebtn" type="button" id="resClose">閉じる</button></div>`;$("res").classList.add("on");
   $("again").addEventListener("click",()=>{if(!plan)return;plan.played=false;idle(true);$("startBtn").click()});$("resClose").addEventListener("click",()=>{idle(true)});$("hud").textContent="リザルト";idx=-1;renderPlan()}
-function idle(keepPlan){running=false;JUMP=false;stopAll();$("res").classList.remove("on");banner("");els.forEach(e=>{e.pause();e.classList.remove("show")});setWait(false);
+function idle(keepPlan){running=false;JUMP=false;pend=null;stopAll();$("res").classList.remove("on");banner("");els.forEach(e=>{e.pause();e.classList.remove("show")});setWait(false);
   if(ready){setLight("dark");reels.forEach((r,i)=>{r.state="idle";r.w=0;r.home=null;r.ang=HOME[i];r.g.rotation.x=HOME[i];r.mat.map=r.tex.reel})}
   $("oIdle").classList.add("on");const can=ready&&plan;$("startBtn").style.display=can?"inline-block":"none";
   $("idleMsg").innerHTML=!ready?"3Dモデルを読み込み中…":plan?plan.idleText:"レートを選んで、下の START を押してください";
