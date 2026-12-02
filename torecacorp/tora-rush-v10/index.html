@@ -644,7 +644,7 @@ const CLIP={miss:{f:"miss",flash:1.65,miss:true},green:{f:"win_green",flash:1.70
 const COLN={green:"緑",red:"赤",gold:"金",rainbow:"虹"};
 let VIB=true;try{VIB=localStorage.getItem("toraRush.vib")!=="0"}catch(_){}
 const els=[$("va"),$("vb")];
-["r_lead","r_leadB","r_waitL","r_waitLB"].forEach(n=>{try{fetch(`v/${n}.mp4`).then(r=>r.blob()).catch(()=>{})}catch(_){}}); /* 小さい導入・待ち映像は先に読み込んでおく（切替のカクつき防止） */
+["r_lead","r_leadB","r_wait1","r_wait2"].forEach(n=>{try{fetch(`v/${n}.mp4`).then(r=>r.blob()).catch(()=>{})}catch(_){}}); /* 小さい導入・待ち映像は先に読み込んでおく（切替のカクつき防止） */
 let SPD=1,AUTO=false,JUMP=false;let cur=0,seq=[],idx=-1,running=false,step=null,plan=null,activeTab="play";
 
 // v10：スマホで映像の左右が空く時、表示中の映像をぼかして背景に描く（低解像度キャンバスに縮小して描画）
@@ -948,23 +948,22 @@ function poTxt(po,score){return po.kind==="npsa"?`${po.rank?po.rank+"賞 ":""}${
 function build(L){const {R,t,score,c,po}=L;let PM;
   // 12/2 改：参考動画（音入り）をつなぎ目が出ない単位で切り出して使う（v/r_*.mp4）。音・光・リールは動画の再生位置（秒）で指示
   //  1ゲームの動き（動画の実測）：押す＝稲妻でリール回転 → 1.44秒でコインの位置にロックしてブルブル震える → 2.81秒で1回転 → 2.91秒で7が揃う（＝カットイン）→ +1.43秒で拳突き上げ（ライト）
-  const steps=[];
+  const steps=[];const mul0=t.u/10;
   {const tg=pickWin("pS").ang;steps.push({k:"play",f:"r_intro",l:"プチュン → OP（Go to the TORAMI BATTLE → 虎拳ATTACK）",ref:true,ev:[
     {t:0.0,fn:"ldark"},{t:4.67,fn:"spin"},{t:5.98,fn:"stop",i:0,ang:tg,dur:.15},{t:8.05,fn:"stop",i:1,ang:tg,dur:.15},{t:11.02,fn:"stop",i:2,ang:tg,dur:.15},{t:11.17,fn:"flicker"},{t:11.8,fn:"blink"}]})}
   const revP=(STATE.reviveP??20);const GAME={green:["r_game_green",2.91],red:["r_game_red",2.91],gold:["r_game_gold",2.87],rainbow:["r_game_rainbow",2.90]};
   c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);
     const revive=i>0&&s.clip==="red"&&Math.random()*100<revP; // 全滑り → 暗転 → TOTAL表示 →「まだまだ」→ 7が揃って継続（参考動画 22.2〜34.6秒をそのまま）
-    steps.push({k:"play",f:s.d?"r_leadB":"r_lead",ref:true,autoOnly:true,l:`${i+1}ゲーム目`},{k:"wait",f:s.d?"r_waitLB":"r_waitL",loopFrom:s.d?0.3667:0.3,keepLight:true,ref2:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
+    steps.push({k:"play",f:s.d?"r_leadB":"r_lead",ref:true,autoOnly:true,l:`${i+1}ゲーム目`},{k:"wait",f:(i?"r_wait2":"r_wait1")+(s.d?"B":""),loopFrom:0.2667,keepLight:true,ref2:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
     if(revive)steps.push({k:"win",f:"r_revive_red",ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:4.0,fn:"undark"},{t:7.40,fn:"snap",ang:pw.ang},{t:7.53,fn:"flicker"},{t:9.0,fn:"flicker"}]});
     else{const G=GAME[s.clip];steps.push({k:"win",f:G[0],ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"spin"},{t:1.44,fn:"lock"},{t:G[1]-0.10,fn:"snap",ang:pw.ang},{t:G[1],fn:"flicker"},{t:G[1]+1.43,fn:"flicker"}]})}});
   const nE=c.games.length+1;
-  steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_waitL",loopFrom:0.3,keepLight:true,ref2:true,l:`${nE}ゲーム目 押せ！`},
+  steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait2",loopFrom:0.2667,keepLight:true,ref2:true,l:`${nE}ゲーム目 押せ！`},
     {k:"win",f:"r_miss",ref:true,clip:"miss",l:`${nE}G ハズレ（7が全滑り → コインで停止）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"}]},
-    // TOTALの色（従来ルール）：最後の揃いが白7ダブルの時だけ虹、それ以外は緑。緑は参考動画の緑TOTAL＋（26.2〜29.7秒・音は別に鳴らす）
-    c.games[c.games.length-1].k==="wW"?{k:"play",f:"r_total",l:"TOTAL",ref:true,ev:[{t:0.0,fn:"undark"},{t:0.64,fn:"flicker"}]}
-      :{k:"play",f:"r_total_green",l:"TOTAL",vsfx:[["jingle",0.0],["v_result",0.82]],ev:[{t:0.0,fn:"undark"},{t:0.3,fn:"flicker"}]});
+    // TOTALの色（12/2 ゆうぽんさんのリザルト4色）：結果画面の枠色と同じ基準。×10以上＝虹、×5以上＝金、×2以上＝赤、それ未満＝緑
+    {k:"play",f:"r_total_"+(mul0>=10?"rainbow":mul0>=5?"gold":mul0>=2?"red":"green"),l:"TOTAL",ref:true,ev:[{t:0.0,fn:"undark"},{t:1.0,fn:"flicker"}]});
   const cnt={};c.games.forEach(g=>cnt[g.k]=(cnt[g.k]||0)+1);const mul=t.u/10;
   const prize=po.kind==="npsa"?`<div class="prize" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}${po.card}</span><b>${fmt(po.v)}pt</b></div><div style="font-size:11.5px;opacity:.85;margin-top:3px">SCORE ${fmt(score)} → ${fmt(po.v)}ptの${po.card}。カードを受け取るか、ptに交換するかを選べます</div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="closebtn" style="margin:0;background:#fff;color:#111" type="button" data-pick="ship">カードを受け取る</button><button class="closebtn" style="margin:0" type="button" data-pick="coin">${fmt(po.v)}pt に交換</button></div><div id="pickMsg" style="font-size:12px;margin-top:6px;text-align:center"></div>`:po.kind==="ptcard"?`<div class="rw" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}PTカード</span><b>${fmt(score)}PT</b></div><div style="font-size:11.5px;opacity:.85">ポイントで自動付与しました</div>`:po.kind==="coin"?`<div class="rw" style="font-size:15px"><span>ポイント</span><b>${fmt(score)}pt</b></div><div style="font-size:11.5px;opacity:.85">${fmt(STATE.psa.min)}未満のため、ポイントを自動で付与しました</div>`:
