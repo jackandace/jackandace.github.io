@@ -642,7 +642,7 @@ function sfx(n,vol=1){if(!soundOn||!AC||!buf[n])return;if(SPD>=4){if(FAST_SKIP.t
 function stopSfx(n){(live[n]||[]).forEach(s=>{try{s.stop()}catch(_){}});live[n]=[]}
 function stopAll(){Object.keys(live).forEach(stopSfx)}
 let bgmWant=false;
-function bgm(on,loud){bgmWant=on;stopSfx("bgm");/* 読み込み前なら、読み込み完了時に鳴らす */if(!on||!soundOn||!AC||!buf.bgm)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=loud?2.6:.38;s.buffer=buf.bgm;s.loop=true;if(loud){const c=AC.createDynamicsCompressor();c.threshold.value=-8;c.ratio.value=12;c.attack.value=.003;c.release.value=.15;s.connect(g).connect(c).connect(master())}else s.connect(g).connect(master());s.start(0,loud?(bgmPos%buf.bgm.duration):0);bgmT0=AC.currentTime-(loud?bgmPos:0);live.bgm=[s]} // loud＝押せ待ち用：動画の音（BGM込み）と同じくらいの大きさで、前回の続きから流す
+function bgm(on,loud){bgmWant=on;stopSfx("bgm");/* 読み込み前なら、読み込み完了時に鳴らす */if(!on||!soundOn||!AC||!buf.bgm)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=loud?1.0:.38; /* 押せ待ち：参考動画の中のBGMと同じ大きさ（実測 約-20dB＝このファイルの等倍） */s.buffer=buf.bgm;s.loop=true;s.connect(g).connect(master());s.start(0,loud?(bgmPos%buf.bgm.duration):0);bgmT0=AC.currentTime-(loud?bgmPos:0);live.bgm=[s]} // loud＝押せ待ち用：動画の音（BGM込み）と同じくらいの大きさで、前回の続きから流す
 let bgmPos=0,bgmT0=0;
 /* =============== player =============== */
 const CLIP={miss:{f:"miss",flash:1.65,miss:true},green:{f:"win_green",flash:1.70},red:{f:"win_red",flash:1.60},gold:{f:"win_gold",flash:1.70},rainbow:{f:"win_rainbow",flash:1.70}}; // 本番映像 No.09（11/22受領）から切り出し
