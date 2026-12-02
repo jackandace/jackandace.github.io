@@ -159,7 +159,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
    repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 6px,transparent 6px 26px),
    repeating-linear-gradient(45deg,rgba(214,172,123,.07) 0 2px,transparent 2px 38px),
    linear-gradient(#1a0f22,#0b0712);
-   animation:ptn 28s linear infinite}
+   animation:ptn 28s linear infinite;will-change:transform}
  @keyframes ptn{from{transform:translate3d(0,0,0)}to{transform:translate3d(-52px,52px,0)}}
  .frame .stage .top:after{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.55) 100%)}
  .frame .stage .lcdidle{background-size:contain}
@@ -574,7 +574,7 @@ let lightSeq=null;
 function fade3x3(mat){mat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vWp;").replace("#include <project_vertex>","#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;");
   sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vWp;").replace("#include <map_fragment>",`#include <map_fragment>
   float ang=atan(vWp.y-(${PIV.y.toFixed(5)}),vWp.z-(${PIV.z.toFixed(5)}));float f=smoothstep(${(PITCH*1.47).toFixed(5)},${(PITCH*1.6).toFixed(5)},abs(ang));diffuseColor.rgb*=1.0-0.985*f;`)}}
-function setLight(k){if(!machineMat)return;machineMat.map=tex[k];machineMat.needsUpdate=true}
+function setLight(k){needDraw=3;if(!machineMat)return;machineMat.map=tex[k];machineMat.needsUpdate=true}
 function flicker(){const t0=performance.now();const L=$("led");if(L){L.classList.remove("on");void L.offsetWidth;L.classList.add("on")}lightSeq=t=>{const e=t-t0;if(e>1600){setLight("bright");lightSeq=null;return}setLight(Math.floor(e/(e<900?70:140))%2?"dark":"bright")}}
 // 揃ったあとはリールを初期位置に戻す（次のゲームは毎回同じ位置から回す）
 function homeReels(){if(!ready)return;const t0=performance.now();reels.forEach((r,i)=>{r.state="idle";r.w=0;r.home={a0:norm(r.ang),t0,to:HOME[i]}})}
@@ -603,7 +603,7 @@ function spinStopAll(targets,slowR){const t0=performance.now();reels.forEach((r,
   // 一定速で回り切ってから止まる：回る距離を「今の速さ×時間」に合わせて周回数を選ぶ
   let D=norm(tg-r.ang);const need=MAXW*dur/1000*0.9;while(D<need-Math.PI)D+=Math.PI*2;
   r.stop={a0:r.ang,D,t0,dur,full:true,pw:sl?3:2};r.state="stopping"})} // slowR：右だけ勢いが余って、揃う位置を少し通り過ぎてから止まる
-let lastT=performance.now();
+let lastT=performance.now(),needDraw=3,idleN=0;
 function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
   if(ready){reels.forEach((r,i)=>{
     if(r.state==="accel"){r.w=Math.min(MAXW,r.w+MAXW*dt/0.25);if(r.w>=MAXW)r.state="spin";r.ang+=r.w*dt}
@@ -614,7 +614,8 @@ function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
     if(r.home){const p=Math.min(1,(t-r.home.t0)/320);const to=r.home.to||0;let d=((to-r.home.a0)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;r.ang=r.home.a0+d*(1-Math.pow(1-p,3));if(p>=1){r.ang=to;r.home=null}}
     r.g.rotation.x=r.ang;
     const fast=r.state==="spin"||(r.state==="accel"&&r.w>MAXW*0.5)||(r.state==="stopping"&&!r.stop.slam&&r.w>MAXW*0.55);const m=fast?r.tex.blur:r.tex.reel;if(r.mat.map!==m){r.mat.map=m;r.mat.needsUpdate=true}});
-    if(lightSeq)lightSeq(t);timeline();renderer.render(scene,camera)}
+    const busy=!!lightSeq||reels.some(r=>r.state!=="stopped"||r.home);if(lightSeq)lightSeq(t);timeline();
+    if(busy||needDraw>0||(++idleN%20===0)){renderer.render(scene,camera);needDraw=busy?3:needDraw-1}} // 動きがない時は3D描画を休む（スマホの負荷を下げる）
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 /* =============== sound =============== */
@@ -641,7 +642,8 @@ function sfx(n,vol=1){if(!soundOn||!AC||!buf[n])return;if(SPD>=4){if(FAST_SKIP.t
 function stopSfx(n){(live[n]||[]).forEach(s=>{try{s.stop()}catch(_){}});live[n]=[]}
 function stopAll(){Object.keys(live).forEach(stopSfx)}
 let bgmWant=false;
-function bgm(on){bgmWant=on;stopSfx("bgm");/* 読み込み前なら、読み込み完了時に鳴らす */if(!on||!soundOn||!AC||!buf.bgm)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.38;s.buffer=buf.bgm;s.loop=true;s.connect(g).connect(master());s.start();live.bgm=[s]}
+function bgm(on,loud){bgmWant=on;stopSfx("bgm");/* 読み込み前なら、読み込み完了時に鳴らす */if(!on||!soundOn||!AC||!buf.bgm)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=loud?2.6:.38;s.buffer=buf.bgm;s.loop=true;if(loud){const c=AC.createDynamicsCompressor();c.threshold.value=-8;c.ratio.value=12;c.attack.value=.003;c.release.value=.15;s.connect(g).connect(c).connect(master())}else s.connect(g).connect(master());s.start(0,loud?(bgmPos%buf.bgm.duration):0);bgmT0=AC.currentTime-(loud?bgmPos:0);live.bgm=[s]} // loud＝押せ待ち用：動画の音（BGM込み）と同じくらいの大きさで、前回の続きから流す
+let bgmPos=0,bgmT0=0;
 /* =============== player =============== */
 const CLIP={miss:{f:"miss",flash:1.65,miss:true},green:{f:"win_green",flash:1.70},red:{f:"win_red",flash:1.60},gold:{f:"win_gold",flash:1.70},rainbow:{f:"win_rainbow",flash:1.70}}; // 本番映像 No.09（11/22受領）から切り出し
 const COLN={green:"緑",red:"赤",gold:"金",rainbow:"虹"};
@@ -665,7 +667,7 @@ function startAt(i){$("dim").classList.remove("on");$("puchun").classList.remove
   $("hud").textContent=step.l||"";setWait(step.k==="wait");banner(step.k==="wait"&&step.banner?step.banner:"");
   if(step.k==="wait"&&!step.keepLight)setLight("dark");
   if(step.bgm)bgm(true);if(step.bgmOff)bgm(false);
-  if(step.k==="wait"&&step.ref2)bgm(true); // 押せ待ちの間は動画が無音なのでBGMを流す。押したら止めて動画の音に戻す
+  if(step.k==="wait"&&step.ref2)bgm(true,true); // 押せ待ちの間は動画が無音なのでBGMを流す。押したら止めて動画の音に戻す
   if(step.sfx&&!step.ref)step.sfx.forEach(([n,d,v])=>setTimeout(()=>{if(running)sfx(n,v)},(d||0)/SPD));
   if(step.ev)step.ev.forEach(e=>e.done=false);step.pushed=false;step.waiting=false;step.preNext=false;
   if(step.k==="wait"&&AUTO)setTimeout(()=>{if(running&&step&&step.k==="wait"&&AUTO)tap()},0);
@@ -788,7 +790,7 @@ $("startBtn").addEventListener("click",async()=>{if(!ready||!plan)return;audioUn
   if(!plan.steps.length){plan.total=0;finish();return}
   plan.played=true;$("lcdIdle").classList.add("off");$("stage").classList.remove("idle");try{$("vidle").pause()}catch(_){}clearFly();setPlate(0);audioUnlock();idleBgm=false;bgm(false);seq=plan.steps.map(s=>({...s,vsfx:s.vsfx&&s.vsfx.map(x=>[...x])}));plan.total=0;hudR();running=true;cur=0;prep(els[0],0);prep(els[1],1);const u=els[1].play();if(u&&u.then)u.then(()=>els[1].pause()).catch(()=>{});setLight("dark");startAt(0)});
 function tap(){if(running&&!JUMP&&step&&step.hold&&step.waiting&&!step.pushed){step.pushed=true;step.waiting=false;const ve=els[cur];ve.currentTime=step.hold[2];ve.muted=!soundOn;const o=$("oshi");o.classList.add("hit");setTimeout(()=>o.classList.remove("hit"),140);try{VIB&&navigator.vibrate&&navigator.vibrate(25)}catch(_){}const f=document.createElement("div");f.className="flash";$("stage").appendChild(f);setTimeout(()=>f.remove(),320);setWait(false);return}
-  if(!running||JUMP||!step||step.k!=="wait")return;if(step.ref2)bgm(false);const o=$("oshi");o.classList.add("hit");setTimeout(()=>o.classList.remove("hit"),140);try{VIB&&navigator.vibrate&&navigator.vibrate(25)}catch(_){}
+  if(!running||JUMP||!step||step.k!=="wait")return;if(step.ref2){try{bgmPos=AC.currentTime-bgmT0}catch(_){}bgm(false)}const o=$("oshi");o.classList.add("hit");setTimeout(()=>o.classList.remove("hit"),140);try{VIB&&navigator.vibrate&&navigator.vibrate(25)}catch(_){}
   const f=document.createElement("div");f.className="flash";$("stage").appendChild(f);setTimeout(()=>f.remove(),320);audioUnlock();setLight("on");setWait(false);next()} // 押した瞬間に次のクリップ（赤稲妻＋リール回転）が始まる。音はクリップ側 // 押してから 2.93s で停止＝カットインに合うよう、待機ループを少し延ばしてから揃いの映像へ
 $("oshi").addEventListener("pointerdown",e=>{e.preventDefault();if(running){tap();return}
   if(!ready)return;if(!plan||plan.played){$("drawBtn").click();if(!plan||!plan.steps)return}$("startBtn").click()});
