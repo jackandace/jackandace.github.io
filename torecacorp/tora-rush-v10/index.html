@@ -609,7 +609,8 @@ function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
     if(r.state==="accel"){r.w=Math.min(MAXW,r.w+MAXW*dt/0.25);if(r.w>=MAXW)r.state="spin";r.ang+=r.w*dt}
     else if(r.state==="spin"){r.ang+=r.w*dt}
     else if(r.state==="shake"){const e=(t-r.sh0)/1000;r.ang=r.base+Math.sin(e*62+i*1.7)*0.045+Math.sin(e*23+i)*0.025}
-    else if(r.state==="stopping"){const s=r.stop;const p=Math.min(1,(t-s.t0)/s.dur);r.ang=s.full?s.a0+fullEase(p,s.D,s.pw):s.a0+s.D*(s.slam?easeSlam(p):easeOutBack(p));r.w=MAXW*(1-p);if(p>=1){r.state="stopped";r.w=0;r.ang=norm(r.ang);onStop(i)}}
+    else if(r.state==="stopping"){const s=r.stop;const p=Math.min(1,(t-s.t0)/s.dur);r.ang=s.lin?s.a0+s.D*p:s.full?s.a0+fullEase(p,s.D,s.pw):s.a0+s.D*(s.slam?easeSlam(p):easeOutBack(p));r.w=s.lin?MAXW:MAXW*(1-p);if(p>=1){r.w=0;if(s.shake){r.state="shakeB";r.base=s.base;r.sh0=t}else{r.state="stopped";r.ang=norm(s.lin?s.base:r.ang);onStop(i)}}}
+    else if(r.state==="shakeB"){r.ang=r.base+((Math.floor((t-r.sh0)/33)%2)?0.022:-0.022)} // 参考動画：ロック中は毎フレーム小刻みに震える
     if(r.home){const p=Math.min(1,(t-r.home.t0)/320);const to=r.home.to||0;let d=((to-r.home.a0)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;r.ang=r.home.a0+d*(1-Math.pow(1-p,3));if(p>=1){r.ang=to;r.home=null}}
     r.g.rotation.x=r.ang;
     const fast=r.state==="spin"||(r.state==="accel"&&r.w>MAXW*0.5)||(r.state==="stopping"&&!r.stop.slam&&r.w>MAXW*0.55);const m=fast?r.tex.blur:r.tex.reel;if(r.mat.map!==m){r.mat.map=m;r.mat.needsUpdate=true}});
@@ -653,7 +654,7 @@ const els=[$("va"),$("vb")];let SPD=1,AUTO=false,JUMP=false;let cur=0,seq=[],idx
  requestAnimationFrame(vbgLoop)}
 function callout(html){const c=$("callout");c.innerHTML=html;c.classList.remove("on");void c.offsetWidth;c.classList.add("on")}
 function banner(t){const b=$("banner");if(t){b.textContent=t;b.classList.add("on")}else b.classList.remove("on")}
-function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="wait"||seq[i].k==="chall";el.src=`v/${seq[i].f}.mp4`;el.muted=!(seq[i].ref&&soundOn);el.volume=VOL;el.load()}
+function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="chall";el.src=`v/${seq[i].f}.mp4`;el.muted=!(seq[i].ref&&soundOn);el.volume=VOL;el.load()}
 function renderPlan(){const box=$("plan-"+activeTab);if(!box)return;box.innerHTML=(seq.length?seq:[]).map((s,i)=>s.l?`<span class="${i===idx?"cur":""}">${s.l}</span>`:"").join("")}
 function startAt(i){$("dim").classList.remove("on");$("puchun").classList.remove("on"); /* 12/2：プチュンはゆうぽんさんの映像（v/freeze.mp4）に差し替え。CSSの仮演出は使わない */idx=i;step=seq[i];renderPlan();
   $("hud").textContent=step.l||"";setWait(step.k==="wait");banner(step.k==="wait"&&step.banner?step.banner:"");
@@ -661,7 +662,7 @@ function startAt(i){$("dim").classList.remove("on");$("puchun").classList.remove
   if(step.bgm)bgm(true);if(step.bgmOff)bgm(false);
   if(step.sfx&&!step.ref)step.sfx.forEach(([n,d,v])=>setTimeout(()=>{if(running)sfx(n,v)},(d||0)/SPD));
   if(step.ev)step.ev.forEach(e=>e.done=false);
-  if(step.k==="wait"&&AUTO)setTimeout(()=>{if(running&&step&&step.k==="wait"&&AUTO)tap()},150/SPD);
+  if(step.k==="wait"&&AUTO)setTimeout(()=>{if(running&&step&&step.k==="wait"&&AUTO)tap()},280/SPD);
   if(step.align&&ready){const tg=pickWin(step.align).ang;reels.forEach((r,i)=>{r.state="stopped";r.w=0;r.home=null;r.ang=tg[i];r.g.rotation.x=tg[i];r.mat.map=r.tex.reel});setLight("on")} // プチュンのあと：7が揃った状態で虎拳ATTACKへ
   if(step.k==="hold"){$("puchun").classList.add("on");els.forEach(e=>{e.classList.remove("show");e.pause()});setLight("dark");setTimeout(()=>{if(running&&step===seq[i])next()},(step.ms||0)/SPD);return} // 参考動画：プチュンの後の黒
   if(step.opReel&&ready){[0,1,2].forEach(spin);setLight("on");step.opStops=[false,false]} // OP：Go to the TORAMI BATTLE で回り始め、2.0秒で777
@@ -694,14 +695,20 @@ function timeline(){if(!running||!step)return;
   if(!step.stops[1]&&vt>=C.flash-FULL_MS/1000){step.stops[1]=true;spinStopAll(step.target);stopSfx("reellock_t1");stopSfx("reellock_t2");setTimeout(()=>{if(running)sfx("s777")},(FULL_MS+2*STAG)/SPD-30);
     if(step.clip==="rainbow")sfx("rainbow05",.9);else if(step.clip==="gold")setTimeout(()=>sfx("v_tempai"),500)}}
 function runEv(e){if(!ready)return;switch(e.fn){
-  case "spin":[0,1,2].forEach(spin);setLight("on");break;
-  case "stop":stopOne(e.i,e.ang[e.i]);break;
+  case "spin":[0,1,2].forEach(spin);setLight("bright");setTimeout(()=>{if(running&&!lightSeq)setLight("on")},500/SPD);break;
+  case "ldark":setLight("dark");break;
+  case "stop":stopOne(e.i,e.ang[e.i],e.dur);break;
+  case "lock":reels.forEach((r,i)=>quick(r,HOME[i],120,true));break;          // コインの位置で止めてブルブル
+  case "snap":reels.forEach((r,i)=>quick(r,e.ang[i],100,false));break;        // 1回転して7が揃う
+  case "slide":reels.forEach((r,i)=>quick(r,SLIDE[i],130,true));break;        // 7が全滑りして下に抜け、コインで停止
   case "stopAll":spinStopAll(e.ang);break;
   case "flicker":flicker();break;
   case "blink":{const t0=performance.now();lightSeq=t=>{const el=(t-t0);if(el>2000||!running){setLight("bright");lightSeq=null;return}setLight(Math.floor(el/400)%2?"dark":"bright")}}break;
   case "dark":setLight("dark");$("dim").classList.add("on");break;
   case "undark":$("dim").classList.remove("on");setLight("on");break}}
-function stopOne(i,tg){const r=reels[i];if(r.state!=="spin"&&r.state!=="accel")return;const t0=performance.now(),dur=STOP_S*1000/SPD;let D=norm(tg-r.ang);const need=MAXW*dur/1000*0.9;while(D<need-Math.PI)D+=Math.PI*2;r.stop={a0:r.ang,D,t0,dur,full:true};r.state="stopping"}
+const SLIDE=(REELSET==="new"?[-1.5,1.5,-0.5]:[11.5,11.5,11.5]).map((c,i)=>CELLR(i,c)); // 紫7が下段の下へ半分抜けた位置
+function quick(r,tg,ms,shake){const t0=performance.now();let D=norm(tg-r.ang);if(D<Math.PI*1.2)D+=Math.PI*2;r.stop={a0:r.ang,D,t0,dur:ms/SPD,full:true,lin:true,shake,base:tg};r.state="stopping"}
+function stopOne(i,tg,ds){const r=reels[i];if(r.state!=="spin"&&r.state!=="accel")return;const t0=performance.now(),dur=(ds||STOP_S)*1000/SPD;let D=norm(tg-r.ang);const need=MAXW*dur/1000*0.9;while(D<need-Math.PI)D+=Math.PI*2;r.stop={a0:r.ang,D,t0,dur,full:true};r.state="stopping"}
 function onStop(i){if(!running||!step)return;
   if(step.k==="win"&&i===2&&step.add!=null){flicker();plan.total+=step.add;flyScore(step.add,step.lab||"",plan.total)}
   if(step.k==="chall"&&i===2){if(step.ok){flicker();sfx("voltageup",.8);callout(`倍チャレンジ成功！<small>×2　+${fmt(step.add)}</small>`);plan.total+=step.add;hudR()}else{setLight("dark");sfx("v_madamada");callout("まだまだ…<small>失敗</small>")}setTimeout(()=>{if(running&&step&&step.k==="chall")next()},1500)}}
@@ -928,29 +935,23 @@ $("mulBtn").addEventListener("click",()=>doDraw(false,+$("mulSel").value,true));
 $("scnSel").addEventListener("change",()=>{if(last&&last.c){last.c=compose(last.t.u,VALS[rate],+$("scnSel").value<0?pickScn():+$("scnSel").value);build(last)}});
 function poTxt(po,score){return po.kind==="npsa"?`${po.rank?po.rank+"賞 ":""}${po.name}（発送 か ${fmt(po.v)}pt に交換）`:po.kind==="ptcard"?`${po.rank?po.rank+"賞 ":""}PTカード ${fmt(score)}PT（ポイントで自動付与）`:po.kind==="feat"?`<span class="mid">S賞</span> ${po.name}（${fmt(score)}PT）`:po.kind==="coin"?`ポイント ${fmt(score)}（${fmt(STATE.psa.min)}未満のため自動で付与）`:po.kind==="ptonly"?`ポイント ${fmt(score)}（${man(po.tier)}帯の景品が在庫切れのため、ポイントのみ・発送不可）`:po.name}
 function build(L){const {R,t,score,c,po}=L;let PM;
-  // 12/2：ゆうぽんさんの参考動画（音入り）から切り出したクリップ（v/r_*.mp4）で組む。音はクリップに入っているので、プロト側の効果音・BGMは鳴らさない
+  // 12/2 改：参考動画（音入り）をつなぎ目が出ない単位で切り出して使う（v/r_*.mp4）。音・光・リールは動画の再生位置（秒）で指示
+  //  1ゲームの動き（動画の実測）：押す＝稲妻でリール回転 → 1.44秒でコインの位置にロックしてブルブル震える → 2.81秒で1回転 → 2.91秒で7が揃う（＝カットイン）→ +1.43秒で拳突き上げ（ライト）
   const steps=[];
-  steps.push({k:"play",f:"r_freeze",l:"プチュン",ref:true},{k:"hold",ms:REF.black,l:"暗転"});
-  {const tg=pickWin("pS").ang;steps.push({k:"play",f:"r_op",l:"OP（Go to the TORAMI BATTLE → 虎拳ATTACK）",ref:true,ev:[
-    {t:0.07,fn:"spin"},{t:1.46-STOP_S,fn:"stop",i:0,ang:tg},{t:3.56-STOP_S,fn:"stop",i:1,ang:tg},{t:6.57-STOP_S,fn:"stop",i:2,ang:tg},{t:6.57,fn:"flicker"},{t:7.2,fn:"blink"}]})}
-  const revP=(STATE.reviveP??20);
-  c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);const dbl=s.d;
-    const revive=i>0&&Math.random()*100<revP; // 終了かと思いきや「まだまだ」で復活するパターン（参考動画 21.9〜31.9s）
-    if(revive){const pm=pickMiss("P");
-      steps.push({k:"wait",f:"r_lead2",l:`${i+1}ゲーム目 押せ！`},
-        {k:"win",f:"r_spin_miss",ref:true,clip:"missfake",target:pm.ang,l:`${i+1}G 全滑り…`,ev:[{t:0.0,fn:"spin"},{t:1.5-STOP_S,fn:"stopAll",ang:pm.ang},{t:2.95,fn:"dark"}]},
-        {k:"play",f:"r_revive",ref:true,l:"まだまだ…（復活）",ev:[{t:1.0,fn:"undark"},{t:1.4,fn:"flicker"}]},
-        {k:"win",f:"r_spin2",ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[{t:0.05,fn:"spin"},{t:2.2-STOP_S,fn:"stopAll",ang:pw.ang}]});
-    }else{
-      steps.push({k:"wait",f:dbl?"r_leadB":"r_lead",l:`${i+1}ゲーム目 押せ！`},
-        {k:"win",f:dbl?"r_spinB":"r_spin",ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[{t:0.0,fn:"spin"},{t:(dbl?2.9:2.93)-STOP_S,fn:"stopAll",ang:pw.ang}]});
-    }
-    steps.push({k:"play",f:CLIPR[s.clip],ref:true,l:`${s.n} 揃い`,ev:[{t:0.0,fn:"flicker"},{t:1.45,fn:"flicker"}]})});
-  const nE=c.games.length+1;PM=pickMiss(Math.random()<.5?"P":"W");
-  steps.push({k:"wait",f:"r_lead2",l:`${nE}ゲーム目 押せ！`},
-    {k:"win",f:"r_spin_miss",ref:true,clip:"miss",target:PM.ang,l:`${nE}G ハズレ（全滑り → コインで停止）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:1.5-STOP_S,fn:"stopAll",ang:PM.ang},{t:2.95,fn:"dark"}]},
-    {k:"hold",ms:900,l:"終了"},
-    {k:"play",f:"r_total",l:"TOTAL",ref:true,ev:[{t:0.0,fn:"undark"},{t:0.3,fn:"flicker"}]});
+  {const tg=pickWin("pS").ang;steps.push({k:"play",f:"r_intro",l:"プチュン → OP（Go to the TORAMI BATTLE → 虎拳ATTACK）",ref:true,ev:[
+    {t:0.0,fn:"ldark"},{t:4.67,fn:"spin"},{t:5.98,fn:"stop",i:0,ang:tg,dur:.15},{t:8.05,fn:"stop",i:1,ang:tg,dur:.15},{t:11.02,fn:"stop",i:2,ang:tg,dur:.15},{t:11.17,fn:"flicker"},{t:11.8,fn:"blink"}]})}
+  const revP=(STATE.reviveP??20);const GAME={green:["r_game_green",2.91],red:["r_game_red",2.91],gold:["r_game_gold",2.87],rainbow:["r_game_rainbow",2.90]};
+  c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);
+    const revive=i>0&&s.clip==="red"&&Math.random()*100<revP; // 全滑り → 暗転 → TOTAL表示 →「まだまだ」→ 7が揃って継続（参考動画 22.2〜34.6秒をそのまま）
+    steps.push({k:"wait",f:s.d?"r_leadB":"r_lead",l:`${i+1}ゲーム目 押せ！`});
+    if(revive)steps.push({k:"win",f:"r_revive_red",ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
+      {t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:4.0,fn:"undark"},{t:7.40,fn:"snap",ang:pw.ang},{t:7.53,fn:"flicker"},{t:9.0,fn:"flicker"}]});
+    else{const G=GAME[s.clip];steps.push({k:"win",f:G[0],ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
+      {t:0.0,fn:"spin"},{t:1.44,fn:"lock"},{t:G[1]-0.10,fn:"snap",ang:pw.ang},{t:G[1],fn:"flicker"},{t:G[1]+1.43,fn:"flicker"}]})}});
+  const nE=c.games.length+1;
+  steps.push({k:"wait",f:"r_lead",l:`${nE}ゲーム目 押せ！`},
+    {k:"win",f:"r_miss",ref:true,clip:"miss",l:`${nE}G ハズレ（7が全滑り → コインで停止）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"}]},
+    {k:"play",f:"r_total",l:"TOTAL",ref:true,ev:[{t:0.0,fn:"undark"},{t:0.64,fn:"flicker"}]});
   const cnt={};c.games.forEach(g=>cnt[g.k]=(cnt[g.k]||0)+1);const mul=t.u/10;
   const prize=po.kind==="npsa"?`<div class="prize" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}${po.card}</span><b>${fmt(po.v)}pt</b></div><div style="font-size:11.5px;opacity:.85;margin-top:3px">SCORE ${fmt(score)} → ${fmt(po.v)}ptの${po.card}。カードを受け取るか、ptに交換するかを選べます</div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="closebtn" style="margin:0;background:#fff;color:#111" type="button" data-pick="ship">カードを受け取る</button><button class="closebtn" style="margin:0" type="button" data-pick="coin">${fmt(po.v)}pt に交換</button></div><div id="pickMsg" style="font-size:12px;margin-top:6px;text-align:center"></div>`:po.kind==="ptcard"?`<div class="rw" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}PTカード</span><b>${fmt(score)}PT</b></div><div style="font-size:11.5px;opacity:.85">ポイントで自動付与しました</div>`:po.kind==="coin"?`<div class="rw" style="font-size:15px"><span>ポイント</span><b>${fmt(score)}pt</b></div><div style="font-size:11.5px;opacity:.85">${fmt(STATE.psa.min)}未満のため、ポイントを自動で付与しました</div>`:
