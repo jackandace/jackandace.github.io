@@ -26,7 +26,7 @@ ul,ol{margin:4px 0 8px;padding-left:22px}li{margin:2px 0}
 footer{text-align:center;font-size:12px;color:var(--mut);margin-top:18px}
 @media print{body{background:#fff;font-size:11.5px}.wrap{padding:0;max-width:none}section{border:none;padding:6px 0}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pb{page-break-before:always}tr{break-inside:avoid}pre{white-space:pre-wrap}.toc ol{columns:2}h2{break-after:avoid}}
 </style></head><body><div class="wrap">
-<header><h1>【TORA】虎拳アタックRUSH（TORAMI RUSH）要件定義書</h1><p>実装用・v10準拠（12/1 改訂：逆転演出を初期リリースのスコープ外に）／依頼先：睦宮さん／作成：パレットグループ トレカ商事カンパニー　2026年12月1日<br>対象：既存TORAオリパ（Next.js on Vercel＋Supabase）への追加実装。本書どおりに実装すると、動くプロト v10 と同じ完成度になることを目的に書いています。</p></header>
+<header><h1>【TORA】虎拳アタックRUSH（TORAMI RUSH）要件定義書</h1><p>実装用・v10準拠（12/2 改訂：逆転・フリーズをスコープ外に、補完候補の複数化・日別収支を追加）／依頼先：睦宮さん／作成：パレットグループ トレカ商事カンパニー　2026年12月1日<br>対象：既存TORAオリパ（Next.js on Vercel＋Supabase）への追加実装。本書どおりに実装すると、動くプロト v10 と同じ完成度になることを目的に書いています。</p></header>
 
 <div class="toc"><b>目次</b><ol>
 <li><a href="#s0">この文書の使い方・進め方（22人日の配分）</a></li>
@@ -103,7 +103,7 @@ footer{text-align:center;font-size:12px;color:var(--mut);margin-top:18px}
 <tr><td>荒さ <span class="id">STYLES</span></td><td>マイルド cap=50（×5まで）／通常 cap=100（×10）／荒め cap=200（×20）／極 cap=最大倍率×10</td></tr>
 <tr><td>レート別の初期値 <span class="id">defRate</span></td><td>〜50,000：口数1,000・希望97.5%・最大倍率×30・通常<br>100,000〜300,000：口数100・希望98%・最大倍率×10・通常<br>500,000〜：口数50・希望101%・最大倍率×5・極<br>共通：販売ON・「最大倍率の口を必ず入れる」ON・seed=1</td></tr>
 <tr><td>GOLD（チャージ限定）</td><td>レート5,000のみ、希望99%、購入0coin、挑戦枠を1消費</td></tr>
-<tr><td>何かのカードの帯 <span class="id">rush_filler_tier</span></td><td>0pt〜「何かのR」／1,000〜「何かのAR」／3,000〜「何かのSR」／5,000〜「何かのSAR」／10,000〜「何かのPSA」。名前が空の帯はポイントのみ（発送不可）</td></tr>
+<tr><td>何かのカードの帯 <span class="id">rush_filler_tier</span></td><td>0pt〜「何かのR」／1,000〜「何かのAR」／3,000〜「何かのSR」／5,000〜「何かのSAR」／10,000〜「何かのPSA」。帯ごとに候補を複数持て（優先順・在庫）、候補が無い／全部在庫切れの帯はポイントのみ（発送不可）（12/2 追加①）</td></tr>
 <tr><td>シナリオ出やすさ <span class="id">scnw</span></td><td>12種：[10,10,10,10,10,10,10,10,10,10,0,0]（重み。合計で割って確率）。<b>#10 倍プッシュ・#11 輪廻転生は初期リリースのスコープ外（重み0・非表示）</b></td></tr>
 <tr><td>ガセ逆転率 <span class="id">rev_fake_pct</span></td><td>0（%）。<b>初期リリースはスコープ外</b>（逆転演出ごと出さない）</td></tr>
 <tr><td>フリーズ率 <span class="id">freeze_pct</span></td><td>0（%）。<b>初期リリースはスコープ外</b>（ダブル揃い前の暗転＋心音「フリーズ」は出さない。12/1 入江さん判断）</td></tr>
@@ -124,8 +124,8 @@ footer{text-align:center;font-size:12px;color:var(--mut);margin-top:18px}
 <tr><td class="id">F-05</td><td>払い出し（登録景品／何かのカード／固定カード）と受け取り（発送／pt交換）</td><td>5-6, 5-7</td><td>必須</td></tr>
 <tr><td class="id">F-06</td><td>完売・再販・再販予約（cron）</td><td>5-8</td><td>必須</td></tr>
 <tr><td class="id">F-07</td><td>レート別 初期景品（新規作成時にコピー）</td><td>6-3</td><td>必須</td></tr>
-<tr><td class="id">F-08</td><td>何かのカード（帯・固定カード）設定</td><td>6-4</td><td>必須</td></tr>
-<tr><td class="id">F-09</td><td>BOXモニター・当選履歴（CSV）</td><td>6-5, 6-6</td><td>必須</td></tr>
+<tr><td class="id">F-08</td><td>何かのカード（帯ごとの複数候補・在庫・固定カード）設定</td><td>6-4</td><td>必須</td></tr>
+<tr><td class="id">F-09</td><td>BOXモニター（日別収支つき）・当選履歴（CSV）</td><td>6-5, 6-6</td><td>必須</td></tr>
 <tr><td class="id">F-10</td><td>共通設定（シナリオ出やすさ・ガセ率・フリーズ率・注意書き・在庫表示）</td><td>6-7</td><td>必須</td></tr>
 <tr><td class="id">F-11</td><td>一覧カード → プレイ前のご確認（重要事項・排出カードリスト）→ プレイ画面</td><td>7-1, 7-2</td><td>必須</td></tr>
 <tr><td class="id">F-12</td><td>プレイ画面（SP：フレームなし全画面／PC：フレームあり）、レート±、前回レート保持、保有コイン、下段ボタン</td><td>7-3〜7-6</td><td>必須</td></tr>
@@ -179,10 +179,17 @@ create index on rush_rate_prize(box_id, rate);
 create table rush_base_prize ( like rush_rate_prize including all ); -- box_id は不要（null 可にする）
 
 -- 何かのカードの帯
-create table rush_filler_tier ( min_pt integer primary key, name text not null default '' );
-insert into rush_filler_tier values (0,'何かのR'),(1000,'何かのAR'),(3000,'何かのSR'),(5000,'何かのSAR'),(10000,'何かのPSA');
--- ptごとの固定カード（そのptの補完をこのカードにする）
-create table rush_fixed_card ( pt integer primary key, card_id bigint null, card_name text not null, image_url text null );
+create table rush_filler_tier ( id serial primary key, min_pt integer not null unique );
+insert into rush_filler_tier(min_pt) values (0),(1000),(3000),(5000),(10000);
+-- 12/2 追加①：帯ごとの候補（複数・優先順・在庫）。在庫 null＝無制限。全候補が在庫切れなら「ポイントのみ」
+create table rush_filler_cand (
+  id serial primary key, tier_id integer not null references rush_filler_tier(id) on delete cascade,
+  pri integer not null default 1, card_name text not null, card_id bigint null, image_url text null,
+  stock integer null                                -- null=無制限。払い出し時に1減らす（0で候補から外れる）
+);
+insert into rush_filler_cand(tier_id,pri,card_name) select id,1,case min_pt when 0 then '何かのR' when 1000 then '何かのAR' when 3000 then '何かのSR' when 5000 then '何かのSAR' else '何かのPSA' end from rush_filler_tier;
+-- ptごとの固定カード（そのptの補完をこのカードにする）。stock null=無制限
+create table rush_fixed_card ( pt integer primary key, card_id bigint null, card_name text not null, image_url text null, stock integer null );
 
 -- 共通設定（1行）
 create table rush_setting (
@@ -358,9 +365,10 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <h3>5-6. 払い出し <span class="id">payout(u, prize_index, snapshot)</span>（F-05）</h3>
 <table><tr><th>口</th><th>prize_type</th><th>景品</th><th>gift の交換pt</th></tr>
 <tr><td>登録景品（prize_index ≥ 0）</td><td>registered</td><td>prizes_snapshot[prize_index]（画像・名前・状態・賞）</td><td>pt（= score）</td></tr>
-<tr><td>補完・rush_fixed_card に score がある</td><td>fixed</td><td>固定カード（名前・画像）</td><td>score</td></tr>
-<tr><td>補完・帯あり</td><td>filler</td><td>名前 = score 以上の最大 min_pt の帯の name（例 12,500 → 何かのPSA）、画像 = 帯の画像（無ければ仮画像）</td><td>score</td></tr>
-<tr><td>補完・帯の name が空（例 1,000pt 未満で name='' の場合）</td><td>ptonly</td><td>景品なし。<b>ptを自動付与</b>（発送不可）。receive='point' で確定</td><td>—</td></tr></table>
+<tr><td>補完・rush_fixed_card に score があり在庫あり（null または &gt;0）</td><td>fixed</td><td>固定カード（名前・画像）。stock が数値なら 1 減らす</td><td>score</td></tr>
+<tr><td>補完・帯の候補あり</td><td>filler</td><td>score 以上の最大 min_pt の帯の候補を <b>pri 昇順</b>に見て、在庫あり（null または &gt;0）の最初の候補（12/2 追加①）。stock が数値なら 1 減らす。画像は候補の image_url（無ければ仮画像）</td><td>score</td></tr>
+<tr><td>補完・帯に候補が無い／全候補が在庫切れ</td><td>ptonly</td><td>景品なし。<b>ptを自動付与</b>（発送不可）。receive='point' で確定</td><td>—</td></tr></table>
+<p>在庫の減算は購入トランザクション内（<code>UPDATE ... SET stock=stock-1 WHERE id=$1 AND (stock IS NULL OR stock&gt;0) RETURNING</code>）。同時購入で在庫が負にならないこと。</p>
 <p>SCOREと景品ptは<b>完全一致</b>（切り上げ・切り捨てなし）。</p>
 
 <h3>5-7. 受け取り <span class="id">POST /api/rush/receive</span></h3>
@@ -418,10 +426,11 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <h3>6-3. レート別 初期景品（新規メニュー）</h3>
 <p>レートのタブ（15）× S〜D賞の行（②と同じ項目）。rush_base_prize を編集。既存オリパには影響しない（新規作成時のコピー元）。</p>
 <h3>6-4. 何かのカード（新規メニュー）</h3>
-<ul><li>帯の表：min_pt／名前／画像（任意）。追加・削除・並び替え（min_pt 昇順）</li>
+<ul><li>帯の表：min_pt、その帯の<b>候補の一覧</b>（優先／景品名／画像（任意）／在庫。空＝無制限）。候補の追加・削除、帯の追加・削除（min_pt 昇順）。全候補が在庫0の帯は「ポイントのみ」の警告を表示（12/2 追加①）</li>
 <li>「補完で出うるSCORE」一覧：全オリパ×全レートの gen() から type='f' の u を集め、SCORE＝u×r/10 の一覧（SCORE／どのオリパ・レート・倍率から出るか／帯名／固定カード）</li>
-<li>固定カード：SCOREの行ごとにカード名・画像を設定（rush_fixed_card）</li></ul>
+<li>固定カード：SCOREの行ごとにカード名・画像・在庫（空＝無制限）を設定（rush_fixed_card）</li></ul>
 <h3>6-5. BOXモニター</h3>
+<p><b>日別収支（12/2 追加②）</b>：表の上に、日付（JST 0時締め）ごとの 購入回数／購入coin合計／払い出しpt合計（結果確定時点のSCORE）／差額（購入−払い出し）／還元率／うち発送／うちpt交換／未選択 を表示。オリパ・レートで絞り込み、合計行、CSV出力（UTF-8 BOM）。集計元は rush_draw（<code>date_trunc('day', created_at at time zone 'Asia/Tokyo')</code>）。</p>
 <p>オリパ×レートの表：確定還元率／周／売れた口（pos/slots）／この周の還元率／キリ番の景品（番号・排出済みか）／完売した周の数／販売状況／「編集・再販」（6-2④へ）。15秒ごとに自動更新（またはSupabase Realtime）。</p>
 <h3>6-6. 当選履歴</h3>
 <p>列：日時／ユーザー／オリパ／レート／BOX（第n周・m口目）／倍率／SCORE／シナリオ・連数／払い出し（種類・名前）／受け取り（未選択・発送・pt）。フィルタ（オリパ・レート・期間）、CSV出力。</p>
@@ -643,7 +652,7 @@ function rng(seed){ let a = seed>>>0; return () => { a|=0; a = a + 0x6D2B79F5 | 
 <tr><td>POST /admin/rush/preview</td><td>設定から gen() を実行して③の表を返す（保存しない）</td><td>管理者</td></tr>
 <tr><td>POST /admin/rush/save</td><td>6-2 の保存（バリデーション込み）</td><td>管理者</td></tr>
 <tr><td>POST /admin/rush/resale, /resale-schedule</td><td>再販・予約（5-8）</td><td>管理者</td></tr>
-<tr><td>GET /admin/rush/monitor, /history(.csv)</td><td>BOXモニター・当選履歴</td><td>管理者</td></tr>
+<tr><td>GET /admin/rush/monitor, /daily(.csv), /history(.csv)</td><td>BOXモニター・日別収支・当選履歴</td><td>管理者</td></tr>
 <tr><td>GET /api/cron/rush-resale</td><td>予約再販（Vercel Cron。CRON_SECRET で保護）</td><td>cron</td></tr></table>
 <h3>14-3. 初期景品のサンプル（プロト defBase）</h3>
 <table><tr><th class="n">レート</th><th>賞</th><th>カード</th><th>状態</th><th class="n">pt</th><th class="n">個数</th><th class="n">キリ番</th></tr>

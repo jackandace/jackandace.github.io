@@ -66,6 +66,14 @@ const rates=g=>Object.keys(g.rc).map(Number).filter(r=>g.rc[r].on).sort((a,b)=>a
 // SCORE → 景品名（何かのR／AR／SR／SAR／PSA、または固定カード）
 const psaFor=(st,score)=>score<(st.psa.min||0)?null:score;
 const psaName=(st,v)=>{if(st.psa.fixed&&st.psa.fixed[v])return st.psa.fixed[v];let n="";st.psa.tiers.forEach(([f,nm])=>{if(v>=f)n=nm});return n};
+// v10 追加①：補完カードの候補を帯ごとに複数持てる（保険）。候補＝{name,img,stock(null=無制限),pri}。帯の [min,name] は互換のため残し、候補が無ければ name を使う
+const tierOf=(st,v)=>{let t=null;st.psa.tiers.forEach(x=>{if(v>=x[0])t=x});return t};
+const tierCands=(st,v)=>{const t=tierOf(st,v);if(!t)return[];const c=(t[2]&&t[2].length)?t[2]:(t[1]?[{name:t[1],stock:null,pri:1}]:[]);return c.slice().sort((a,b)=>(a.pri||99)-(b.pri||99))};
+// 払い出し先を決める：固定カード（在庫あり）→ 帯の候補（優先順・在庫あり）→ 無ければ null（ポイントのみ）。take=true なら在庫を1減らす
+function pickFiller(st,v,take){st.psa.fixed=st.psa.fixed||{};st.psa.fstock=st.psa.fstock||{};
+  const fx=st.psa.fixed[v];if(fx){const sk=st.psa.fstock[v];if(sk==null||sk>0){if(take&&sk!=null)st.psa.fstock[v]=sk-1;return{name:fx,fixed:true}}}
+  for(const c of tierCands(st,v)){if(c.stock==null||c.stock>0){if(take&&c.stock!=null)c.stock=c.stock-1;return{name:c.name,img:c.img||null,fixed:false}}}
+  return null}
 // 全レート1周ずつ完売した場合の還元率
 function allRet(g){let s=0,p=0;rates(g).forEach(r=>{const x=gen(g,r);s+=g.rc[r].N*r;p+=x.tot*r/10});return s?p/s:0}
 // 補完（何かのカード）で出うるSCORE
@@ -86,5 +94,5 @@ const status=(s,g,r)=>{const b=(s.boxes||{})[g.id+":"+r];return !b?"before":b.st
 function cardImg(p){if(p&&p.img)return p.img;const col={S:"#d4a017",A:"#e0457b",B:"#3b82f6",C:"#10b981",D:"#8b5cf6"}[p&&p.rank]||"#64748b";const nm=String(p&&p.card||"").replace(/[<&>"]/g,"");
   const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='150' height='210' viewBox='0 0 150 210'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${col}'/><stop offset='1' stop-color='#1e1b2e'/></linearGradient></defs><rect x='3' y='3' width='144' height='204' rx='10' fill='url(#g)' stroke='#fff' stroke-opacity='.5' stroke-width='2'/><rect x='14' y='30' width='122' height='110' rx='6' fill='#fff' fill-opacity='.15'/><text x='75' y='92' font-size='34' text-anchor='middle' fill='#fff' fill-opacity='.8' font-family='sans-serif' font-weight='900'>${p&&p.rank||""}</text><text x='75' y='22' font-size='11' text-anchor='middle' fill='#fff' font-family='sans-serif' font-weight='700'>${(p&&p.cond)||""}</text><text x='75' y='165' font-size='12' text-anchor='middle' fill='#fff' font-family='sans-serif' font-weight='700'>${nm.slice(0,11)}</text><text x='75' y='182' font-size='12' text-anchor='middle' fill='#fff' font-family='sans-serif' font-weight='700'>${nm.slice(11,22)}</text><text x='75' y='200' font-size='9' text-anchor='middle' fill='#fff' fill-opacity='.7' font-family='sans-serif'>仮の画像</text></svg>`;
   return"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
-window.RS={cardImg,newBox,tick,resale,status,defBase,ALLR,LS,NOTICE,STYLES,defState,load,save,reset,mkGacha,defRate,gen,regCheck,rates,allRet,allScores,psaFor,psaName,tierMin,rng};
+window.RS={cardImg,newBox,tick,resale,status,defBase,ALLR,LS,NOTICE,STYLES,defState,load,save,reset,mkGacha,defRate,gen,regCheck,rates,allRet,allScores,psaFor,psaName,tierMin,rng,tierCands,pickFiller};
 })();

@@ -859,7 +859,10 @@ function payout(score,t){
   if(t&&t.prize){const p=t.prize;return{kind:"feat",name:p.card+" "+p.cond,rank:p.rank,prize:p}}
   if(score<(STATE.psa.min||0))return{kind:"coin",rank:"",name:"ポイント"};
   const v=RS.psaFor(STATE,score);if(!v)return{kind:"ptonly",rank:"",name:"ポイント"};
-  const nm=RS.psaName(STATE,v);return{kind:"npsa",rank:"",v,card:nm,name:`${nm}（${fmt(v)}pt）`}}
+  // v10 追加①：固定カード → 帯の候補（優先順・在庫あり）の順。全部在庫切れなら「ポイントのみ」に落とす
+  const pk=RS.pickFiller(STATE,v,!(t&&t.demo));if(!pk){return{kind:"ptonly",rank:"",name:"ポイント",v}}
+  if(!(t&&t.demo))saveState();
+  const nm=pk.name;return{kind:"npsa",rank:"",v,card:nm,name:`${nm}（${fmt(v)}pt）`}}
 /* =============== プロトの操作 =============== */
 let rate=0,last=null;
 // v10：前回プレイしたレートを覚える（ゲーム内にいる間＝sessionStorage。一覧 front.html に戻ると消す）
