@@ -592,7 +592,9 @@ const easeSlam=p=>{const c1=2.6,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(
 // 1回転して止める（11/28）：一気に1周回ってから、少し行き過ぎて戻る
 const FULL_MS=600;
 // v10（12/1 入江さん「ヌルヌル止まる」指摘）：回転の速さのまま一定速で回り、止まる瞬間にガチッと止める（パチスロの停止）。最後に小さな戻り（2%）だけ
-const STAG=100; // 左→中→右の停止ずらし（ms）
+const STAG=0; // 停止ずらし（ms）。12/2 ゆうぽんさんの参考動画に合わせて3本同時停止
+// 12/2 参考動画（Cut_001〜）の計測値：押した（punch）→ リールロック音 1.46s → 停止＝7カットイン 2.93s。OPは Go to the TORAMI BATTLE の punch から 2.0s で777。プチュンの後は黒 3.9s
+const REF={lock:1.46,stop:2.93,opStop:2.0,black:3900};
 function fullEase(p,D,pw){const q=0.9;if(p<q)return D*(p/q);const u=(p-q)/(1-q);return D*(1+0.02*Math.sin(u*Math.PI)*(1-u))}
 function clickSE(vol){try{if(!AC||!soundOn)return;const t=AC.currentTime,len=0.05,buf=AC.createBuffer(1,Math.ceil(AC.sampleRate*len),AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const src=AC.createBufferSource();src.buffer=buf;const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=1800;f.Q.value=0.8;const g=AC.createGain();g.gain.value=vol||0.5;src.connect(f).connect(g).connect(master());src.start(t)}catch(_){}} // 停止音「ガチッ」（ノイズの短い塊）
 function spinStopAll(targets,slowR){const t0=performance.now();reels.forEach((r,i)=>{const tg=targets[i];const sl=slowR&&i===2;const dur=(FULL_MS+i*STAG+(sl?380:0))/SPD;
@@ -656,8 +658,10 @@ function startAt(i){$("dim").classList.remove("on");$("puchun").classList.remove
   if(step.k==="wait"&&!step.keepLight)setLight("dark");
   if(step.bgm)bgm(true);if(step.bgmOff)bgm(false);
   if(step.sfx)step.sfx.forEach(([n,d,v])=>setTimeout(()=>{if(running)sfx(n,v)},(d||0)/SPD));
-  if(step.k==="wait"&&AUTO)setTimeout(()=>{if(running&&step&&step.k==="wait"&&AUTO)tap()},700/SPD);
+  if(step.k==="wait"&&AUTO)setTimeout(()=>{if(running&&step&&step.k==="wait"&&AUTO)tap()},150/SPD);
   if(step.align&&ready){const tg=pickWin(step.align).ang;reels.forEach((r,i)=>{r.state="stopped";r.w=0;r.home=null;r.ang=tg[i];r.g.rotation.x=tg[i];r.mat.map=r.tex.reel});setLight("on")} // プチュンのあと：7が揃った状態で虎拳ATTACKへ
+  if(step.k==="hold"){$("puchun").classList.add("on");els.forEach(e=>{e.classList.remove("show");e.pause()});setLight("dark");setTimeout(()=>{if(running&&step===seq[i])next()},(step.ms||0)/SPD);return} // 参考動画：プチュンの後の黒
+  if(step.opReel&&ready){[0,1,2].forEach(spin);setLight("on");step.opStops=[false,false]} // OP：Go to the TORAMI BATTLE で回り始め、2.0秒で777
   if(step.k==="chall"){runChall(step);return}
   if(step.k==="rev"){runRev(step);return}
   if(step.freeze&&!step._fz){step._fz=true;runFreeze(i);return}
@@ -669,20 +673,23 @@ function startAt(i){$("dim").classList.remove("on");$("puchun").classList.remove
 function next(){if(!running||JUMP)return;
   const nx=seq[idx+1];
   if(!nx){finish();return}
-  if(nx.k==="chall"||nx.k==="rev"){idx++;startAt(idx);return} // chall/rev keeps current video
+  if(nx.k==="chall"||nx.k==="rev"||nx.k==="hold"){idx++;startAt(idx);return} // chall/rev/hold keeps current video
   cur=1-cur;startAt(idx+1)}
 els.forEach(el=>el.addEventListener("ended",()=>{if(running&&el===els[cur]&&step&&(step.k==="play"||step.k==="win")){if(step.clip==="miss"){const st=step;setTimeout(()=>{if(running&&step===st)next()},1100/SPD)}else next()}}));
 function timeline(){if(!running||!step)return;
   // 映像の再生位置に合わせて鳴らす音（虎拳アタックの声は、声の出だしをタイトルが出る瞬間 2.2秒 に合わせる）
   if(step.vsfx){const ve=els[cur];if(ve.classList.contains("show"))step.vsfx.forEach(x=>{if(!x.done&&ve.currentTime>=x[1]){x.done=true;sfx(x[0])}})}
+  if(step.opReel){const ve=els[cur];if(!ve.classList.contains("show"))return;const vt=ve.currentTime;
+    if(!step.opStops[0]&&vt>=REF.opStop-1.2){step.opStops[0]=true;sfx("reellock_t1")}
+    if(!step.opStops[1]&&vt>=REF.opStop-FULL_MS/1000){step.opStops[1]=true;stopSfx("reellock_t1");spinStopAll(pickWin("pS").ang);setTimeout(()=>{if(running)sfx("s777")},FULL_MS/SPD-30)}return}
   if(step.k!=="win")return;const el=els[cur];if(!el.classList.contains("show"))return;
   const vt=el.currentTime,C=CLIP[step.clip];
   if(!step.fist&&vt>=3.1){step.fist=true;sfx("devilrush",.8);sfx("punch",.9)} // 継続の拳突き上げ（7のあとに虎美が拳を上げる場面）
-  if(!step.stops[0]&&vt>=C.flash-1.0){step.stops[0]=true; /* ガタガタ（停止→震え）はなし：回ったまま1回転して止める（11/28） */sfx(Math.random()<.5?"reellock_t1":"reellock_t2")}
+  if(!step.stops[0]&&vt>=C.flash-(REF.stop-REF.lock)){step.stops[0]=true; /* ガタガタ（停止→震え）はなし：回ったまま1回転して止める（11/28） */sfx(Math.random()<.5?"reellock_t1":"reellock_t2")}
   if(C.miss){if(!step.stops[1]&&vt>=C.flash-FULL_MS/1000){step.stops[1]=true;spinStopAll(step.target,!!step.pre); /* 1回転してハズレ。「滑ってズレる」は右だけ回転しすぎた感じで、揃う位置をゆっくり通り過ぎて1コマ先で止まる */stopSfx("reellock_t1");stopSfx("reellock_t2");setTimeout(()=>{if(!running)return;setLight("dark");$("dim").classList.add("on")},420+(FULL_MS+(step.pre?380:0))/SPD)}return}
   if(!step.stops[1]&&vt>=C.flash-FULL_MS/1000){step.stops[1]=true;spinStopAll(step.target);stopSfx("reellock_t1");stopSfx("reellock_t2");setTimeout(()=>{if(running)sfx("s777")},(FULL_MS+2*STAG)/SPD-30);
     if(step.clip==="rainbow")sfx("rainbow05",.9);else if(step.clip==="gold")setTimeout(()=>sfx("v_tempai"),500)}}
-function onStop(i){clickSE(i===2?.7:.5);if(!running||!step)return;
+function onStop(i){if(i===2)clickSE(.7);if(!running||!step)return;
   if(step.k==="win"&&i===2&&step.clip!=="miss"){flicker();if(step.add!=null){plan.total+=step.add;flyScore(step.add,step.lab||"",plan.total)}}
   if(step.k==="chall"&&i===2){if(step.ok){flicker();sfx("voltageup",.8);callout(`倍チャレンジ成功！<small>×2　+${fmt(step.add)}</small>`);plan.total+=step.add;hudR()}else{setLight("dark");sfx("v_madamada");callout("まだまだ…<small>失敗</small>")}setTimeout(()=>{if(running&&step&&step.k==="chall")next()},1500)}}
 // 心音（どっくん）：WebAudioで低音を鳴らす＋画面をドクンと揺らす
@@ -745,7 +752,9 @@ $("startBtn").addEventListener("click",async()=>{if(!ready||!plan)return;audioUn
   if(!plan.steps.length){plan.total=0;finish();return}
   plan.played=true;$("lcdIdle").classList.add("off");$("stage").classList.remove("idle");try{$("vidle").pause()}catch(_){}clearFly();setPlate(0);audioUnlock();idleBgm=false;bgm(false);seq=plan.steps.map(s=>({...s,vsfx:s.vsfx&&s.vsfx.map(x=>[...x])}));plan.total=0;hudR();running=true;cur=0;prep(els[0],0);prep(els[1],1);const u=els[1].play();if(u&&u.then)u.then(()=>els[1].pause()).catch(()=>{});setLight("dark");startAt(0)});
 function tap(){if(!running||JUMP||!step||step.k!=="wait")return;const o=$("oshi");o.classList.add("hit");setTimeout(()=>o.classList.remove("hit"),140);try{VIB&&navigator.vibrate&&navigator.vibrate(25)}catch(_){}
-  const f=document.createElement("div");f.className="flash";$("stage").appendChild(f);setTimeout(()=>f.remove(),320);audioUnlock();setLight("on");sfx("punch",1);[0,1,2].forEach(spin);setWait(false);next()}
+  const f=document.createElement("div");f.className="flash";$("stage").appendChild(f);setTimeout(()=>f.remove(),320);audioUnlock();setLight("on");sfx("punch",1);[0,1,2].forEach(spin);setWait(false);
+  const nx=seq[idx+1],C=nx&&nx.clip&&CLIP[nx.clip];const wait=C?Math.max(0,REF.stop-C.flash)*1000/SPD:0;const me=step;
+  if(wait>0)setTimeout(()=>{if(running&&step===me)next()},wait);else next()} // 押してから 2.93s で停止＝カットインに合うよう、待機ループを少し延ばしてから揃いの映像へ
 $("oshi").addEventListener("pointerdown",e=>{e.preventDefault();if(running){tap();return}
   if(!ready)return;if(!plan||plan.played){$("drawBtn").click();if(!plan||!plan.steps)return}$("startBtn").click()});
 // v10：スキップボタンは廃止（一撃でTOTALまで飛ばせる）
@@ -909,7 +918,7 @@ $("scnSel").addEventListener("change",()=>{if(last&&last.c){last.c=compose(last.
 function poTxt(po,score){return po.kind==="npsa"?`${po.rank?po.rank+"賞 ":""}${po.name}（発送 か ${fmt(po.v)}pt に交換）`:po.kind==="ptcard"?`${po.rank?po.rank+"賞 ":""}PTカード ${fmt(score)}PT（ポイントで自動付与）`:po.kind==="feat"?`<span class="mid">S賞</span> ${po.name}（${fmt(score)}PT）`:po.kind==="coin"?`ポイント ${fmt(score)}（${fmt(STATE.psa.min)}未満のため自動で付与）`:po.kind==="ptonly"?`ポイント ${fmt(score)}（${man(po.tier)}帯の景品が在庫切れのため、ポイントのみ・発送不可）`:po.name}
 function build(L){const {R,t,score,c,po}=L;let PM;
   const steps=[];
-  steps.push({k:"play",f:"freeze",l:"プチュン",sfx:[["puchun",0,.9]]},{k:"play",f:"op",l:"OP",bgm:true,align:"pS",vsfx:[["v_miseteyaru",0.05],["v_attack",1.97]]});
+  steps.push({k:"play",f:"freeze",l:"プチュン",sfx:[["puchun",0,.9]]},{k:"hold",ms:REF.black,l:"暗転"},{k:"play",f:"op",l:"OP",bgm:true,opReel:true,sfx:[["punch",0,.9]],vsfx:[["v_miseteyaru",0.05],["v_attack",1.97]]});
   c.games.forEach((g,i)=>{const s=SYM[g.k];
     steps.push({k:"play",f:"lead",l:`${i+1}ゲーム目 導入`},{k:"wait",f:"loop",l:`${i+1}ゲーム目 押せ！`});
     const pw=pickWin(g.k);steps.push({k:"win",f:CLIP[s.clip].f,clip:s.clip,target:pw.ang,line:pw.line,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,freeze:s.d&&Math.random()*100<(STATE.freezeP??0)})});
