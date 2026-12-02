@@ -625,13 +625,13 @@ const RCLIPS0=["r_intro","r_game_green","r_game_red","r_game_gold","r_game_rainb
 // 倍速用に、音程を変えずに速くした音声（@1.5／@2／@4）を別ファイルで持つ
 const RCLIPS=[...RCLIPS0,"bgm_loop"];
 // 倍速用の音声は、その速度が選ばれたときに初めて読み込む（スマホのメモリを食わないため。全部を先読みすると約100MBになる）
-const spdLoaded={};function loadSpd(sp){if(sp===1||spdLoaded[sp]||!AC)return;spdLoaded[sp]=1;Promise.all(RCLIPS0.map(n=>fetch(`se/${n}@${sp}.mp3`).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{buf[n+"@"+sp]=b}).catch(()=>{}))).then(()=>{try{if(SPD===sp&&clipSrc&&clipName&&running)clipAudio(clipName,els[cur].currentTime-PRE)}catch(_){}})}
+const spdLoaded={};function loadSpd(sp){if(sp===1||spdLoaded[sp]||!AC)return;spdLoaded[sp]=1;Promise.all(RCLIPS0.map(n=>fetch(`se/${n}@${sp}.mp3?v=1202c`).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{buf[n+"@"+sp]=b}).catch(()=>{}))).then(()=>{try{if(SPD===sp&&clipSrc&&clipName&&running)clipAudio(clipName,els[cur].currentTime-PRE)}catch(_){}})}
 const SE=[...RCLIPS,"bgm","tempai","reellock_t1","reellock_t2","s777","devilrush","rainbow05","punch","jingle","voltageup","puchun","v_attack","v_madamada","v_miseteyaru","v_result","v_shinzui_rev","v_tempai"];
 let AC=null,buf={},live={},soundOn=true;
 // 音はページを開いた時点で全部読み込む（STARTを押してから読み込むと、最初のプチュンなどが間に合わず鳴らなかった）
 function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
   try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(_){} // iPhoneのマナーモードでも鳴らす
-  SE.forEach(n=>fetch(`se/${n}.mp3`).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{buf[n]=b;if(n==="bgm"&&bgmWant&&running)bgm(true)}).catch(()=>{}))}catch(_){}}
+  SE.forEach(n=>fetch(`se/${n}.mp3?v=1202c`).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{buf[n]=b;if(n==="bgm"&&bgmWant&&running)bgm(true)}).catch(()=>{}))}catch(_){}}
 function audioUnlock(){audioInit();try{if(AC&&AC.state!=="running")AC.resume()}catch(_){}}
 // v10 待機画面のBGM（入江さん 12/1）：ブラウザは操作前の自動再生を止めるので、画面内の最初のタップから待機BGMを鳴らす。プチュン（演出開始）で一度止め、OPで演出用BGMに
 let idleBgm=false;function idleBgmStart(){if(running||idleBgm||!soundOn)return;audioUnlock();idleBgm=true;const go=()=>{if(buf.bgm){if(!running&&idleBgm)bgm(true)}else setTimeout(go,300)};go()}
