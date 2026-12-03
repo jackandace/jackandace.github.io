@@ -683,7 +683,7 @@ const COLN={green:"緑",red:"赤",gold:"金",rainbow:"虹"};
 let VIB=true;try{VIB=localStorage.getItem("toraRush.vib")!=="0"}catch(_){}
 function puchunFull(){const v=$("vpu"),st=$("stage");if(!v)return;try{st.appendChild(v);{const sr=st.getBoundingClientRect(),tr=document.querySelector("#stage .top").getBoundingClientRect();const w=Math.min(sr.width,tr.height*540/616),tp=tr.top-sr.top;v.style.cssText=`left:${(sr.width-w)/2}px;top:${tp}px;width:${w}px;height:${tr.height}px;right:auto;bottom:auto`} /* 12/3：光の中心は「リールより上の映像エリア」の真ん中 */ /* 12/3：光は映像と筐体の幅の中だけ（左右の柄の部分やSCORE枠にはみ出さない） */v.currentTime=0;v.playbackRate=SPD;const off=()=>{v.classList.remove("on");st.classList.remove("pu")};v.classList.add("on");st.classList.add("pu");v.play().catch(off);v.onended=off;setTimeout(off,1200/SPD)}catch(_){}} /* プチュンは筐体エリア全体（リールの上も）に重ねて、画面の中央で光らせる */
 const els=[$("va"),$("vb")];
-["r_lead","r_leadB","r_lead2","r_wait1","r_wait2"].forEach(n=>{try{fetch(`v/${n}.mp4`).then(r=>r.blob()).catch(()=>{})}catch(_){}}); /* 小さい導入・待ち映像は先に読み込んでおく（切替のカクつき防止） */
+["r_lead","r_leadB","r_wait1","r_wait1B"].forEach(n=>{try{fetch(`v/${n}.mp4`).then(r=>r.blob()).catch(()=>{})}catch(_){}}); /* 小さい導入・待ち映像は先に読み込んでおく（切替のカクつき防止） */
 let SPD=1,AUTO=false,JUMP=false;let cur=0,seq=[],idx=-1,running=false,step=null,plan=null,activeTab="play";
 
 // v10：スマホで映像の左右が空く時、表示中の映像をぼかして背景に描く（低解像度キャンバスに縮小して描画）
@@ -1016,14 +1016,14 @@ function build(L){const {R,t,score,c,po}=L;let PM;
   const revP=(STATE.reviveP??20);const GAME={green:["r_game_green",2.91],red:["r_game_red",2.91],gold:["r_game_gold",2.87],rainbow:["r_game_rainbow",2.90]};
   c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);
     const revive=i>0&&s.clip==="red"&&Math.random()*100<revP; // 全滑り → 暗転 → TOTAL表示 →「まだまだ」→ 7が揃って継続（参考動画 22.2〜34.6秒をそのまま）
-    steps.push({k:"play",f:(i?"r_lead2":"r_lead")+(s.d?"B":""),ref:true,autoOnly:true, /* 12/3：2ゲーム目以降は「煽り2回目以降」（青い背景）の映像にそろえる。ハズレの回だけ背景が青くなり、結果が先に分かってしまっていた */l:`${i+1}ゲーム目`},{k:"wait",f:(i?"r_wait2":"r_wait1")+(s.d?"B":""),loopFrom:0.3217,keepLight:true,ref2:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
-    if(revive)steps.push({k:"win",f:"r_revive_red",showAt:3.0,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
+    steps.push({k:"play",f:s.d?"r_leadB":"r_lead",ref:true,autoOnly:true, /* 12/3：背景は全ゲーム同じ赤（煽り1回目）にそろえる。ハズレ・復活の回も赤（ゆうぽんさん指示）。青い背景の映像は使わない */l:`${i+1}ゲーム目`},{k:"wait",f:"r_wait1"+(s.d?"B":""),loopFrom:0.3217,keepLight:true,ref2:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
+    if(revive)steps.push({k:"win",f:"r_revive_r",au:"r_revive_red",showAt:3.0,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"bgmPause"},{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:4.0,fn:"undark"},{t:4.05,fn:"reshake"},{t:7.40,fn:"snap",ang:pw.ang},{t:7.53,fn:"flicker"},{t:9.0,fn:"flicker"},{t:12.3,fn:"bgmResume"}]}); // この映像だけ参考動画の音（BGM込み）を使うので、その間は別BGMを止める
-    else{const G=GAME[s.clip];steps.push({k:"win",f:i?G[0].replace("r_game_","r_game2_"):G[0],au:G[0],showAt:G[1]-0.03,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
+    else{const G=GAME[s.clip];steps.push({k:"win",f:G[0],showAt:G[1]-0.03,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"spin"},{t:1.44,fn:"lock"},{t:G[1]-0.10,fn:"snap",ang:pw.ang},{t:G[1],fn:"flicker"},{t:G[1]+1.43,fn:"flicker"}]})}});
   const nE=c.games.length+1;
-  steps.push({k:"play",f:"r_lead2",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait2",loopFrom:0.3217,keepLight:true,ref2:true,l:`${nE}ゲーム目 押せ！`},
-    {k:"win",f:"r_miss",showAt:3.0,ref:true,clip:"miss",l:`${nE}G ハズレ（7が全滑り → コインで停止）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:3.05,fn:"bgmOff"}]},
+  steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait1",loopFrom:0.3217,keepLight:true,ref2:true,l:`${nE}ゲーム目 押せ！`},
+    {k:"win",f:"r_miss_r",au:"r_miss",showAt:3.0,ref:true,clip:"miss",l:`${nE}G ハズレ（7が全滑り → コインで停止）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:3.05,fn:"bgmOff"}]},
     // TOTALの色（12/2 ゆうぽんさんのリザルト4色）：結果画面の枠色と同じ基準。×10以上＝虹、×5以上＝金、×2以上＝赤、それ未満＝緑
     {k:"play",f:"r_total_"+(mul0>=10?"rainbow":mul0>=5?"gold":mul0>=2?"red":"green"),l:"TOTAL",ref:true,ev:[{t:0.0,fn:"undark"},{t:1.0,fn:"flicker"}]});
   const cnt={};c.games.forEach(g=>cnt[g.k]=(cnt[g.k]||0)+1);const mul=t.u/10;
