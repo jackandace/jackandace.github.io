@@ -630,7 +630,7 @@ const RCLIPS0=["r_intro","r_game_green","r_game_red","r_game_gold","r_game_rainb
 // 倍速用に、音程を変えずに速くした音声（@1.5／@2／@4）を別ファイルで持つ
 const RCLIPS=[...RCLIPS0,"bgm_loop"];
 // 倍速用の音声は、その速度が選ばれたときに初めて読み込む（スマホのメモリを食わないため。全部を先読みすると約100MBになる）
-const spdLoaded={};function loadSpd(sp){if(!AC)return;[1.5,2].forEach(x=>{if(x!==sp&&spdLoaded[x]){RCLIPS0.forEach(n=>{delete buf[n+"@"+x]});spdLoaded[x]=0}}); // 使っていない倍率の音声は捨てる（スマホのメモリ対策）
+const spdLoaded={};function loadSpd(sp){if(!AC)return;if(sp>=4)return;[1.5,2].forEach(x=>{if(x!==sp&&spdLoaded[x]){RCLIPS0.forEach(n=>{delete buf[n+"@"+x]});spdLoaded[x]=0}}); // 使っていない倍率の音声は捨てる（スマホのメモリ対策）
   if(sp===1||spdLoaded[sp])return;spdLoaded[sp]=1;let ng=0;Promise.all(RCLIPS0.map(n=>fetch(`se/${n}@${sp}.mp3?v=1203b`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,er)=>AC.decodeAudioData(a,ok,er))).then(b=>{buf[n+"@"+sp]=b}).catch(()=>{ng++}))).then(()=>{if(ng)spdLoaded[sp]=0;try{if(SPD===sp&&clipSrc&&clipName&&running)clipAudio(clipName,els[cur].currentTime-PRE)}catch(_){}})}
 const SE=[...RCLIPS,"tempai","reellock_t1","reellock_t2","s777","devilrush","rainbow05","punch","jingle","voltageup","puchun","v_attack","v_madamada","v_miseteyaru","v_result","v_shinzui_rev","v_tempai"];
 let AC=null,buf={},live={},soundOn=true;
@@ -650,25 +650,25 @@ let MASTER=null,VOL=.8;function master(){if(!MASTER&&AC){MASTER=AC.createGain();
 const FAST_SKIP=/^v_|^devilrush$|^jingle$|^rainbow05$|^voltageup$|^tempai$/;
 const PRE=0.25; // 各映像の頭に同じコマを0.25秒入れてある（助走）。次の映像を隠したまま先に再生し始め、助走が終わった瞬間に表示を切り替える＝iPhoneでも切替で止まらない
 let pend=null,clipSrc=null,clipName=null,clipT0=0,clipFixT=0,clipFixN=0,clipFit=true;
-function clipAudio(n,pos,keepFix){try{if(clipSrc){clipSrc.onended=null;clipSrc.stop();clipSrc=null}}catch(_){}clipName=n;if(!keepFix)clipFixN=0;if(!n||!soundOn||!AC)return;pos=Math.max(0,pos||0);
+function clipAudio(n,pos,keepFix){try{if(clipSrc){clipSrc.onended=null;clipSrc.stop();clipSrc=null}}catch(_){}clipName=n;if(!keepFix)clipFixN=0;if(!n||!soundOn||!AC||SPD>=4)return;pos=Math.max(0,pos||0);
   // 倍速：音程を変えずに速くした音声（@倍率）を使う。まだ読み込めていない間は等倍の音をそのまま鳴らす（高い声にはしない）
   const k=SPD===1?n:n+"@"+SPD;const fit=SPD===1||!!buf[k];const b=fit?buf[k]:buf[n];if(!b)return;const off=fit?pos/SPD:pos;if(off>=b.duration)return;
   const s=AC.createBufferSource();s.buffer=b;s.connect(master());s.start(0,off);clipT0=AC.currentTime-pos/SPD;clipFit=fit;clipSrc=s;s.onended=()=>{if(clipSrc===s)clipSrc=null}}
 // BGM（Bonus Battle Loop）：虎拳ATTACKのロゴから流し始め、押せ待ち・各ゲームを通して止めない。ハズレの暗転で止める
 let bgmL=null,bgmLPos=0,bgmLT0=0,bgmLSt="off"; // bgmLSt＝本来の状態（on／pause／off）。消音中は音だけ止めて状態は保つ
 function bgmLoop(cmd){try{const stop=()=>{if(bgmL){bgmLPos=AC.currentTime-bgmLT0;try{bgmL.stop()}catch(_){}bgmL=null}};
-  const play=()=>{if(bgmL||!soundOn||!AC||!buf.bgm_loop)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.0;s.buffer=buf.bgm_loop;s.loop=true;s.connect(g).connect(master());s.start(0,bgmLPos%buf.bgm_loop.duration);bgmLT0=AC.currentTime-bgmLPos;bgmL=s};
+  const play=()=>{if(bgmL||!soundOn||SPD>=4||!AC||!buf.bgm_loop)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.0;s.buffer=buf.bgm_loop;s.loop=true;s.connect(g).connect(master());s.start(0,bgmLPos%buf.bgm_loop.duration);bgmLT0=AC.currentTime-bgmLPos;bgmL=s};
   if(cmd==="on"){if(bgmLSt!=="on"||!bgmL){stop();bgmLPos=0;bgmLSt="on";stopSfx("bgm");play()}}
   else if(cmd==="resume"){if(bgmLSt==="pause"){bgmLSt="on";play()}}
   else if(cmd==="pause"){if(bgmLSt==="on"){stop();bgmLSt="pause"}}
   else if(cmd==="off"){stop();bgmLPos=0;bgmLSt="off"}
   else if(cmd==="mute"){stop()}
   else if(cmd==="unmute"){if(bgmLSt==="on")play()}}catch(_){bgmL=null}}
-function sfx(n,vol=1){if(!soundOn||!AC||!buf[n])return;if(SPD>=4){if(FAST_SKIP.test(n))return;stopSfx(n)}const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=vol;s.buffer=buf[n];if(SPD>=4)s.playbackRate.value=1.25;s.connect(g).connect(master());s.start();(live[n]=live[n]||[]).push(s);s.onended=()=>{live[n]=(live[n]||[]).filter(x=>x!==s)}}
+function sfx(n,vol=1){if(!soundOn||!AC||!buf[n]||SPD>=4)return;if(SPD>=4){if(FAST_SKIP.test(n))return;stopSfx(n)}const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=vol;s.buffer=buf[n];if(SPD>=4)s.playbackRate.value=1.25;s.connect(g).connect(master());s.start();(live[n]=live[n]||[]).push(s);s.onended=()=>{live[n]=(live[n]||[]).filter(x=>x!==s)}}
 function stopSfx(n){(live[n]||[]).forEach(s=>{try{s.stop()}catch(_){}});live[n]=[]}
 function stopAll(){Object.keys(live).forEach(stopSfx)}
 let bgmWant=false;
-function bgm(on,loud){bgmWant=on;stopSfx("bgm");/* 読み込み前なら、読み込み完了時に鳴らす */if(!on||!soundOn||!AC||!buf.bgm)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=loud?1.0:.38; /* 押せ待ち：参考動画の中のBGMと同じ大きさ（実測 約-20dB＝このファイルの等倍） */s.buffer=buf.bgm;s.loop=true;s.connect(g).connect(master());s.start(0,loud?(bgmPos%buf.bgm.duration):0);bgmT0=AC.currentTime-(loud?bgmPos:0);live.bgm=[s]} // loud＝押せ待ち用：動画の音（BGM込み）と同じくらいの大きさで、前回の続きから流す
+function bgm(on,loud){bgmWant=on;stopSfx("bgm");/* 読み込み前なら、読み込み完了時に鳴らす */if(!on||!soundOn||SPD>=4||!AC||!buf.bgm)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=loud?1.0:.38; /* 押せ待ち：参考動画の中のBGMと同じ大きさ（実測 約-20dB＝このファイルの等倍） */s.buffer=buf.bgm;s.loop=true;s.connect(g).connect(master());s.start(0,loud?(bgmPos%buf.bgm.duration):0);bgmT0=AC.currentTime-(loud?bgmPos:0);live.bgm=[s]} // loud＝押せ待ち用：動画の音（BGM込み）と同じくらいの大きさで、前回の続きから流す
 let bgmPos=0,bgmT0=0;
 /* =============== player =============== */
 const CLIP={miss:{f:"miss",flash:1.65,miss:true},green:{f:"win_green",flash:1.70},red:{f:"win_red",flash:1.60},gold:{f:"win_gold",flash:1.70},rainbow:{f:"win_rainbow",flash:1.70}}; // 本番映像 No.09（11/22受領）から切り出し
@@ -847,7 +847,7 @@ $("volR").addEventListener("input",e=>{VOL=+e.target.value/100;if(MASTER)MASTER.
 $("volBtn").addEventListener("click",()=>{const on=!$("volPop").classList.contains("on");$("volPop").classList.toggle("on",on);$("volBtn").classList.toggle("on",on)});
 
 $("autoBtn").addEventListener("click",()=>{AUTO=!AUTO;$("autoBtn").classList.toggle("on",AUTO);if(AUTO&&running&&step&&step.k==="wait")tap()});
-$("spdBtn").addEventListener("click",()=>{SPD=SPD===1?1.5:SPD===1.5?2:1; /* 12/3：×4は音が速すぎて本来の体験から離れるため廃止 */loadSpd(SPD);if(SPD>=4){["v_miseteyaru","v_attack","v_result","v_tempai","v_madamada","devilrush","jingle","rainbow05"].forEach(stopSfx)}$("spdX").textContent="×"+SPD;$("spdBtn").classList.toggle("on",SPD>1);els.forEach(e=>e.playbackRate=SPD);try{if(clipSrc&&clipName)clipAudio(clipName,els[cur].currentTime-PRE)}catch(_){}});
+$("spdBtn").addEventListener("click",()=>{const was4=SPD>=4;SPD=SPD===1?1.5:SPD===1.5?2:SPD===2?4:1; /* 12/3：×4は残すが無音にする（音が速すぎて本来の体験から離れるため。効果音・ボイス・BGMとも鳴らさない） */loadSpd(SPD);if(SPD>=4){stopAll();clipAudio(null);bgmLoop("mute")}else if(was4&&running){bgmLoop("unmute")}else if(was4&&!running){idleBgm=false;idleBgmStart()}if(SPD>=4){["v_miseteyaru","v_attack","v_result","v_tempai","v_madamada","devilrush","jingle","rainbow05"].forEach(stopSfx)}$("spdX").textContent="×"+SPD;$("spdBtn").classList.toggle("on",SPD>1);els.forEach(e=>e.playbackRate=SPD);try{if(SPD<4&&(clipSrc||was4)&&step&&step.k!=="wait"&&step.f&&RCLIPS0.includes(step.f)&&(els[cur].classList.contains("show")||step._started))clipAudio(step.f,els[cur].currentTime-PRE)}catch(_){}});
 function ichigeki(){if(!running||!plan||JUMP)return;clipAudio(null);const ti=seq.findIndex(x=>x.l==="TOTAL");if(ti<0||idx>=ti)return;
   els.forEach(e=>e.pause());reels.forEach(r=>{r.state="stopped";r.w=0;r.ang=(plan.lastTarget||HOME)[reels.indexOf(r)];r.g.rotation.x=r.ang;r.mat.map=r.tex.reel});
   stopSfx("reellock_t1");stopSfx("reellock_t2");sfx("s777");flicker();plan.total=plan.fullTotal||0;clearFly();setPlate(plan.total);
