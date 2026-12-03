@@ -709,9 +709,13 @@ function startAt(i){loadSpd(SPD);$("dim").classList.remove("on");$("puchun").cla
   const el=els[cur],other=els[1-cur];
   if(step.f&&!(el.getAttribute("src")||"").endsWith("/"+step.f+".mp4")){prep(el,i)} // 先読みと違う時（オート切替など）は読み直す
   if(step.k==="win"){step.stops=[false,false,false]}
-  const st=step;const vis=()=>{if(step!==st)return;el.classList.add("show");other.classList.remove("show");other.pause();if(st.k!=="wait")clipAudio(st.ref&&RCLIPS0.includes(st.f)?st.f:null,Math.max(0,el.currentTime-PRE));if(st.f==="r_intro")puchunFull();prep(other,i+1)};
+  const st=step;
+  // 12/3：押せ待ちの映像から、押した後の映像へ切り替える時に絵が一瞬跳ねるのをなくす。押した後も待ちの映像をそのまま流し続け、次の映像は裏で頭から再生しておいて、7が揃うカットイン（showAt）の瞬間に表へ出す。音・リール・光は裏の映像の時間で進める
+  st.hid=!AUTO&&st.k==="win"&&st.showAt>0&&other.classList.contains("show")&&(other.getAttribute("src")||"").includes("/r_wait");st._started=false;
+  if(st.k==="wait")el._loop=st.loopFrom;else el._loop=null;
+  const vis=()=>{if(step!==st)return;el.classList.add("show");other.classList.remove("show");other.pause();other._loop=null;if(st.k!=="wait"&&!st._started)clipAudio(st.ref&&RCLIPS0.includes(st.f)?st.f:null,Math.max(0,el.currentTime-PRE));if(st.f==="r_intro")puchunFull();prep(other,i+1)};
   if(!(el._pre&&!el.paused)){el._live=true;rewind(el);el.playbackRate=SPD;const p=el.play();if(p&&p.catch)p.catch(()=>{$("hud").textContent="再生できませんでした。STARTを押し直してください";idle()})}
-  el._pre=false;pend={el,vis};
+  el._pre=false;pend={el,vis,st,at:PRE+(st.hid?st.showAt:0)};
 }
 function next(){if(!running||JUMP)return;
   let n=idx+1;while(seq[n]&&((AUTO&&seq[n].k==="wait")||(!AUTO&&seq[n].autoOnly)))n++; // オート：押せ待ちを飛ばす
@@ -721,8 +725,12 @@ function next(){if(!running||JUMP)return;
   cur=1-cur;startAt(idx+1)}
 els.forEach(el=>el.addEventListener("ended",()=>{if(running&&el===els[cur]&&step&&(step.k==="play"||step.k==="win")){if(step.clip==="miss"&&!step.ref){const st=step;setTimeout(()=>{if(running&&step===st)next()},1100/SPD)}else next()}}));
 function timeline(){if(!running||!step)return;
-  if(pend){const pe=pend.el;if(!pe._seek&&!pe.seeking){if(pe.currentTime>PRE+0.6&&!pe._pre&&!pe._rw){pe._rw=true;rewind(pe)}else if(pe.currentTime>=PRE-0.012){const v=pend.vis;pend=null;pe._rw=false;v()}}}
-  {const ot=els[1-cur];if(!(pend&&pend.el===ot)&&!ot._pre&&!ot.paused&&performance.now()-(ot._primeT||0)>500){ot.pause()}} // 裏の映像が止まっていなければ止める
+  if(pend){const pe=pend.el,ps=pend.st;if(!pe._seek&&!pe.seeking){
+    if(!ps._started&&pe.currentTime>PRE+0.6&&!pe._pre&&!pe._rw){pe._rw=true;rewind(pe)}
+    else if(ps.hid&&!ps._started&&pe.currentTime>=PRE-0.012){ps._started=true;clipAudio(ps.ref&&RCLIPS0.includes(ps.f)?ps.f:null,Math.max(0,pe.currentTime-PRE))} // 裏で頭まで来た＝ここが「押した瞬間」。音を鳴らし始める
+    else if(pe.currentTime>=pend.at-0.012){const v=pend.vis;pend=null;pe._rw=false;v()}}
+    if(pend&&ps.hid){const o=els[1-cur];if(o._loop!=null&&o.duration&&(o.ended||o.currentTime>=o.duration-0.07)){o.currentTime=o._loop+PRE;if(o.paused)o.play().catch(()=>{})}}} // 表に出すまでは、待ちの映像を繰り返し流し続ける
+  {const ot=els[1-cur];if(!pend&&!ot._pre&&!ot.paused&&performance.now()-(ot._primeT||0)>500){ot.pause()}} // 裏の映像が止まっていなければ止める
   // 音は映像の位置に合わせる：映像がもたついて0.2秒以上ズレたら、映像の位置から鳴らし直す
   if(clipSrc&&clipName&&clipFit&&clipFixN<1&&step.k!=="wait"&&!pend){const ve=els[cur];const vp=ve.currentTime-PRE,ap=(AC.currentTime-clipT0)*SPD;if(!ve.paused&&!ve.seeking&&vp>0.3&&Math.abs(vp-ap)>0.45*SPD){clipFixN++;clipAudio(clipName,vp,true)}} // 1つの場面につき1回だけ、実時間で0.45秒以上ズレた時に限る（細かく鳴らし直すと同じ音が二度聞こえるため）
   {const ve=els[cur],ot=els[1-cur];if(!pend&&(step.k==="play"||step.k==="win")&&!step.preNext&&ve.classList.contains("show")&&ve.duration&&ve.duration-ve.currentTime<=PRE*SPD&&ot.getAttribute("src")&&ot.paused){step.preNext=true;ot._live=true;ot._pre=true;ot.playbackRate=SPD;if(ot.currentTime>PRE-0.05){try{ot.currentTime=0}catch(_){}}ot.play().catch(()=>{})}} // 終わる0.25秒前に次を裏で再生開始
@@ -733,7 +741,7 @@ function timeline(){if(!running||!step)return;
     if(AUTO){step.pushed=true;if(step.waiting){step.waiting=false;setWait(false);ve.muted=!soundOn}}
     else{if(vt>=step.hold[0]&&!step.waiting){step.waiting=true;setWait(true)}
       if(vt>=step.hold[1]){ve.currentTime=step.hold[0];ve.muted=true}}}} // 手動：リールがコインで震えている場面を動かしたまま「押せ！」を待つ（待ちの間は無音）
-  if(step.ev){const ve=els[cur];if(!ve.classList.contains("show"))return;const vt=ve.currentTime-PRE;step.ev.forEach(e=>{if(e.done||vt<e.t)return;e.done=true;runEv(e)});return}
+  if(step.ev){const ve=els[cur];if(!ve.classList.contains("show")&&!step._started)return;const vt=ve.currentTime-PRE;step.ev.forEach(e=>{if(e.done||vt<e.t)return;e.done=true;runEv(e)});return}
   if(step.opReel){const ve=els[cur];if(!ve.classList.contains("show"))return;const vt=ve.currentTime;
     if(!step.opStops[0]&&vt>=REF.opStop-1.2){step.opStops[0]=true;sfx("reellock_t1")}
     if(!step.opStops[1]&&vt>=REF.opStop-FULL_MS/1000){step.opStops[1]=true;stopSfx("reellock_t1");spinStopAll(pickWin("pS").ang);setTimeout(()=>{if(running)sfx("s777")},FULL_MS/SPD-30)}return}
@@ -1002,13 +1010,13 @@ function build(L){const {R,t,score,c,po}=L;let PM;
   c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);
     const revive=i>0&&s.clip==="red"&&Math.random()*100<revP; // 全滑り → 暗転 → TOTAL表示 →「まだまだ」→ 7が揃って継続（参考動画 22.2〜34.6秒をそのまま）
     steps.push({k:"play",f:s.d?"r_leadB":"r_lead",ref:true,autoOnly:true,l:`${i+1}ゲーム目`},{k:"wait",f:(i?"r_wait2":"r_wait1")+(s.d?"B":""),loopFrom:0.2667,keepLight:true,ref2:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
-    if(revive)steps.push({k:"win",f:"r_revive_red",ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
+    if(revive)steps.push({k:"win",f:"r_revive_red",showAt:3.0,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"bgmPause"},{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:4.0,fn:"undark"},{t:4.05,fn:"reshake"},{t:7.40,fn:"snap",ang:pw.ang},{t:7.53,fn:"flicker"},{t:9.0,fn:"flicker"},{t:12.3,fn:"bgmResume"}]}); // この映像だけ参考動画の音（BGM込み）を使うので、その間は別BGMを止める
-    else{const G=GAME[s.clip];steps.push({k:"win",f:G[0],ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
+    else{const G=GAME[s.clip];steps.push({k:"win",f:G[0],showAt:G[1]-0.03,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"spin"},{t:1.44,fn:"lock"},{t:G[1]-0.10,fn:"snap",ang:pw.ang},{t:G[1],fn:"flicker"},{t:G[1]+1.43,fn:"flicker"}]})}});
   const nE=c.games.length+1;
   steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait2",loopFrom:0.2667,keepLight:true,ref2:true,l:`${nE}ゲーム目 押せ！`},
-    {k:"win",f:"r_miss",ref:true,clip:"miss",l:`${nE}G ハズレ（7が全滑り → コインで停止）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:3.05,fn:"bgmOff"}]},
+    {k:"win",f:"r_miss",showAt:3.0,ref:true,clip:"miss",l:`${nE}G ハズレ（7が全滑り → コインで停止）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:3.05,fn:"bgmOff"}]},
     // TOTALの色（12/2 ゆうぽんさんのリザルト4色）：結果画面の枠色と同じ基準。×10以上＝虹、×5以上＝金、×2以上＝赤、それ未満＝緑
     {k:"play",f:"r_total_"+(mul0>=10?"rainbow":mul0>=5?"gold":mul0>=2?"red":"green"),l:"TOTAL",ref:true,ev:[{t:0.0,fn:"undark"},{t:1.0,fn:"flicker"}]});
   const cnt={};c.games.forEach(g=>cnt[g.k]=(cnt[g.k]||0)+1);const mul=t.u/10;
