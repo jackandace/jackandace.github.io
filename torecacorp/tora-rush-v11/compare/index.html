@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>虎拳ATTACK 映像の画質 見比べ</title>
+<style>
+body{margin:0;background:#111;color:#eee;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:14px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:18px;margin:4px 0 6px}
+p{margin:4px 0;color:#bbb}
+.bar{position:sticky;top:0;z-index:5;background:#111;padding:8px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #333}
+button{background:#2a2a2a;color:#eee;border:1px solid #555;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+button.on{background:#f59e0b;border-color:#f59e0b;color:#111;font-weight:700}
+.set{margin:18px 0 26px}
+.set h2{font-size:15px;margin:0 0 8px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cell{background:#1c1c1c;border-radius:8px;padding:6px}
+.cell video{width:100%;display:block;border-radius:4px;background:#000}
+.lab{display:flex;justify-content:space-between;font-size:12.5px;margin:4px 2px 0}
+.lab b{color:#fbbf24}
+.foot{margin:30px 0 10px;color:#777;font-size:12px;text-align:center}
+@media (max-width:600px){.lab{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>映像の画質 見比べ（軽量化の検討用）</h1>
+<p>同じ映像を3段階の画質で並べています。左が今の画質、右へ行くほどファイルが軽く、画質が下がります。音は出ません。</p>
+<p>スマホで見る場合は、1本ずつ拡大（タップ）して、炎や光の部分のザラつき・ブロック状の崩れを見てください。</p>
+<div class="bar">
+ <button id="play">3本そろえて再生</button>
+ <button id="pause">一時停止</button>
+ <span id="setbtns"></span>
+</div>
+<div id="sets"></div>
+<div class="foot">パレットグループ トレカ商事カンパニー</div>
+</div>
+<script>
+const SETS=[
+ {f:"r_game_green",n:"当たり（煽り → 7揃い → RUSH落下）",s:[3.08,2.25,1.64]},
+ {f:"r_wait1",n:"押せ待ち（炎のメラメラ）",s:[1.53,1.09,0.77]},
+ {f:"r_total_rainbow",n:"TOTAL（虹）",s:[2.90,2.03,1.40]},
+ {f:"idle_loop",n:"待機画面のループ",s:[8.56,8.37,6.09]}
+];
+const Q=[["25","今の画質"],["28","中（約3割軽い）"],["31","低（約半分）"]];
+let cur=0;
+const box=document.getElementById("sets"),sb=document.getElementById("setbtns");
+function render(){
+ const S=SETS[cur];
+ box.innerHTML=`<div class="set"><h2>${S.n}</h2><div class="row">${Q.map((q,i)=>`<div class="cell"><video src="${S.f}_${q[0]}.mp4" muted playsinline loop preload="auto"></video><div class="lab"><span>${q[1]}</span><b>${S.s[i].toFixed(2)} MB</b></div></div>`).join("")}</div></div>`;
+ sb.innerHTML=SETS.map((s,i)=>`<button data-i="${i}" class="${i===cur?"on":""}">${s.n.split("（")[0]}</button>`).join("");
+ sb.querySelectorAll("button").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render()});
+}
+const vids=()=>[...box.querySelectorAll("video")];
+document.getElementById("play").onclick=()=>{const v=vids();v.forEach(x=>{x.pause();x.currentTime=0});Promise.all(v.map(x=>new Promise(r=>{if(x.readyState>=3)r();else x.addEventListener("canplay",r,{once:true})}))).then(()=>v.forEach(x=>x.play().catch(()=>{})))};
+document.getElementById("pause").onclick=()=>vids().forEach(x=>x.pause());
+render();
+</script>
+</body>
+</html>

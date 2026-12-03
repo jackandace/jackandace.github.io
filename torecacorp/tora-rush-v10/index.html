@@ -683,7 +683,7 @@ const COLN={green:"緑",red:"赤",gold:"金",rainbow:"虹"};
 let VIB=true;try{VIB=localStorage.getItem("toraRush.vib")!=="0"}catch(_){}
 function puchunFull(){const v=$("vpu"),st=$("stage");if(!v)return;try{st.appendChild(v);{const sr=st.getBoundingClientRect(),tr=document.querySelector("#stage .top").getBoundingClientRect();const w=Math.min(sr.width,tr.height*540/616),tp=tr.top-sr.top;v.style.cssText=`left:${(sr.width-w)/2}px;top:${tp}px;width:${w}px;height:${tr.height}px;right:auto;bottom:auto`} /* 12/3：光の中心は「リールより上の映像エリア」の真ん中 */ /* 12/3：光は映像と筐体の幅の中だけ（左右の柄の部分やSCORE枠にはみ出さない） */v.currentTime=0;v.playbackRate=SPD;const off=()=>{v.classList.remove("on");st.classList.remove("pu")};v.classList.add("on");st.classList.add("pu");v.play().catch(off);v.onended=off;setTimeout(off,1200/SPD)}catch(_){}} /* プチュンは筐体エリア全体（リールの上も）に重ねて、画面の中央で光らせる */
 const els=[$("va"),$("vb")];
-["r_lead","r_leadB","r_wait1","r_wait1B"].forEach(n=>{try{fetch(`v/${n}.mp4`).then(r=>r.blob()).catch(()=>{})}catch(_){}}); /* 小さい導入・待ち映像は先に読み込んでおく（切替のカクつき防止） */
+["r_lead","r_wait1"].forEach(n=>{try{fetch(`v/${n}.mp4`).then(r=>r.blob()).catch(()=>{})}catch(_){}}); /* 小さい導入・待ち映像は先に読み込んでおく（切替のカクつき防止） */
 let SPD=1,AUTO=false,JUMP=false;let cur=0,seq=[],idx=-1,running=false,step=null,plan=null,activeTab="play";
 
 // v10：スマホで映像の左右が空く時、表示中の映像をぼかして背景に描く（低解像度キャンバスに縮小して描画）
