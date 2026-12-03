@@ -630,14 +630,14 @@ const RCLIPS0=["r_intro","r_game_green","r_game_red","r_game_gold","r_game_rainb
 // 倍速用に、音程を変えずに速くした音声（@1.5／@2／@4）を別ファイルで持つ
 const RCLIPS=[...RCLIPS0,"bgm_loop"];
 // 倍速用の音声は、その速度が選ばれたときに初めて読み込む（スマホのメモリを食わないため。全部を先読みすると約100MBになる）
-const spdLoaded={};function loadSpd(sp){if(!AC)return;[1.5,2,4].forEach(x=>{if(x!==sp&&spdLoaded[x]){RCLIPS0.forEach(n=>{delete buf[n+"@"+x]});spdLoaded[x]=0}}); // 使っていない倍率の音声は捨てる（スマホのメモリ対策）
-  if(sp===1||spdLoaded[sp])return;spdLoaded[sp]=1;let ng=0;Promise.all(RCLIPS0.map(n=>fetch(`se/${n}@${sp}.mp3?v=1203a`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,er)=>AC.decodeAudioData(a,ok,er))).then(b=>{buf[n+"@"+sp]=b}).catch(()=>{ng++}))).then(()=>{if(ng)spdLoaded[sp]=0;try{if(SPD===sp&&clipSrc&&clipName&&running)clipAudio(clipName,els[cur].currentTime-PRE)}catch(_){}})}
+const spdLoaded={};function loadSpd(sp){if(!AC)return;[1.5,2].forEach(x=>{if(x!==sp&&spdLoaded[x]){RCLIPS0.forEach(n=>{delete buf[n+"@"+x]});spdLoaded[x]=0}}); // 使っていない倍率の音声は捨てる（スマホのメモリ対策）
+  if(sp===1||spdLoaded[sp])return;spdLoaded[sp]=1;let ng=0;Promise.all(RCLIPS0.map(n=>fetch(`se/${n}@${sp}.mp3?v=1203b`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,er)=>AC.decodeAudioData(a,ok,er))).then(b=>{buf[n+"@"+sp]=b}).catch(()=>{ng++}))).then(()=>{if(ng)spdLoaded[sp]=0;try{if(SPD===sp&&clipSrc&&clipName&&running)clipAudio(clipName,els[cur].currentTime-PRE)}catch(_){}})}
 const SE=[...RCLIPS,"tempai","reellock_t1","reellock_t2","s777","devilrush","rainbow05","punch","jingle","voltageup","puchun","v_attack","v_madamada","v_miseteyaru","v_result","v_shinzui_rev","v_tempai"];
 let AC=null,buf={},live={},soundOn=true;
 // 音はページを開いた時点で全部読み込む（STARTを押してから読み込むと、最初のプチュンなどが間に合わず鳴らなかった）
 function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
   try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(_){} // iPhoneのマナーモードでも鳴らす
-  SE.forEach(n=>fetch(`se/${n}.mp3?v=1203a`).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{buf[n]=b;if(n==="bgm_loop")buf.bgm=b}) /* 待機用BGMと本編BGMは同じ曲なので1本だけ読み込む（メモリ節約） */.catch(()=>{}))}catch(_){}}
+  SE.forEach(n=>fetch(`se/${n}.mp3?v=1203b`).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{buf[n]=b;if(n==="bgm_loop")buf.bgm=b}) /* 待機用BGMと本編BGMは同じ曲なので1本だけ読み込む（メモリ節約） */.catch(()=>{}))}catch(_){}}
 function audioUnlock(){audioInit();try{if(AC&&AC.state!=="running")AC.resume()}catch(_){}}
 // v10 待機画面のBGM（入江さん 12/1）：ブラウザは操作前の自動再生を止めるので、画面内の最初のタップから待機BGMを鳴らす。プチュン（演出開始）で一度止め、OPで演出用BGMに
 let idleBgm=false;function idleBgmStart(){if(running||idleBgm||!soundOn)return;audioUnlock();idleBgm=true;const go=()=>{if(buf.bgm){if(!running&&idleBgm)bgm(true)}else setTimeout(go,300)};go()}
@@ -847,7 +847,7 @@ $("volR").addEventListener("input",e=>{VOL=+e.target.value/100;if(MASTER)MASTER.
 $("volBtn").addEventListener("click",()=>{const on=!$("volPop").classList.contains("on");$("volPop").classList.toggle("on",on);$("volBtn").classList.toggle("on",on)});
 
 $("autoBtn").addEventListener("click",()=>{AUTO=!AUTO;$("autoBtn").classList.toggle("on",AUTO);if(AUTO&&running&&step&&step.k==="wait")tap()});
-$("spdBtn").addEventListener("click",()=>{SPD=SPD===1?1.5:SPD===1.5?2:SPD===2?4:1;loadSpd(SPD);if(SPD>=4){["v_miseteyaru","v_attack","v_result","v_tempai","v_madamada","devilrush","jingle","rainbow05"].forEach(stopSfx)}$("spdX").textContent="×"+SPD;$("spdBtn").classList.toggle("on",SPD>1);els.forEach(e=>e.playbackRate=SPD);try{if(clipSrc&&clipName)clipAudio(clipName,els[cur].currentTime-PRE)}catch(_){}});
+$("spdBtn").addEventListener("click",()=>{SPD=SPD===1?1.5:SPD===1.5?2:1; /* 12/3：×4は音が速すぎて本来の体験から離れるため廃止 */loadSpd(SPD);if(SPD>=4){["v_miseteyaru","v_attack","v_result","v_tempai","v_madamada","devilrush","jingle","rainbow05"].forEach(stopSfx)}$("spdX").textContent="×"+SPD;$("spdBtn").classList.toggle("on",SPD>1);els.forEach(e=>e.playbackRate=SPD);try{if(clipSrc&&clipName)clipAudio(clipName,els[cur].currentTime-PRE)}catch(_){}});
 function ichigeki(){if(!running||!plan||JUMP)return;clipAudio(null);const ti=seq.findIndex(x=>x.l==="TOTAL");if(ti<0||idx>=ti)return;
   els.forEach(e=>e.pause());reels.forEach(r=>{r.state="stopped";r.w=0;r.ang=(plan.lastTarget||HOME)[reels.indexOf(r)];r.g.rotation.x=r.ang;r.mat.map=r.tex.reel});
   stopSfx("reellock_t1");stopSfx("reellock_t2");sfx("s777");flicker();plan.total=plan.fullTotal||0;clearFly();setPlate(plan.total);
@@ -1007,13 +1007,13 @@ function build(L){const {R,t,score,c,po}=L;let PM;
   const revP=(STATE.reviveP??20);const GAME={green:["r_game_green",2.91],red:["r_game_red",2.91],gold:["r_game_gold",2.87],rainbow:["r_game_rainbow",2.90]};
   c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);
     const revive=i>0&&s.clip==="red"&&Math.random()*100<revP; // 全滑り → 暗転 → TOTAL表示 →「まだまだ」→ 7が揃って継続（参考動画 22.2〜34.6秒をそのまま）
-    steps.push({k:"play",f:s.d?"r_leadB":"r_lead",ref:true,autoOnly:true,l:`${i+1}ゲーム目`},{k:"wait",f:(i?"r_wait2":"r_wait1")+(s.d?"B":""),loopFrom:0.2667,keepLight:true,ref2:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
+    steps.push({k:"play",f:s.d?"r_leadB":"r_lead",ref:true,autoOnly:true,l:`${i+1}ゲーム目`},{k:"wait",f:(i?"r_wait2":"r_wait1")+(s.d?"B":""),loopFrom:0.3217,keepLight:true,ref2:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
     if(revive)steps.push({k:"win",f:"r_revive_red",showAt:3.0,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"bgmPause"},{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:4.0,fn:"undark"},{t:4.05,fn:"reshake"},{t:7.40,fn:"snap",ang:pw.ang},{t:7.53,fn:"flicker"},{t:9.0,fn:"flicker"},{t:12.3,fn:"bgmResume"}]}); // この映像だけ参考動画の音（BGM込み）を使うので、その間は別BGMを止める
     else{const G=GAME[s.clip];steps.push({k:"win",f:G[0],showAt:G[1]-0.03,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"spin"},{t:1.44,fn:"lock"},{t:G[1]-0.10,fn:"snap",ang:pw.ang},{t:G[1],fn:"flicker"},{t:G[1]+1.43,fn:"flicker"}]})}});
   const nE=c.games.length+1;
-  steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait2",loopFrom:0.2667,keepLight:true,ref2:true,l:`${nE}ゲーム目 押せ！`},
+  steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait2",loopFrom:0.3217,keepLight:true,ref2:true,l:`${nE}ゲーム目 押せ！`},
     {k:"win",f:"r_miss",showAt:3.0,ref:true,clip:"miss",l:`${nE}G ハズレ（7が全滑り → コインで停止）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:3.05,fn:"bgmOff"}]},
     // TOTALの色（12/2 ゆうぽんさんのリザルト4色）：結果画面の枠色と同じ基準。×10以上＝虹、×5以上＝金、×2以上＝赤、それ未満＝緑
     {k:"play",f:"r_total_"+(mul0>=10?"rainbow":mul0>=5?"gold":mul0>=2?"red":"green"),l:"TOTAL",ref:true,ev:[{t:0.0,fn:"undark"},{t:1.0,fn:"flicker"}]});
