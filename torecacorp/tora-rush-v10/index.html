@@ -1013,7 +1013,7 @@ function build(L){const {R,t,score,c,po}=L;let PM;
   const steps=[];const mul0=t.u/10;
   {const tg=pickWin("pS").ang;steps.push({k:"play",f:"r_intro",l:"プチュン → OP（Go to the TORAMI BATTLE → 虎拳ATTACK）",ref:true,ev:[
     {t:0.0,fn:"ldark"},{t:4.67,fn:"spin"},{t:5.98,fn:"stop",i:0,ang:tg,dur:.15},{t:8.05,fn:"stop",i:1,ang:tg,dur:.15},{t:11.02,fn:"stop",i:2,ang:tg,dur:.15},{t:11.17,fn:"flicker"},{t:11.7,fn:"bgmOn"},{t:11.8,fn:"blink"}]})}
-  const revP=(STATE.reviveP??20);const GAME={green:["r_game_green",2.91],red:["r_game_red",2.91],gold:["r_game_gold",2.87],rainbow:["r_game_rainbow",2.90]};
+  const revP=(STATE.reviveP??10);const GAME={green:["r_game_green",2.91],red:["r_game_red",2.91],gold:["r_game_gold",2.87],rainbow:["r_game_rainbow",2.90]};
   c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);
     const revive=i>0&&s.clip==="red"&&Math.random()*100<revP; // 全滑り → 暗転 → TOTAL表示 →「まだまだ」→ 7が揃って継続（参考動画 22.2〜34.6秒をそのまま）
     // 12/3 チャンスアップ（ゆうぽんさん）：継続するゲームだけ、文字違和感（「7が揃ってコンボが決まる！」）と リール音違和感（ロック音が別の音）をそれぞれ設定した確率で出す。ハズレの回には出ない
