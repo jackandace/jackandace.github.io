@@ -638,6 +638,12 @@ let AC=null,buf={},live={},soundOn=true;
 function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
   try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(_){} // iPhoneのマナーモードでも鳴らす
   SE.forEach(n=>fetch(`se/${n}.mp3?v=1203b`).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{buf[n]=b;if(n==="bgm_loop")buf.bgm=b}) /* 待機用BGMと本編BGMは同じ曲なので1本だけ読み込む（メモリ節約） */.catch(()=>{}))}catch(_){}}
+// 12/3：別のアプリやタブへ行って戻った時に止まったままになる対策。隠れている間は音を止め、戻ったら映像と音を再開する
+let hidAt=0;function resumeAll(){try{if(AC&&AC.state!=="running")AC.resume()}catch(_){}
+  if(running){[els[0],els[1]].forEach(v=>{const need=v===els[cur]||v.classList.contains("show")||(pend&&pend.el===v);if(need&&v.paused&&!v.ended&&v.getAttribute("src")){v.playbackRate=SPD;v.play().catch(()=>{})}});clipFixN=0;needDraw=3}
+  else{const vi=$("vidle");if(vi&&vi.paused&&$("stage").classList.contains("idle"))vi.play().catch(()=>{})}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=performance.now();try{if(AC&&AC.state==="running")AC.suspend()}catch(_){}}else resumeAll()});
+addEventListener("pageshow",()=>{if(!document.hidden)resumeAll()});addEventListener("focus",()=>{if(!document.hidden)resumeAll()});
 function audioUnlock(){audioInit();try{if(AC&&AC.state!=="running")AC.resume()}catch(_){}}
 // v10 待機画面のBGM（入江さん 12/1）：ブラウザは操作前の自動再生を止めるので、画面内の最初のタップから待機BGMを鳴らす。プチュン（演出開始）で一度止め、OPで演出用BGMに
 let idleBgm=false;function idleBgmStart(){if(running||idleBgm||!soundOn)return;audioUnlock();idleBgm=true;const go=()=>{if(buf.bgm){if(!running&&idleBgm)bgm(true)}else setTimeout(go,300)};go()}
@@ -649,6 +655,7 @@ let MASTER=null,VOL=.8;function master(){if(!MASTER&&AC){MASTER=AC.createGain();
 // ×4のときは音が重なって崩れる（ゆうぽんさん指摘）ので、ボイスと長い音は鳴らさず、同じ効果音は前の音を止めてから鳴らす（少し速めに再生）
 const FAST_SKIP=/^v_|^devilrush$|^jingle$|^rainbow05$|^voltageup$|^tempai$/;
 const PRE=0.25; // 各映像の頭に同じコマを0.25秒入れてある（助走）。次の映像を隠したまま先に再生し始め、助走が終わった瞬間に表示を切り替える＝iPhoneでも切替で止まらない
+const AU=st=>{const n=st&&st.ref?(st.au||st.f):null;return n&&RCLIPS0.includes(n)?n:null}; // その場面で鳴らす音声の名前（映像と名前が違う時は au）
 let pend=null,clipSrc=null,clipName=null,clipT0=0,clipFixT=0,clipFixN=0,clipFit=true;
 function clipAudio(n,pos,keepFix){try{if(clipSrc){clipSrc.onended=null;clipSrc.stop();clipSrc=null}}catch(_){}clipName=n;if(!keepFix)clipFixN=0;if(!n||!soundOn||!AC||SPD>=4)return;pos=Math.max(0,pos||0);
   // 倍速：音程を変えずに速くした音声（@倍率）を使う。まだ読み込めていない間は等倍の音をそのまま鳴らす（高い声にはしない）
@@ -676,7 +683,7 @@ const COLN={green:"緑",red:"赤",gold:"金",rainbow:"虹"};
 let VIB=true;try{VIB=localStorage.getItem("toraRush.vib")!=="0"}catch(_){}
 function puchunFull(){const v=$("vpu"),st=$("stage");if(!v)return;try{st.appendChild(v);{const sr=st.getBoundingClientRect(),tr=document.querySelector("#stage .top").getBoundingClientRect();const w=Math.min(sr.width,tr.height*540/616),tp=tr.top-sr.top;v.style.cssText=`left:${(sr.width-w)/2}px;top:${tp}px;width:${w}px;height:${tr.height}px;right:auto;bottom:auto`} /* 12/3：光の中心は「リールより上の映像エリア」の真ん中 */ /* 12/3：光は映像と筐体の幅の中だけ（左右の柄の部分やSCORE枠にはみ出さない） */v.currentTime=0;v.playbackRate=SPD;const off=()=>{v.classList.remove("on");st.classList.remove("pu")};v.classList.add("on");st.classList.add("pu");v.play().catch(off);v.onended=off;setTimeout(off,1200/SPD)}catch(_){}} /* プチュンは筐体エリア全体（リールの上も）に重ねて、画面の中央で光らせる */
 const els=[$("va"),$("vb")];
-["r_lead","r_leadB","r_wait1","r_wait2"].forEach(n=>{try{fetch(`v/${n}.mp4`).then(r=>r.blob()).catch(()=>{})}catch(_){}}); /* 小さい導入・待ち映像は先に読み込んでおく（切替のカクつき防止） */
+["r_lead","r_leadB","r_lead2","r_wait1","r_wait2"].forEach(n=>{try{fetch(`v/${n}.mp4`).then(r=>r.blob()).catch(()=>{})}catch(_){}}); /* 小さい導入・待ち映像は先に読み込んでおく（切替のカクつき防止） */
 let SPD=1,AUTO=false,JUMP=false;let cur=0,seq=[],idx=-1,running=false,step=null,plan=null,activeTab="play";
 
 // v10：スマホで映像の左右が空く時、表示中の映像をぼかして背景に描く（低解像度キャンバスに縮小して描画）
@@ -713,12 +720,13 @@ function startAt(i){loadSpd(SPD);$("dim").classList.remove("on");$("puchun").cla
   // 12/3：押せ待ちの映像から、押した後の映像へ切り替える時に絵が一瞬跳ねるのをなくす。押した後も待ちの映像をそのまま流し続け、次の映像は裏で頭から再生しておいて、7が揃うカットイン（showAt）の瞬間に表へ出す。音・リール・光は裏の映像の時間で進める
   st.hid=!AUTO&&st.k==="win"&&st.showAt>0&&other.classList.contains("show")&&(other.getAttribute("src")||"").includes("/r_wait");st._started=false;
   if(st.k==="wait")el._loop=st.loopFrom;else el._loop=null;
-  const vis=()=>{if(step!==st)return;el.classList.add("show");other.classList.remove("show");other.pause();other._loop=null;if(st.k!=="wait"&&!st._started)clipAudio(st.ref&&RCLIPS0.includes(st.f)?st.f:null,Math.max(0,el.currentTime-PRE));if(st.f==="r_intro")puchunFull();
+  const vis=()=>{if(step!==st)return;el.classList.add("show");other.classList.remove("show");other.pause();other._loop=null;if(st.k!=="wait"&&!st._started)clipAudio(AU(st),Math.max(0,el.currentTime-PRE));if(st.f==="r_intro")puchunFull();
     // 12/3：次の映像の先読みは、表に出した直後ではなく少し後にする。iPhoneでは切り替えと同時に次の映像を読み込むと、表に出たばかりの映像が0.3秒ほど固まった（3連目以降の押せ待ちの頭で発生）
     other._stale=true;const left=el.duration?(el.duration-el.currentTime)/SPD:9;const d=st.k==="wait"?600:Math.max(0,Math.min(600,(left-1.2)*1000));
     if(d<50)prep(other,i+1);else setTimeout(()=>{if(running&&step===st&&other._stale)prep(other,i+1)},d)};
   if(!(el._pre&&!el.paused)){el._live=true;rewind(el);el.playbackRate=SPD;const p=el.play();if(p&&p.catch)p.catch(()=>{$("hud").textContent="再生できませんでした。STARTを押し直してください";idle()})}
   el._pre=false;pend={el,vis,st,at:PRE+(st.hid?st.showAt:0)};
+  if(i===0&&!st.hid){el.classList.add("show");other.classList.remove("show")} // 12/3：最初の映像はすぐ表に出す（頭の0.25秒は最初のコマの静止なので見た目は同じ）。前の画面が一瞬止まって見えるのを防ぐ。音と演出の開始は今までどおり
 }
 function next(){if(!running||JUMP)return;
   let n=idx+1;while(seq[n]&&((AUTO&&seq[n].k==="wait")||(!AUTO&&seq[n].autoOnly)))n++; // オート：押せ待ちを飛ばす
@@ -728,9 +736,10 @@ function next(){if(!running||JUMP)return;
   cur=1-cur;startAt(idx+1)}
 els.forEach(el=>el.addEventListener("ended",()=>{if(running&&el===els[cur]&&step&&(step.k==="play"||step.k==="win")){if(step.clip==="miss"&&!step.ref){const st=step;setTimeout(()=>{if(running&&step===st)next()},1100/SPD)}else next()}}));
 function timeline(){if(!running||!step)return;
+  {const ve=els[cur];if(!document.hidden&&!pend&&ve.classList.contains("show")&&ve.paused&&!ve.ended&&(step.k==="play"||step.k==="win"||step.k==="wait")&&ve.duration&&ve.currentTime<ve.duration-0.05){const now=performance.now();if(!ve._stuck)ve._stuck=now;else if(now-ve._stuck>400){ve._stuck=0;ve.playbackRate=SPD;ve.play().catch(()=>{})}}else ve._stuck=0} // 表の映像が止まったままなら再開する（見張り）
   if(pend){const pe=pend.el,ps=pend.st;if(!pe._seek&&!pe.seeking){
     if(!ps._started&&pe.currentTime>PRE+0.6&&!pe._pre&&!pe._rw){pe._rw=true;rewind(pe)}
-    else if(ps.hid&&!ps._started&&pe.currentTime>=PRE-0.012){ps._started=true;clipAudio(ps.ref&&RCLIPS0.includes(ps.f)?ps.f:null,Math.max(0,pe.currentTime-PRE))} // 裏で頭まで来た＝ここが「押した瞬間」。音を鳴らし始める
+    else if(ps.hid&&!ps._started&&pe.currentTime>=PRE-0.012){ps._started=true;clipAudio(AU(ps),Math.max(0,pe.currentTime-PRE))} // 裏で頭まで来た＝ここが「押した瞬間」。音を鳴らし始める
     else if(pe.currentTime>=pend.at-0.012){const v=pend.vis;pend=null;pe._rw=false;v()}}
     if(pend&&ps.hid){const o=els[1-cur];if(o._loop!=null&&o.duration&&(o.ended||o.currentTime>=o.duration-0.07)){o.currentTime=o._loop+PRE;if(o.paused)o.play().catch(()=>{})}}} // 表に出すまでは、待ちの映像を繰り返し流し続ける
   {const ot=els[1-cur];if(!pend&&!ot._pre&&!ot.paused&&performance.now()-(ot._primeT||0)>500){ot.pause()}} // 裏の映像が止まっていなければ止める
@@ -847,7 +856,7 @@ $("volR").addEventListener("input",e=>{VOL=+e.target.value/100;if(MASTER)MASTER.
 $("volBtn").addEventListener("click",()=>{const on=!$("volPop").classList.contains("on");$("volPop").classList.toggle("on",on);$("volBtn").classList.toggle("on",on)});
 
 $("autoBtn").addEventListener("click",()=>{AUTO=!AUTO;$("autoBtn").classList.toggle("on",AUTO);if(AUTO&&running&&step&&step.k==="wait")tap()});
-$("spdBtn").addEventListener("click",()=>{const was4=SPD>=4;SPD=SPD===1?1.5:SPD===1.5?2:SPD===2?4:1; /* 12/3：×4は残すが無音にする（音が速すぎて本来の体験から離れるため。効果音・ボイス・BGMとも鳴らさない） */loadSpd(SPD);if(SPD>=4){stopAll();clipAudio(null);bgmLoop("mute")}else if(was4&&running){bgmLoop("unmute")}else if(was4&&!running){idleBgm=false;idleBgmStart()}if(SPD>=4){["v_miseteyaru","v_attack","v_result","v_tempai","v_madamada","devilrush","jingle","rainbow05"].forEach(stopSfx)}$("spdX").textContent="×"+SPD;$("spdBtn").classList.toggle("on",SPD>1);els.forEach(e=>e.playbackRate=SPD);try{if(SPD<4&&(clipSrc||was4)&&step&&step.k!=="wait"&&step.f&&RCLIPS0.includes(step.f)&&(els[cur].classList.contains("show")||step._started))clipAudio(step.f,els[cur].currentTime-PRE)}catch(_){}});
+$("spdBtn").addEventListener("click",()=>{const was4=SPD>=4;SPD=SPD===1?1.5:SPD===1.5?2:SPD===2?4:1; /* 12/3：×4は残すが無音にする（音が速すぎて本来の体験から離れるため。効果音・ボイス・BGMとも鳴らさない） */loadSpd(SPD);if(SPD>=4){stopAll();clipAudio(null);bgmLoop("mute")}else if(was4&&running){bgmLoop("unmute")}else if(was4&&!running){idleBgm=false;idleBgmStart()}if(SPD>=4){["v_miseteyaru","v_attack","v_result","v_tempai","v_madamada","devilrush","jingle","rainbow05"].forEach(stopSfx)}$("spdX").textContent="×"+SPD;$("spdBtn").classList.toggle("on",SPD>1);els.forEach(e=>e.playbackRate=SPD);try{if(SPD<4&&(clipSrc||was4)&&step&&step.k!=="wait"&&AU(step)&&(els[cur].classList.contains("show")||step._started))clipAudio(AU(step),els[cur].currentTime-PRE)}catch(_){}});
 function ichigeki(){if(!running||!plan||JUMP)return;clipAudio(null);const ti=seq.findIndex(x=>x.l==="TOTAL");if(ti<0||idx>=ti)return;
   els.forEach(e=>e.pause());reels.forEach(r=>{r.state="stopped";r.w=0;r.ang=(plan.lastTarget||HOME)[reels.indexOf(r)];r.g.rotation.x=r.ang;r.mat.map=r.tex.reel});
   stopSfx("reellock_t1");stopSfx("reellock_t2");sfx("s777");flicker();plan.total=plan.fullTotal||0;clearFly();setPlate(plan.total);
@@ -1012,13 +1021,13 @@ function build(L){const {R,t,score,c,po}=L;let PM;
   const revP=(STATE.reviveP??20);const GAME={green:["r_game_green",2.91],red:["r_game_red",2.91],gold:["r_game_gold",2.87],rainbow:["r_game_rainbow",2.90]};
   c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);
     const revive=i>0&&s.clip==="red"&&Math.random()*100<revP; // 全滑り → 暗転 → TOTAL表示 →「まだまだ」→ 7が揃って継続（参考動画 22.2〜34.6秒をそのまま）
-    steps.push({k:"play",f:s.d?"r_leadB":"r_lead",ref:true,autoOnly:true,l:`${i+1}ゲーム目`},{k:"wait",f:(i?"r_wait2":"r_wait1")+(s.d?"B":""),loopFrom:0.3217,keepLight:true,ref2:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
+    steps.push({k:"play",f:(i?"r_lead2":"r_lead")+(s.d?"B":""),ref:true,autoOnly:true, /* 12/3：2ゲーム目以降は「煽り2回目以降」（青い背景）の映像にそろえる。ハズレの回だけ背景が青くなり、結果が先に分かってしまっていた */l:`${i+1}ゲーム目`},{k:"wait",f:(i?"r_wait2":"r_wait1")+(s.d?"B":""),loopFrom:0.3217,keepLight:true,ref2:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
     if(revive)steps.push({k:"win",f:"r_revive_red",showAt:3.0,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"bgmPause"},{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:4.0,fn:"undark"},{t:4.05,fn:"reshake"},{t:7.40,fn:"snap",ang:pw.ang},{t:7.53,fn:"flicker"},{t:9.0,fn:"flicker"},{t:12.3,fn:"bgmResume"}]}); // この映像だけ参考動画の音（BGM込み）を使うので、その間は別BGMを止める
-    else{const G=GAME[s.clip];steps.push({k:"win",f:G[0],showAt:G[1]-0.03,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
+    else{const G=GAME[s.clip];steps.push({k:"win",f:i?G[0].replace("r_game_","r_game2_"):G[0],au:G[0],showAt:G[1]-0.03,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"spin"},{t:1.44,fn:"lock"},{t:G[1]-0.10,fn:"snap",ang:pw.ang},{t:G[1],fn:"flicker"},{t:G[1]+1.43,fn:"flicker"}]})}});
   const nE=c.games.length+1;
-  steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait2",loopFrom:0.3217,keepLight:true,ref2:true,l:`${nE}ゲーム目 押せ！`},
+  steps.push({k:"play",f:"r_lead2",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait2",loopFrom:0.3217,keepLight:true,ref2:true,l:`${nE}ゲーム目 押せ！`},
     {k:"win",f:"r_miss",showAt:3.0,ref:true,clip:"miss",l:`${nE}G ハズレ（7が全滑り → コインで停止）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:3.05,fn:"bgmOff"}]},
     // TOTALの色（12/2 ゆうぽんさんのリザルト4色）：結果画面の枠色と同じ基準。×10以上＝虹、×5以上＝金、×2以上＝赤、それ未満＝緑
     {k:"play",f:"r_total_"+(mul0>=10?"rainbow":mul0>=5?"gold":mul0>=2?"red":"green"),l:"TOTAL",ref:true,ev:[{t:0.0,fn:"undark"},{t:1.0,fn:"flicker"}]});
