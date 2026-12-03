@@ -625,19 +625,19 @@ function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 /* =============== sound =============== */
-const RCLIPS0=["r_intro","r_game_green","r_game_red","r_game_gold","r_game_rainbow","r_revive_red","r_miss","r_total_green","r_total_red","r_total_gold","r_total_rainbow"];
+const RCLIPS0=["r_intro","r_game_green","r_game_red","r_game_gold","r_game_rainbow","r_revive_red","r_miss","r_game_greenS","r_game_redS","r_game_goldS","r_game_rainbowS","r_total_green","r_total_red","r_total_gold","r_total_rainbow"];
 // 12/2 夜：音は「効果音だけ」の音声（ゆうぽんさんの各カットの音を、参考動画と同じ位置で重ねたもの）を映像と同時に鳴らし、BGMは別に1本を流し続ける（場面の切替でBGMが途切れない）。
 // 倍速用に、音程を変えずに速くした音声（@1.5／@2／@4）を別ファイルで持つ
 const RCLIPS=[...RCLIPS0,"bgm_loop"];
 // 倍速用の音声は、その速度が選ばれたときに初めて読み込む（スマホのメモリを食わないため。全部を先読みすると約100MBになる）
 const spdLoaded={};function loadSpd(sp){if(!AC)return;if(sp>=4)return;[1.5,2].forEach(x=>{if(x!==sp&&spdLoaded[x]){RCLIPS0.forEach(n=>{delete buf[n+"@"+x]});spdLoaded[x]=0}}); // 使っていない倍率の音声は捨てる（スマホのメモリ対策）
-  if(sp===1||spdLoaded[sp])return;spdLoaded[sp]=1;let ng=0;Promise.all(RCLIPS0.map(n=>fetch(`se/${n}@${sp}.mp3?v=1203b`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,er)=>AC.decodeAudioData(a,ok,er))).then(b=>{buf[n+"@"+sp]=b}).catch(()=>{ng++}))).then(()=>{if(ng)spdLoaded[sp]=0;try{if(SPD===sp&&clipSrc&&clipName&&running)clipAudio(clipName,els[cur].currentTime-PRE)}catch(_){}})}
+  if(sp===1||spdLoaded[sp])return;spdLoaded[sp]=1;let ng=0;Promise.all(RCLIPS0.map(n=>fetch(`se/${n}@${sp}.mp3?v=1203c`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,er)=>AC.decodeAudioData(a,ok,er))).then(b=>{buf[n+"@"+sp]=b}).catch(()=>{ng++}))).then(()=>{if(ng)spdLoaded[sp]=0;try{if(SPD===sp&&clipSrc&&clipName&&running)clipAudio(clipName,els[cur].currentTime-PRE)}catch(_){}})}
 const SE=[...RCLIPS,"tempai","reellock_t1","reellock_t2","s777","devilrush","rainbow05","punch","jingle","voltageup","puchun","v_attack","v_madamada","v_miseteyaru","v_result","v_shinzui_rev","v_tempai"];
 let AC=null,buf={},live={},soundOn=true;
 // 音はページを開いた時点で全部読み込む（STARTを押してから読み込むと、最初のプチュンなどが間に合わず鳴らなかった）
 function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
   try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(_){} // iPhoneのマナーモードでも鳴らす
-  SE.forEach(n=>fetch(`se/${n}.mp3?v=1203b`).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{buf[n]=b;if(n==="bgm_loop")buf.bgm=b}) /* 待機用BGMと本編BGMは同じ曲なので1本だけ読み込む（メモリ節約） */.catch(()=>{}))}catch(_){}}
+  SE.forEach(n=>fetch(`se/${n}.mp3?v=1203c`).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{buf[n]=b;if(n==="bgm_loop")buf.bgm=b}) /* 待機用BGMと本編BGMは同じ曲なので1本だけ読み込む（メモリ節約） */.catch(()=>{}))}catch(_){}}
 // 12/3：別のアプリやタブへ行って戻った時に止まったままになる対策。隠れている間は音を止め、戻ったら映像と音を再開する
 let hidAt=0;function resumeAll(){try{if(AC&&AC.state!=="running")AC.resume()}catch(_){}
   if(running){[els[0],els[1]].forEach(v=>{const need=v===els[cur]||v.classList.contains("show")||(pend&&pend.el===v);if(need&&v.paused&&!v.ended&&v.getAttribute("src")){v.playbackRate=SPD;v.play().catch(()=>{})}});clipFixN=0;needDraw=3}
@@ -1021,10 +1021,12 @@ function build(L){const {R,t,score,c,po}=L;let PM;
   const revP=(STATE.reviveP??20);const GAME={green:["r_game_green",2.91],red:["r_game_red",2.91],gold:["r_game_gold",2.87],rainbow:["r_game_rainbow",2.90]};
   c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);
     const revive=i>0&&s.clip==="red"&&Math.random()*100<revP; // 全滑り → 暗転 → TOTAL表示 →「まだまだ」→ 7が揃って継続（参考動画 22.2〜34.6秒をそのまま）
-    steps.push({k:"play",f:s.d?"r_leadB":"r_lead",ref:true,autoOnly:true, /* 12/3：背景は全ゲーム同じ赤（煽り1回目）にそろえる。ハズレ・復活の回も赤（ゆうぽんさん指示）。青い背景の映像は使わない */l:`${i+1}ゲーム目`},{k:"wait",f:"r_wait1"+(s.d?"B":""),loopFrom:0.3217,keepLight:true,ref2:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
+    // 12/3 チャンスアップ（ゆうぽんさん）：継続するゲームだけ、文字違和感（「7が揃ってコンボが決まる！」）と リール音違和感（ロック音が別の音）をそれぞれ設定した確率で出す。ハズレの回には出ない
+    const cr=Math.random()*100,cT=STATE.chTxt??10,cS=STATE.chSnd??10;const cu=revive?"":cr<cT?"T":cr<cT+cS?"S":"";
+    steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true, /* 12/3：背景は全ゲーム同じ赤（煽り1回目）にそろえる。ハズレ・復活の回も赤（ゆうぽんさん指示）。青い背景の映像は使わない */l:`${i+1}ゲーム目`},{k:"wait",f:"r_wait1"+(cu==="T"?"B":""),loopFrom:0.3217,keepLight:true,ref2:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
     if(revive)steps.push({k:"win",f:"r_revive_r",au:"r_revive_red",showAt:3.0,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"bgmPause"},{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:4.0,fn:"undark"},{t:4.05,fn:"reshake"},{t:7.40,fn:"snap",ang:pw.ang},{t:7.53,fn:"flicker"},{t:9.0,fn:"flicker"},{t:12.3,fn:"bgmResume"}]}); // この映像だけ参考動画の音（BGM込み）を使うので、その間は別BGMを止める
-    else{const G=GAME[s.clip];steps.push({k:"win",f:G[0],showAt:G[1]-0.03,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
+    else{const G=GAME[s.clip];steps.push({k:"win",f:cu==="T"?G[0].replace("r_game_","r_gameT_"):G[0],au:G[0]+(cu==="S"?"S":""),cu,showAt:G[1]-0.03,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"spin"},{t:1.44,fn:"lock"},{t:G[1]-0.10,fn:"snap",ang:pw.ang},{t:G[1],fn:"flicker"},{t:G[1]+1.43,fn:"flicker"}]})}});
   const nE=c.games.length+1;
   steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait1",loopFrom:0.3217,keepLight:true,ref2:true,l:`${nE}ゲーム目 押せ！`},
