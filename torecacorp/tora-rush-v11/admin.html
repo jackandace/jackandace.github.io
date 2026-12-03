@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v11 虎拳ATTACK 管理画面モック（簡単版）</title>
+<style>
+:root{--tx:#1a202c;--mut:#718096;--sub:#4a5568;--line:#e2e8f0;--bg:#f7fafc;--blue:#3182ce;--blue2:#2b6cb0;--green:#38a169;--red:#e53e3e;--ora:#dd6b20;--new:#805ad5}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"system-ui","Segoe UI",Helvetica,Arial,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--tx);background:var(--bg);font-size:14px}
+.top{position:fixed;left:0;right:0;top:0;height:39px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;z-index:5}
+.logo{width:184px;white-space:nowrap;padding-left:10px;font-weight:700;font-size:11.5px;display:flex;gap:5px;align-items:center}
+.logo i{width:14px;height:14px;border-radius:3px;background:var(--blue);display:inline-block}
+.top .user{margin-left:auto;padding-right:12px;font-weight:600;font-size:12.5px}
+.side{position:fixed;top:39px;bottom:0;left:0;width:184px;background:#fff;border-right:1px solid var(--line);overflow:auto;padding:8px 0;font-size:12px}
+.side a{display:block;overflow:hidden;text-overflow:ellipsis;padding:7px 12px;color:var(--tx);text-decoration:none;cursor:pointer;white-space:nowrap}
+.side a.sub{padding-left:22px;font-size:11.5px}.side a.act{background:#ebf8ff;border-right:3px solid var(--blue);color:var(--blue2)}
+.side .grp{padding:7px 12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
+.side .rush{border-top:1px dashed #d6bcfa;border-bottom:1px dashed #d6bcfa;background:#faf5ff;margin:4px 0;padding-bottom:4px}
+.side .rush .grp{color:var(--new)}
+.nb{font-size:9px;line-height:14px;background:var(--new);color:#fff;border-radius:3px;padding:0 4px;margin-left:6px;flex:none}
+main{margin:39px 0 0 184px;padding:12px}
+.panel{background:#fff;border-radius:6px;padding:12px 10px 40px;min-height:calc(100vh - 64px)}
+.bc{font-size:11.5px;color:var(--sub);margin-bottom:6px}.bc span{margin:0 4px}
+h1{font-size:21px;margin:0 0 14px;display:flex;align-items:center;gap:8px}h1 .bk{font-size:18px;color:var(--sub)}
+h2{font-size:16px;margin:26px 0 4px}h3{font-size:13.5px;margin:16px 0 6px}
+.desc{font-size:11.5px;color:var(--sub);margin:0 0 8px}.hint{font-size:11px;color:var(--mut)}
+label.l{display:block;font-size:13px;margin:14px 0 4px}
+input,select,textarea{font:inherit;font-size:14px;color:var(--tx);border:1px solid var(--line);border-radius:6px;height:34px;padding:0 12px;background:#fff;width:100%}
+textarea{height:auto;padding:8px 12px}
+input.s,select.s{width:auto;min-width:90px;height:30px;font-size:13px;padding:0 8px}
+.btn{font:inherit;font-weight:600;font-size:13.5px;border:0;border-radius:6px;height:34px;padding:0 14px;cursor:pointer;color:#fff;background:var(--green)}
+.btn.blue{background:var(--blue)}.btn.gray{background:#edf2f7;color:var(--tx)}.btn.sm{height:28px;font-size:12px;padding:0 10px}.btn:disabled{opacity:.45;cursor:not-allowed}
+table{border-collapse:collapse;width:100%}th{font-size:11px;font-weight:700;color:var(--sub);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}td.n,th.n{text-align:right}
+.sw{width:30px;height:16px;border-radius:8px;background:#cbd5e0;position:relative;display:inline-block;vertical-align:middle;cursor:pointer}.sw:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.15s}.sw.on{background:var(--blue)}.sw.on:after{left:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.alert{border-radius:6px;padding:10px 12px;font-size:12.5px;margin:8px 0}.alert.g{background:#f0fff4;border:1px solid #9ae6b4}.alert.o{background:#fffaf0;border:1px solid #fbd38d;color:#7b341e;font-weight:600}.alert.p{background:#faf5ff;border:1px solid #d6bcfa}
+.new{outline:2px dashed var(--new);outline-offset:6px;border-radius:4px;position:relative;margin:22px 0 14px}
+.new>.tag{position:absolute;top:-17px;left:-2px;background:var(--new);color:#fff;font-size:10px;font-weight:700;border-radius:3px;padding:1px 5px}
+.hide{opacity:.35;position:relative}.hide>.tag{position:absolute;top:-2px;right:0;background:#a0aec0;color:#fff;font-size:10px;font-weight:700;border-radius:3px;padding:1px 5px}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;border-radius:3px;padding:1px 6px;background:#c6f6d5;color:#22543d}.badge.p{background:#e9d8fd;color:#44337a}.badge.o{background:#feebc8;color:#7b341e}.badge.r{background:#fed7d7;color:#822727}.badge.g{background:#edf2f7;color:#4a5568}
+.ok{color:var(--green);font-weight:700}.ng{color:var(--red);font-weight:700}.warn{color:var(--ora);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+.rates{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:6px 14px}
+.rates label{display:flex;gap:6px;align-items:center;font-size:13px}.rates input{width:auto;height:auto}
+.bar{height:5px;background:#edf2f7;border-radius:3px;margin-top:3px;min-width:90px}.bar i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.note-box{background:#fffff0;border:1px solid #faf089;border-radius:6px;padding:10px 12px;font-size:12px;margin:10px 0}
+.ac{position:relative}.acl{position:absolute;top:34px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.08);z-index:3;font-size:12.5px}
+.acl div{padding:6px 10px;cursor:pointer}.acl div:hover{background:#ebf8ff}
+.legend{position:fixed;right:12px;bottom:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,.08);z-index:6;max-width:300px}
+.legend b{color:var(--new)}
+.bandh{background:#f7fafc}.kt td{background:#fffaf0}.mini td,.mini th{padding:5px 8px;font-size:12px}
+input[type=checkbox]{width:auto;min-width:0;height:auto;transform:scale(1.2)}.rt td,.rt th{padding:5px 7px;font-size:12.5px}.rt tr.selr td{background:#faf5ff}.rt tr.tot td{background:#f7fafc;border-top:2px solid #cbd5e0}.rk h3{font-size:17px;color:#4a5568;margin:14px 0 4px}.comp td,.comp th{padding:5px 8px;font-size:12.5px}.sbar{display:inline-block;width:70px;height:7px;background:#edf2f7;border-radius:4px;vertical-align:middle}.sbar i{display:block;height:100%;background:#805ad5;border-radius:4px}
+.rtabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.thumb{width:54px;height:34px;border-radius:3px;background:linear-gradient(135deg,#bee3f8,#e9d8fd);display:inline-block}
+</style></head><body>
+<div class="top"><div class="logo"><i></i>tora-oripa console</div><div class="user">test@torecacorp.jp</div></div>
+<nav class="side" id="side">
+ <div class="grp">オリパ <span>⌃</span></div>
+ <a class="sub" data-p="list">一覧</a><a class="sub">カテゴリー</a>
+ <a>カードデータベース</a><a>配送</a><a>イベント</a><a>宝箱</a><a>課金アイテム</a><a>ポイント利用ログ</a><a>決済ログ</a><a>ユーザー</a><a>お知らせ</a><a>バナー</a><a>ガチャ演出</a>
+ <div class="rush"><div class="grp">虎拳ATTACK<span class="nb">NEW</span></div>
+  <a class="sub" data-p="base">共通景品</a><a class="sub" data-p="monitor">BOXモニター</a><a class="sub" data-p="hist">当選履歴</a><div class="grp" style="font-size:11px;opacity:.7;margin-top:6px">詳細設定</div><a class="sub" data-p="scn">シナリオ</a><a class="sub" data-p="disp">表示設定</a></div>
+ <a>友達招待報酬</a><a>ユーザーランク</a><a>クーポン</a><a>アフィリコード</a><a>メンテナンスモード</a><a>設定</a>
+</nav>
+<main><div class="panel" id="pg"></div></main>
+<div class="legend" id="lg"><a onclick="this.parentNode.style.display='none'" style="float:right;cursor:pointer;color:#718096;margin-left:6px">✕</a><b>v11：管理画面を簡単にした版</b>です。オリパ編集は ①レート設定 → ②景品 → ③キリ番 の3ステップ。<br>ここで作った・変えたRUSHは「プロトで遊ぶ」でそのまま遊べます（設定とBOXはこのブラウザに保存）。<a href="front.html" target="_blank">フロント（オリパ一覧）</a>／<a href="/torecacorp/tora-rush-v10/admin.html" target="_blank">前の管理画面（v10）</a></div>
+<style>.toast{position:fixed;top:48px;left:50%;transform:translateX(-50%);background:#2f855a;color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;z-index:20;box-shadow:0 4px 12px rgba(0,0,0,.15)}.toast a{color:#fff;text-decoration:underline;margin-left:8px}.btn.pur{background:#805ad5}</style>
+<script src="state.js"></script>
+<script>
+const $=id=>document.getElementById(id);const fmt=v=>Math.round(v).toLocaleString();const man=v=>v>=10000?(v/10000).toLocaleString()+"万":fmt(v);const mt=m=>"×"+(Math.round(m*10)/10);
+const ALLR=RS.ALLR;let S=RS.load();const RANKS=["S","A","B","C","D"];
+function save(msg,g){RS.save(S);if(msg)toast(msg,g)}
+const pURL=(g,r)=>`index.html?id=${g.id}&${g.charge?"g=gold&":""}r=${r||RS.rates(g)[0]||5000}#play`;
+function toast(msg,g){const t=document.createElement("div");t.className="toast";t.innerHTML=msg+(g?`<a href="${pURL(g)}" target="_blank">プロトで遊ぶ →</a>`:"");document.body.appendChild(t);setTimeout(()=>t.remove(),g?4500:2600)}
+const G=id=>S.gachas.find(g=>String(g.id)===String(id));
+const sw=on=>`<span class="sw ${on?"on":""}"></span>`;
+const NEWB=(t,h)=>`<div class="new"><span class="tag">${t}</span>${h}</div>`;
+const HIDE=h=>`<div class="hide"><span class="tag">RUSHでは非表示</span>${h}</div>`;
+const playBtn=(g,sm,r)=>`<a class="btn pur ${sm?"sm":""}" style="display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap" href="${pURL(g,r)}" target="_blank">▶ ${sm?"遊ぶ":"プロトで遊ぶ"}</a>`;
+const pct=x=>(x*100).toFixed(1)+"%";
+const nm=v=>RS.psaName(S,v);
+// レートごとの状態（生成結果つき）
+function rstat(g,r){const c=g.rc[r],x=RS.gen(g,r),bad=c.reg.map(p=>RS.regCheck(r,c,p)).filter(Boolean);
+  const ok=!x.err.length&&!bad.length&&Math.abs(x.ret*100-c.tgt)<=0.5&&c.tgt<=102;return{c,x,bad,ok}}
+/* ---------- オリパ一覧 ---------- */
+function pList(){return`<div class="bc">オリパ<span>/</span>一覧</div><div class="row" style="justify-content:space-between"><h1 style="margin:0">オリパ一覧</h1><div><button class="btn blue" id="newRush">＋ 新規作成</button> <button class="btn blue">表示順の変更</button></div></div>
+<table style="margin-top:10px"><tr><th>ID</th><th>ヘッダー画像</th><th>名前</th><th>演出タイプ</th><th>消費タイプ</th><th class="n">販売レート</th><th class="n">全レート完売時の還元率</th><th>景品</th><th>キリ番</th><th>公開/非公開</th><th></th></tr>
+${S.gachas.map(g=>{const rs=RS.rates(g),nreg=rs.reduce((a,r)=>a+g.rc[r].reg.length,0);return`<tr style="background:#faf5ff"><td>${g.id}</td><td><span class="thumb"></span></td><td><a href="#edit/${g.id}" style="color:var(--blue2);font-weight:600">${g.name}</a></td><td><span class="badge p">虎拳ATTACK</span>${g.charge?' <span class="badge o">チャージ限定</span>':""}</td><td>${g.charge?"課金額消費":"ポイント"}</td><td class="n">${rs.length?(rs.length===1?fmt(rs[0]):man(rs[0])+"〜"+man(rs[rs.length-1])):"—"}<div class="hint">${rs.length}レート</div></td><td class="n"><b>${pct(RS.allRet(g))}</b></td><td>${(g.prizes||[]).length}種類</td><td>${nreg}件</td><td>${sw(g.pub!==false)}</td><td style="white-space:nowrap"><a class="btn blue sm" style="display:inline-flex;align-items:center;text-decoration:none" href="#edit/${g.id}">編集</a> ${playBtn(g,1)}</td></tr>`}).join("")}
+<tr><td>1072</td><td><span class="thumb"></span></td><td>gifテスト</td><td><span class="badge g">通常</span></td><td>ポイント</td><td class="n">10</td><td class="n">—</td><td>—</td><td>—</td><td>${sw(1)}</td><td><button class="btn blue sm">編集</button></td></tr></table>
+<p class="desc" style="margin-top:8px"><a href="front.html" target="_blank" style="color:var(--new);font-weight:700">フロントのオリパ一覧で見る →</a>　オリパ編集は <b>① レート設定 → ② 景品 → ③ キリ番</b> の3ステップです。</p>`}
+/* ---------- オリパ編集（v11：3ステップ） ---------- */
+let EDIT=null,SEL=10000;const RK7=["S","A","B","C","D","E","その他"];
+const esc=x=>String(x==null?"":x).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const stTxt=(g,r)=>{const b=S.boxes[g.id+":"+r];if(!b)return'<span class="hint">販売前</span>';if(b.status==="soldout")return`<span class="badge o">完売</span> <button class="btn sm" data-rs="${r}">再販する</button>`;return`<span class="badge g">販売中</span> <span class="hint">第${b.round}周 ${fmt(b.pos)}/${fmt(b.items.length)}</span>`};
+const dt=t=>new Date(t).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+function rateTable(g){const rs=ALLR.filter(r=>g.rc[r]);let s=0,p=0;
+ const rows=rs.map(r=>{const st=rstat(g,r),c=st.c;if(c.on){s+=c.N*r;p+=st.x.tot*r/10}
+  const ng=[...st.x.err,...st.bad.map(b=>"キリ番："+b),c.tgt>102?"還元率は102%まで":"",Math.abs(st.x.ret*100-c.tgt)>0.5&&!st.x.err.length?"還元率を合わせられません（口数か最大倍率を見直す）":""].filter(Boolean)[0]||"";
+  return`<tr ${c.on?"":'style="opacity:.45"'}><td><input type="checkbox" data-on="${r}" ${c.on?"checked":""}></td><td class="n"><b>${fmt(r)}</b></td>
+  <td class="n"><input class="s" type="number" min="1" value="${c.N}" data-rf="${r}" data-k="N" style="width:84px;min-width:0"></td>
+  <td class="n">×<input class="s" type="number" min="1" value="${c.max}" data-rf="${r}" data-k="max" style="width:56px;min-width:0"><div class="hint">最大 ${man(r*c.max)}pt</div></td>
+  <td class="n"><input class="s" type="number" step="0.1" value="${c.tgt}" data-rf="${r}" data-k="tgt" style="width:70px;min-width:0">%</td>
+  <td class="n"><b style="color:${st.ok?"var(--grn)":"var(--red)"}">${pct(st.x.ret)}</b></td><td class="n">${RS.avgGames(S,g,r).toFixed(1)}連</td>
+  <td>${st.ok?'<span class="ok">OK</span>':`<span class="ng">NG</span><div class="hint" style="color:var(--red)">${ng}</div>`}</td><td>${stTxt(g,r)}</td></tr>`}).join("");
+ return`<table class="rt"><tr><th>販売</th><th class="n">レート</th><th class="n">口数</th><th class="n">最大倍率</th><th class="n">還元率</th><th class="n">できあがりの還元率</th><th class="n">平均継続数<div class="hint" style="font-weight:400">目安</div></th><th>判定</th><th>販売状況</th></tr>${rows}
+ <tr class="tot"><td colspan="5"><b>全レートを1周ずつ完売した場合</b> <span class="hint">売上 ${man(s)}・払い出し ${man(p)}</span></td><td class="n"><b style="font-size:16px">${pct(s?p/s:0)}</b></td><td colspan="3"></td></tr></table>`}
+// 景品の表（オリパ編集②と、共通景品の「初期景品」で共用）。pf＝data属性の接頭辞
+function prizeTable(list,pf,g){
+ return`<table><tr><th style="width:90px">ランク</th><th>カード名</th><th>SCORE帯（pt）<div class="hint" style="font-weight:400">この範囲のSCOREが当たると出る</div></th><th class="n">在庫<div class="hint" style="font-weight:400">空欄＝無制限</div></th>${g?"<th>出るレート</th>":""}<th></th></tr>
+ ${list.map((q,i)=>{const bad=!(q.to>=q.from)?"上限は下限以上にしてください":!q.name?"カード名を入力":"";const rs=g?RS.rates(g).filter(r=>q.to>=r*0.3&&q.from<=r*g.rc[r].max):[];
+  return`<tr><td><select class="s" data-${pf}="${i}" data-k="rank" style="min-width:0">${RK7.map(k=>`<option ${k===q.rank?"selected":""}>${k}</option>`).join("")}</select></td>
+  <td><input class="s" value="${esc(q.name)}" placeholder="例：リザードン SAR PSA10" data-${pf}="${i}" data-k="name" style="width:250px"></td>
+  <td><input class="s" type="number" min="0" value="${q.from}" data-${pf}="${i}" data-k="from" style="width:110px;min-width:0"> 〜 <input class="s" type="number" min="0" value="${q.to}" data-${pf}="${i}" data-k="to" style="width:110px;min-width:0">${bad?`<div class="hint" style="color:var(--red)">${bad}</div>`:""}</td>
+  <td class="n"><input class="s" type="number" min="0" value="${q.stock==null?"":q.stock}" placeholder="無制限" data-${pf}="${i}" data-k="stock" style="width:80px;min-width:0${q.stock===0?";border-color:#b42318":""}">${q.stock===0?'<div class="hint" style="color:var(--red)">在庫切れ</div>':""}</td>
+  ${g?`<td class="hint">${rs.length?(rs.length>4?man(rs[0])+"〜"+man(rs[rs.length-1])+"（"+rs.length+"レート）":rs.map(man).join("・")):'<span style="color:var(--red)">どのレートでも出ません</span>'}</td>`:""}
+  <td><button class="btn gray sm" data-${pf}d="${i}">削除</button></td></tr>`}).join("")}
+ ${list.length?"":`<tr><td colspan="${g?6:5}" class="hint">まだ景品がありません</td></tr>`}</table>`}
+function bindPrize(list,pf,after){
+ document.querySelectorAll(`[data-${pf}]`).forEach(x=>x.onchange=()=>{const q=list[+x.getAttribute("data-"+pf)],k=x.dataset.k;if(k==="rank")q.rank=x.value;else if(k==="name")q.name=x.value.trim();else if(k==="stock")q.stock=x.value===""?null:Math.max(0,Math.round(+x.value));else q[k]=Math.max(0,Math.round(+x.value||0));after()});
+ document.querySelectorAll(`[data-${pf}d]`).forEach(x=>x.onclick=()=>{const q=list.splice(+x.getAttribute("data-"+pf+"d"),1)[0];after(q)})}
+function kiriTable(g){const r=SEL,c=g.rc[r],rows=(g.kiri[r]||(g.kiri[r]=[])),U=r/10;const nos=rows.map(k=>k.no);
+ if(!g.prizes.length)return`<div class="alert o">キリ番で出す景品がまだありません。<b>②で景品を登録</b>してから、ここで選んでください。</div>`;
+ return`<div class="rtabs">${RS.rates(g).map(x=>`<button class="btn ${x===r?"":"gray"} sm" data-ksel="${x}">${fmt(x)}<span class="hint" style="color:inherit;opacity:.8"> ${(g.kiri[x]||[]).length}</span></button>`).join("")}</div>
+ <p class="hint" style="margin:6px 0">レート ${fmt(r)}：口数 ${fmt(c.N)}／交換ptは ${fmt(U)}pt刻みで ${fmt(r*0.3)}〜${fmt(r*c.max)}pt（＝そのキリ番の口のSCOREになります）</p>
+ <table><tr><th class="n">何番目</th><th>出す景品（②で登録した景品から選ぶ）</th><th class="n">交換pt</th><th>判定</th><th></th></tr>
+ ${rows.map((k,i)=>{const q=g.prizes.find(x=>x.id===k.pid);const e=!q?"景品を選んでください":RS.regCheck(r,c,{pt:k.pt,qty:1,no:k.no})||(nos.filter(n=>n===k.no).length>1?"同じ番目が2つあります":"");
+  return`<tr><td class="n"><input class="s" type="number" min="1" max="${c.N}" value="${k.no}" data-kf="${i}" data-k="no" style="width:90px;min-width:0"> 番目</td>
+  <td><select class="s" data-kf="${i}" data-k="pid" style="min-width:260px">${g.prizes.map(x=>`<option value="${x.id}" ${x.id===k.pid?"selected":""}>${esc(x.rank)}　${esc(x.name||"（名前なし）")}</option>`).join("")}</select></td>
+  <td class="n"><input class="s" type="number" step="${U}" value="${k.pt}" data-kf="${i}" data-k="pt" style="width:120px;min-width:0"></td>
+  <td>${e?`<span class="ng">NG</span><div class="hint" style="color:var(--red)">${e}</div>`:'<span class="ok">OK</span>'}</td><td><button class="btn gray sm" data-kd="${i}">削除</button></td></tr>`}).join("")}
+ ${rows.length?"":'<tr><td colspan="5" class="hint">このレートのキリ番はありません（なくても保存できます）</td></tr>'}
+ <tr><td colspan="5"><button class="btn sm" id="kAdd">キリ番を追加</button></td></tr></table>`}
+function pEdit(id){const g0=G(id)||S.gachas[0];if(!EDIT||String(EDIT.id)!==String(g0.id)){EDIT=JSON.parse(JSON.stringify(g0));EDIT.prizes=EDIT.prizes||[];EDIT.kiri=EDIT.kiri||{};SEL=EDIT.rc[10000]?10000:RS.rates(EDIT)[0]||+Object.keys(EDIT.rc)[0]}const g=EDIT;if(!g.rc[SEL]||!g.rc[SEL].on)SEL=RS.rates(g)[0]||+Object.keys(g.rc)[0];
+ RS.syncKiri(g);const dup=RS.rates(g).some(r=>{const n=(g.kiri[r]||[]).map(k=>k.no);return new Set(n).size!==n.length});
+ const pbad=g.prizes.some(q=>!q.name||!(q.to>=q.from));const allOk=RS.rates(g).every(r=>rstat(g,r).ok)&&RS.rates(g).length>0&&!dup&&!pbad;
+return`<div class="bc">オリパ<span>/</span>一覧<span>/</span>編集</div><h1><a class="bk" href="#list" style="text-decoration:none">←</a>オリパ編集 <span class="hint" style="font-weight:400">ID ${g.id}</span></h1>
+<p class="desc">上から順に ① → ② → ③ を埋めて保存します。③のキリ番は使わなければ空のままで構いません。</p>
+<div class="row" style="gap:18px;align-items:flex-end"><div><label class="l" style="margin-top:0">オリパ名</label><input id="gName" value="${esc(g.name)}" style="width:320px"></div>
+<div><label class="l" style="margin-top:0">消費タイプ</label><select id="gCharge"><option value="0" ${g.charge?"":"selected"}>ポイント</option><option value="1" ${g.charge?"selected":""}>課金額消費（チャージ限定）</option></select></div>
+<div><label class="l" style="margin-top:0">公開</label><span class="sw ${g.pub!==false?"on":""}" id="gPub"></span></div></div>
+${NEWB("① レート設定（口数・最大倍率・還元率）",`<p class="desc" style="margin:0 0 6px">入力するのは <b>口数・最大倍率・還元率</b> の3つだけです。中身（倍率の並び）は自動で作られ、できあがりの還元率と平均継続数がその場で出ます。BOXは販売・再販のたびにシャッフルされます。</p>${rateTable(g)}`)}
+${NEWB("② 景品（このRUSHで出すカード）",`<p class="desc" style="margin:0 0 6px">当たったSCOREがこの帯に入ると、<b>上の行から順に、在庫のある景品を優先して</b>出します。在庫がなくなる／どの帯にも合わない時は、共通景品の<b>補完カード</b>（何かのR／AR／SAR／PSA など）が出ます。ここの景品はプレイ画面の<b>排出カード一覧</b>に表示されます。</p>
+ ${prizeTable(g.prizes,"pz",g)}<div class="row" style="margin-top:6px"><button class="btn sm" id="pzAdd">景品を追加</button><button class="btn blue sm" id="pzInit">初期景品を読み込む</button><span class="hint">（共通景品の「初期景品」のうち、まだ入っていないものを足します）</span></div>`)}
+${NEWB("③ キリ番（決まった順番で必ず出す）",`<p class="desc" style="margin:0 0 6px">「このレートの何番目に、どの景品を出すか」を決めます。景品は②で登録したものから選びます（ない場合は②に戻って追加）。見た目はほかの景品と同じで、出る位置だけが決まっています。選んだ景品の在庫からキリ番の分を1つ使います。</p>${kiriTable(g)}`)}
+<div class="row" style="margin-top:22px"><button class="btn" id="gSave" ${allOk?"":"disabled"}>保存</button>${playBtn(g,0,SEL)}<span class="hint">${allOk?"保存すると設定を確定。販売中のBOXはそのままで、次の再販から反映（販売前のレートは最初の購入から）":"NGの項目があるので保存できません（赤字の所を直すか、そのレートの販売を外してください）"}</span></div>`}
+/* ---------- 共通景品（補完カード・初期景品） ---------- */
+function pBase(){const T=S.psa.tiers;const all=RS.allScores(S.gachas);const vals=[...all.keys()].sort((a,b)=>a-b);const none=vals.filter(v=>!RS.pickFiller(S,v,false));
+return`<div class="bc">虎拳ATTACK<span>/</span>共通景品</div><h1>共通景品 <span class="badge p">全RUSHオリパ共通</span></h1>
+<p class="desc">一度登録しておけば、どのRUSHでも使い回せる景品です。</p>
+${NEWB("① 補完カード（在庫なし・必ず出る）",`<p class="desc" style="margin:0 0 6px">RUSHごとの景品に当てはまらなかった時に出す景品を、SCOREの高さごとに1つずつ決めます。安い帯は「何かのR／AR／SAR／パック」、高い帯は「何かのPSA」のように入れます。上限を空にすると「それ以上すべて」。</p>
+ <table style="max-width:760px"><tr><th>SCORE帯（pt）</th><th>出す景品</th><th></th></tr>${T.map((t,i)=>`<tr><td><input class="s" type="number" min="0" value="${t[0]}" data-tf="${i}" data-k="0" style="width:110px;min-width:0"> 〜 <input class="s" type="number" min="0" value="${t[3]==null?"":t[3]}" placeholder="上限なし" data-tf="${i}" data-k="3" style="width:110px;min-width:0"></td><td><input class="s" value="${esc(((t[2]||[])[0]||{}).name||t[1]||"")}" placeholder="例：何かのPSA" data-tf="${i}" data-k="n" style="width:260px"></td><td><button class="btn gray sm" data-tdel="${i}">削除</button></td></tr>`).join("")}
+ <tr><td colspan="3"><button class="btn sm" id="tAdd">帯を追加</button></td></tr></table>
+ <div class="alert ${none.length?"o":"g"}" style="margin-top:8px">${none.length?`帯にすき間があります：SCORE ${none.slice(0,10).map(fmt).join("・")}${none.length>10?" ほか":""} は、どの帯にも入らないためポイントだけの付与になります。帯の範囲を直してください。`:`すき間なし：今のRUSHで出るSCORE ${vals.length}種類は、すべていずれかの補完カードに入っています。`}</div>`)}
+${NEWB("② 初期景品（新しいRUSHを作ると入ってくる景品）",`<p class="desc" style="margin:0 0 6px">RUSHを新規作成すると、ここの景品が入った状態で始まります。作成後はRUSHごとに追加・差し替え・削除できます（ここを変えても、作成済みのRUSHの景品は変わりません）。</p>
+ ${prizeTable(S.init,"in",null)}<div class="row" style="margin-top:6px"><button class="btn sm" id="inAdd">初期景品を追加</button></div>`)}`}
+/* ---------- 日別収支（12/2 追加②） ---------- */
+let PLF={gid:"",r:""};
+function dailyPL(){const H=S.hist.filter(h=>(!PLF.gid||String(h.gid)===PLF.gid)&&(!PLF.r||h.r===+PLF.r));
+ const day=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+ const M=new Map();H.forEach(h=>{const k=day(h.at);const o=M.get(k)||{n:0,sold:0,paid:0,ship:0,pt:0,pend:0};o.n++;o.sold+=h.r;o.paid+=h.score;if(h.recv==="発送")o.ship+=h.score;else if(/ポイント/.test(h.recv||""))o.pt+=h.score;else o.pend+=h.score;M.set(k,o)});
+ const rows=[...M.entries()].sort((a,b)=>a[0]<b[0]?1:-1);const T=rows.reduce((a,[,o])=>{a.n+=o.n;a.sold+=o.sold;a.paid+=o.paid;a.ship+=o.ship;a.pt+=o.pt;a.pend+=o.pend;return a},{n:0,sold:0,paid:0,ship:0,pt:0,pend:0});
+ const rates=[...new Set(S.hist.map(h=>h.r))].sort((a,b)=>a-b);
+ const tr=(k,o,b)=>`<tr${b?' style="background:#f7fafc;font-weight:700"':""}><td>${k}</td><td class="n">${fmt(o.n)}</td><td class="n">${fmt(o.sold)}</td><td class="n">${fmt(o.paid)}</td><td class="n" style="color:${o.sold-o.paid>=0?"#0a7b3e":"#b42318"}">${o.sold-o.paid>=0?"+":""}${fmt(o.sold-o.paid)}</td><td class="n">${o.sold?pct(o.paid/o.sold):"—"}</td><td class="n hint">${fmt(o.ship)}</td><td class="n hint">${fmt(o.pt)}</td><td class="n hint">${fmt(o.pend)}</td></tr>`;
+ return`<h2 style="margin-top:14px">日別収支 <span class="badge p">12/2 追加②</span> <span class="hint" style="font-weight:400">日本時間 0時締め。払い出しは結果確定時点のSCORE（受け取りの内訳は右3列）</span></h2>
+<div class="row" style="margin:6px 0"><label>オリパ</label><select id="plG" style="max-width:220px"><option value="">すべて</option>${S.gachas.map(g=>`<option value="${g.id}" ${PLF.gid===String(g.id)?"selected":""}>${g.name}</option>`).join("")}</select><label style="margin-left:12px">レート</label><select id="plR" style="max-width:160px"><option value="">すべて</option>${rates.map(r=>`<option value="${r}" ${PLF.r===String(r)?"selected":""}>${fmt(r)}</option>`).join("")}</select><button class="btn gray sm" id="plCsv" style="margin-left:auto">CSV出力</button></div>
+<table><tr><th>日付</th><th class="n">購入回数</th><th class="n">購入coin</th><th class="n">払い出しpt</th><th class="n">差額（運営側）</th><th class="n">還元率</th><th class="n">うち発送</th><th class="n">うちpt交換</th><th class="n">未選択</th></tr>
+${rows.length?rows.map(([k,o])=>tr(k,o)).join("")+tr("合計",T,true):`<tr><td colspan="9" class="hint">まだ購入がありません</td></tr>`}</table>`}
+function plCsv(){const rows=[...document.querySelectorAll("#page table")][0];const H=S.hist.filter(h=>(!PLF.gid||String(h.gid)===PLF.gid)&&(!PLF.r||h.r===+PLF.r));const day=t=>new Date(t).toLocaleDateString("ja-JP");const M=new Map();H.forEach(h=>{const k=day(h.at);const o=M.get(k)||{n:0,sold:0,paid:0};o.n++;o.sold+=h.r;o.paid+=h.score;M.set(k,o)});
+ const L=["日付,購入回数,購入coin,払い出しpt,差額,還元率"];[...M.entries()].sort().forEach(([k,o])=>L.push([k,o.n,o.sold,o.paid,o.sold-o.paid,o.sold?(o.paid/o.sold*100).toFixed(1)+"%":""].join(",")));
+ const b=new Blob(["\ufeff"+L.join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="rush_daily_pl.csv";a.click()}
+/* ---------- BOXモニター ---------- */
+function pMon(){return`<div class="bc">虎拳ATTACK<span>/</span>BOXモニター</div><h1>BOXモニター <span class="badge g">閲覧のみ</span></h1>
+<p class="desc">運営だけが見る画面です。BOXは<b>オリパ×レートごと</b>。完売した周は必ず確定還元率で着地し、<b>そのレートは購入停止</b>になります。「編集・再販」から中身を入れ替えて再販（予約も可）。</p>
+<div class="row"><span style="margin-left:auto"></span><button class="btn gray sm" id="monReset">テスト用：全BOXと履歴を初期化</button></div>
+${dailyPL()}
+<table style="margin-top:8px"><tr><th>オリパ</th><th class="n">レート</th><th class="n">確定還元率</th><th class="n">周</th><th>売れた口</th><th class="n">この周の還元率</th><th>キリ番の景品</th><th class="n">完売した周</th><th>販売状況</th><th></th></tr>
+${S.gachas.flatMap(g=>RS.rates(g).map(r=>{const key=g.id+":"+r,b=S.boxes[key],x=RS.gen(g,r);const done=S.rounds.filter(q=>q.gid===key);
+ if(!b)return`<tr><td>${g.name}</td><td class="n">${fmt(r)}</td><td class="n">${pct(x.ret)}</td><td class="n">—</td><td class="hint">未販売</td><td class="n">—</td><td class="hint">—</td><td class="n">0</td><td>${stTxt(g,r)}</td><td><a class="btn blue sm" style="display:inline-flex;text-decoration:none" href="#edit/${g.id}/${r}">編集</a></td></tr>`;
+ const N=b.items.length,km=b.kmap||{};return`<tr><td>${g.name}</td><td class="n">${fmt(r)}</td><td class="n">${pct(x.ret)}</td><td class="n">第${b.round}周</td><td>${fmt(b.pos)}／${fmt(N)}口<div class="bar"><i style="width:${b.pos/N*100}%"></i></div></td><td class="n">${b.sold?pct(b.paid/b.sold):"—"}</td><td>${(b.kiri||[]).length?b.kiri.map(no=>`<div class="hint">${no}番目 ${km[no]||""} ${b.pos>=no?'<span class="badge o">排出済み</span>':""}</div>`).join(""):'<span class="hint">なし</span>'}</td><td class="n">${done.length}${done.length?`<div class="hint">直近 ${pct(done[0].ret)}</div>`:""}</td><td>${stTxt(g,r)}</td><td style="white-space:nowrap"><a class="btn blue sm" style="display:inline-flex;text-decoration:none" href="#edit/${g.id}/${r}">${b.status==="soldout"?"編集・再販":"編集"}</a></td></tr>`})).join("")}</table>`}
+/* ---------- 当選履歴 ---------- */
+function pHist(){const H=S.hist;const pl={feat:"登録景品",npsa:"何かのカード",ptonly:"ポイント",coin:"ポイント"};
+return`<div class="bc">虎拳ATTACK<span>/</span>当選履歴</div><h1>当選履歴</h1>
+<table style="margin-top:8px"><tr><th>日時</th><th>オリパ</th><th class="n">レート</th><th>BOX</th><th class="n">倍率</th><th class="n">SCORE</th><th>演出</th><th>払い出し</th><th>受け取り</th></tr>
+${H.length?H.map(h=>{const g=G(h.gid);return`<tr><td>${new Date(h.at).toLocaleString("ja-JP")}</td><td>${g?g.name:h.gid}</td><td class="n">${fmt(h.r)}</td><td>第${h.round}周 ${fmt(h.no)}／${fmt(h.N)}口目</td><td class="n">${mt(h.u/10)}</td><td class="n">${fmt(h.score)}</td><td>${h.scn}・${h.G}連</td><td><span class="badge ${h.po==="feat"?"p":"g"}">${pl[h.po]||h.po}</span> ${h.pname||""}</td><td>${h.recv==="発送"?'<span class="badge">発送</span>':`<span class="badge g">${h.recv}</span>`}</td></tr>`}).join(""):`<tr><td colspan="9" class="hint">まだありません</td></tr>`}</table>`}
+/* ---------- シナリオ・表示設定 ---------- */
+const SN=[["白7多めで長く続く","8〜12"],["後半爆発","6〜10"],["序盤ダブル連発","5〜8"],["紫7コツコツ","8〜12"],["序盤に白7ダブル","4〜6"],["最後に白7ダブル","4〜7"],["じわじわ加速","6〜10"],["紫→白の昇格","5〜8"],["紫と白が交互","6〜10"],["短く決着","3〜5"],["最後に倍プッシュ（7を狙え）","4〜10"],["輪廻転生","4〜10"]];
+function pScn(){return`<div class="bc">虎拳ATTACK<span>/</span>シナリオ</div><h1>シナリオ <span class="badge p">全オリパ共通</span></h1><p class="desc">7の出方のパターン。結果（景品・SCORE）には影響しません。</p>
+<table><tr><th>#</th><th>シナリオ名</th><th>ゲーム数</th><th class="n">出やすさ</th></tr>${SN.map((x,i)=>`<tr><td>${i+1}</td><td><b>${x[0]}</b>${i>=10?' <span class="badge" style="background:#e2e8f0;color:#4a5568">初期リリース スコープ外（0のまま）</span>':""}</td><td>${x[1]}</td><td class="n"><input class="s" type="number" min="0" value="${S.scnw[i]??0}" data-sw="${i}" style="width:70px;min-width:0"></td></tr>`).join("")}</table>
+<div class="row"><label>復活パターン（全滑り → 暗転 → 「まだまだ」で継続）</label><input class="s" type="number" id="reviveP" value="${S.reviveP??20}" style="width:70px;min-width:0">% <span class="hint">2ゲーム目以降の各ゲームで判定。結果には影響しません（12/2 参考動画に合わせて追加）</span></div>
+<div class="row"><label>ガセ（失敗する逆転演出）<span style="font-size:11px;color:#718096">　初期リリースはスコープ外（0のまま）</span></label><input class="s" type="number" id="revFake" value="${S.revFake??0}" style="width:70px;min-width:0">%<label style="margin-left:16px">ダブル前のフリーズ<span style="font-size:11px;color:#718096">　初期リリースは使わない（0のまま）</span></label><input class="s" type="number" id="freezeP" value="${S.freezeP??0}" style="width:70px;min-width:0">%</div>
+<div class="row" style="margin-top:14px"><button class="btn" id="scnSave">保存</button></div>`}
+function pDisp(){return`<div class="bc">虎拳ATTACK<span>/</span>表示設定</div><h1>表示設定 <span class="badge p">全オリパ共通</span></h1>
+<label class="l">注意書き（購入ボタンの近くと遊び方に表示）</label><textarea rows="5" id="nTxt">${S.notice}</textarea>
+<div class="hint">還元率はBOX全体（1周）の設計値として表示（B案）。最大倍率・景品の構成・キリ番の番号は非公開</div>
+${NEWB("新規：目玉景品の表示",`<div class="row" style="margin:0">目玉景品（S賞・A賞の登録景品）を<b>画像</b>で表示。<span style="margin-left:14px">残り（在庫数）も表示する</span> <span class="sw ${S.showStock?"on":""}" id="stk"></span><span class="hint">※在庫数を出すかは<b>弁護士確認</b>のうえで決定（初期値：表示しない）</span></div>`)}
+<div class="row" style="margin-top:18px"><button class="btn" id="dSave">保存</button><span style="margin-left:auto"></span><button class="btn gray sm" id="allReset">テスト用：すべての設定・BOX・履歴を初期状態に戻す</button></div>`}
+/* ---------- ルーター ---------- */
+const P={list:pList,edit:pEdit,base:pBase,monitor:pMon,hist:pHist,scn:pScn,disp:pDisp};
+function cur(){const [p,a,r]=(location.hash.slice(1)||"list").split("/");if(p==="edit"&&r)SELQ=+r;return{p:P[p]?p:"list",a}}
+let SELQ=0;
+function go(h){location.hash=h}
+function render(){const {p,a}=cur();const y=scrollY;$("pg").innerHTML=P[p](a);document.querySelectorAll(".side a").forEach(x=>x.classList.toggle("act",x.dataset.p===p||(p==="edit"&&x.dataset.p==="list")));bind(p,a);if(p==="edit")scrollTo(0,y)}
+window.addEventListener("hashchange",()=>{render();scrollTo(0,0)});
+$("side").addEventListener("click",e=>{const x=e.target.closest("a[data-p]");if(x)go(x.dataset.p)});
+addEventListener("storage",e=>{if(e.key!==RS.LS)return;S=RS.load();const {p}=cur();if(["list","monitor","hist"].includes(p))render()});
+setInterval(()=>{if(RS.tick(S)){RS.save(S);toast("予約していた再販を実行しました");render()}},15000);
+function bind(p,a){
+ if(p==="list")$("newRush").onclick=()=>{const id=Math.max(...S.gachas.map(g=>g.id))+1;const g=RS.mkGacha(id,false,S.init);g.name="虎拳ATTACK 新規"+id;g.pub=false;S.gachas.unshift(g);save("RUSHのオリパを作成しました（ID "+id+"・初期景品入り）");EDIT=null;go("edit/"+id)};
+ if(p==="edit"){const g=EDIT;
+  $("gName").oninput=e=>g.name=e.target.value;
+  $("gCharge").onchange=e=>{g.charge=e.target.value==="1";render()};
+  $("gPub").onclick=()=>{g.pub=!(g.pub!==false);$("gPub").classList.toggle("on",g.pub)};
+  document.querySelectorAll("[data-on]").forEach(x=>x.onchange=()=>{g.rc[+x.dataset.on].on=x.checked;render()});
+  document.querySelectorAll("[data-rf]").forEach(x=>x.onchange=()=>{const cc=g.rc[+x.dataset.rf],k=x.dataset.k;if(k==="tgt")cc.tgt=Math.round((+x.value||0)*10)/10;else cc[k]=Math.max(1,Math.round(+x.value||0));render()});
+  const commit=()=>{RS.syncKiri(g);const i=S.gachas.findIndex(x=>String(x.id)===String(g.id));S.gachas[i]=JSON.parse(JSON.stringify(g))};
+  document.querySelectorAll("[data-rs]").forEach(x=>x.onclick=()=>{const r=+x.dataset.rs;commit();RS.resale(S,S.gachas.find(z=>String(z.id)===String(g.id)),r);save(`${fmt(r)}レートを再販しました（新しいBOX・第${S.boxes[g.id+":"+r].round}周）`,g);render()});
+  bindPrize(g.prizes,"pz",del=>{if(del)Object.keys(g.kiri).forEach(r=>{g.kiri[r]=g.kiri[r].filter(k=>k.pid!==del.id)});render()});
+  $("pzAdd").onclick=()=>{g.prizes.push(RS.mkP("A","",10000,10000,1));render()};
+  $("pzInit").onclick=()=>{let n=0;S.init.forEach(q=>{if(!g.prizes.some(x=>x.name===q.name)){g.prizes.push({...RS.mkP(q.rank,q.name,q.from,q.to,q.stock),img:q.img});n++}});render();toast(n?`初期景品を${n}件足しました（保存で確定）`:"初期景品はすべて入っています")};
+  document.querySelectorAll("[data-ksel]").forEach(x=>x.onclick=()=>{SEL=+x.dataset.ksel;render()});
+  if($("kAdd"))$("kAdd").onclick=()=>{const c=g.rc[SEL],U=SEL/10,q=g.prizes[0];const pt=Math.min(SEL*c.max,Math.max(SEL*0.3,Math.round(q.to/U)*U));const used=(g.kiri[SEL]||[]).map(k=>k.no);let no=Math.max(1,Math.round(c.N/2));while(used.includes(no)&&no<c.N)no++;(g.kiri[SEL]=g.kiri[SEL]||[]).push({no,pid:q.id,pt});render()};
+  document.querySelectorAll("[data-kf]").forEach(x=>x.onchange=()=>{const k=g.kiri[SEL][+x.dataset.kf],f=x.dataset.k;if(f==="pid"){k.pid=x.value;const q=g.prizes.find(z=>z.id===k.pid),c=g.rc[SEL],U=SEL/10;if(q)k.pt=Math.min(SEL*c.max,Math.max(SEL*0.3,Math.round(q.to/U)*U))}else k[f]=Math.max(0,Math.round(+x.value||0));render()});
+  document.querySelectorAll("[data-kd]").forEach(x=>x.onclick=()=>{g.kiri[SEL].splice(+x.dataset.kd,1);render()});
+  $("gSave").onclick=()=>{commit();save("保存しました",g);render()};}
+ if(p==="base"){const T=S.psa.tiers;const fin=m=>{T.sort((a,b)=>a[0]-b[0]||((a[3]==null?Infinity:a[3])-(b[3]==null?Infinity:b[3])));S.psa.min=RS.tierMin(T);save(m);render()};
+  document.querySelectorAll("[data-tf]").forEach(x=>x.onchange=()=>{const t=T[+x.dataset.tf],k=x.dataset.k;if(k==="0"){t[0]=Math.max(0,Math.round(+x.value||0));if(t[3]!=null&&t[3]<t[0])t[3]=t[0]}else if(k==="3"){t[3]=x.value===""?null:Math.max(t[0],Math.round(+x.value||0))}else{t[1]=x.value.trim();t[2]=t[1]?[{name:t[1],stock:null,pri:1}]:[]}fin("補完カードを保存しました")});
+  document.querySelectorAll("[data-tdel]").forEach(x=>x.onclick=()=>{T.splice(+x.dataset.tdel,1);fin("削除しました")});
+  $("tAdd").onclick=()=>{const mx=T.reduce((m,t)=>Math.max(m,t[3]==null?t[0]:t[3]),0);T.push([mx+1,"",[],null]);fin("帯を追加しました")};
+  bindPrize(S.init,"in",()=>{save("初期景品を保存しました");render()});
+  $("inAdd").onclick=()=>{S.init.push(RS.mkP("A","",10000,10000,1));save("初期景品を追加しました");render()};}
+ if(p==="monitor"){$("monReset").onclick=()=>{S.boxes={};S.rounds=[];S.hist=[];S.acc={};save("BOXと履歴を初期化しました");render()};$("plG").onchange=e=>{PLF.gid=e.target.value;render()};$("plR").onchange=e=>{PLF.r=e.target.value;render()};$("plCsv").onclick=plCsv}
+ if(p==="scn"){document.querySelectorAll("[data-sw]").forEach(x=>x.onchange=()=>{S.scnw[+x.dataset.sw]=Math.max(0,+x.value||0)});$("scnSave").onclick=()=>{S.revFake=Math.max(0,+$("revFake").value||0);S.freezeP=Math.max(0,+$("freezeP").value||0);S.reviveP=Math.max(0,Math.min(100,+$("reviveP").value||0));save("シナリオを保存しました")}}
+ if(p==="disp"){$("stk").onclick=()=>{S.showStock=!S.showStock;save(S.showStock?"目玉景品の残りを表示します":"目玉景品の残りを表示しません");render()};$("dSave").onclick=()=>{S.notice=$("nTxt").value;save("表示設定を保存しました")};$("allReset").onclick=()=>{RS.reset();S=RS.load();RS.save(S);EDIT=null;toast("初期状態に戻しました");render()}}
+}
+render();
+
+</script></body></html>

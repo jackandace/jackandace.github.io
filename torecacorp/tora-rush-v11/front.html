@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v11 フロント：オリパ一覧 → 虎拳ATTACK（モック）</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf7ef;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;color:#1f2937}
+.app{max-width:572px;margin:0 auto;background:#fff;min-height:100vh;padding-bottom:70px;position:relative}
+.hd{display:flex;align-items:center;gap:8px;padding:8px 12px;height:58px}
+.logo{font:900 22px/1 system-ui;color:#f59e0b;letter-spacing:.02em;text-shadow:1px 1px 0 #7c2d12}
+.coin{margin-left:auto;background:#f3f4f6;border-radius:999px;padding:6px 10px;font-weight:700;font-size:13px;display:flex;gap:5px;align-items:center}
+.ci{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#d97706);display:inline-block;flex:none}
+.plus{color:#dc2626;font-weight:900}.ib{width:34px;height:34px;border-radius:50%;background:#e5e7eb;flex:none}
+.tabs{display:flex;align-items:center;gap:2px;padding:0 10px;border-bottom:1px solid #f1f1f1}
+.tabs a{padding:10px 12px;font-size:13px;color:#6b7280;cursor:pointer;border-bottom:2px solid transparent}.tabs a.on{color:#111;font-weight:700;border-color:#f59e0b}
+.tabs select{margin-left:auto;font-size:12px;border:1px solid #e5e7eb;border-radius:6px;padding:6px 8px;background:#fff}
+.bn{margin:8px 10px;height:150px;border-radius:8px;background:linear-gradient(120deg,#7c2d12,#f59e0b 55%,#fde68a);display:flex;align-items:center;justify-content:center;color:#fff;font:900 26px/1.1 system-ui;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px}
+.card{display:block;border:1px solid #eee;border-radius:8px;overflow:hidden;background:#fff;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer}
+.th{aspect-ratio:3/2;position:relative;overflow:hidden;background:#e5e7eb}
+.dummy{background:linear-gradient(135deg,#d1d5db,#f3f4f6);display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:12px;font-weight:700}
+.ret{position:absolute;left:4px;top:4px;background:rgba(0,0,0,.55);color:#fde047;font:900 11px/1.2 system-ui;padding:2px 5px;border-radius:3px}
+.ft{display:flex;align-items:center;gap:6px;padding:8px 9px}.pr{font-weight:800;font-size:17px;display:flex;gap:4px;align-items:center;white-space:nowrap}.pr small{font-size:11px;color:#6b7280;font-weight:500}
+.rm{margin-left:auto;font-size:10.5px;color:#374151;text-align:right;min-width:42%}.rm b{font-size:11.5px}.gb{height:5px;background:#e5e7eb;border-radius:3px;margin-top:3px}.gb i{display:block;height:100%;background:#16a34a;border-radius:3px}
+/* RUSHカード */
+.rush .th{background:#0b0d18 url(art/sanctuary.webp) center/cover}
+.rush .tor{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%}
+.rush .ttl{position:absolute;left:5%;top:50%;transform:translateY(-55%);width:62%;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.rush .nm{position:absolute;left:6px;bottom:6px;right:6px;color:#fff;font-weight:800;font-size:11.5px;text-shadow:0 1px 3px #000}
+.tag{position:absolute;left:4px;top:4px;display:flex;gap:4px}.tag span{font:900 10px/1 system-ui;padding:3px 5px;border-radius:3px;background:#dc2626;color:#fff}.tag span.g{background:linear-gradient(90deg,#b45309,#facc15);color:#1f1300}
+.chip{font-size:10.5px;font-weight:700;color:#7c3aed;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.rush .ft{flex-wrap:wrap;row-gap:4px}.rush .buy{width:100%;height:40px;border:0;border-radius:8px;background:#dc2626;color:#fff;font:800 14px/1 inherit;cursor:pointer;margin-top:2px}.rush .pr{font-size:14px}.rush .rm{margin-left:auto;min-width:0}@media(max-width:480px){.rush .pr{font-size:15px}.rush .rm{margin-left:0;width:100%;text-align:left}}
+.rush.gold .th{background-image:linear-gradient(rgba(120,80,0,.35),rgba(0,0,0,.2)),url(art/sanctuary.webp)}
+.bot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:572px;background:#fff;border-top:1px solid #eee;display:grid;grid-template-columns:repeat(4,1fr);height:58px;z-index:5}
+.bot a{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#374151;gap:3px}.bot a.on{color:#d97706;font-weight:700}.bot i{width:20px;height:18px;border:2px solid currentColor;border-radius:4px}
+.memo{max-width:572px;margin:0 auto 8px;font-size:11.5px;background:#faf5ff;border:1px dashed #a78bfa;border-radius:6px;padding:7px 10px;color:#4c1d95}.memo a{color:#6d28d9}
+.empty{grid-column:1/-1;text-align:center;font-size:12px;color:#9ca3af;padding:30px 0}
+
+/* v10 プレイ前のご確認 */
+.mo{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}.mo.on{display:flex}
+.mo .in{width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:14px;padding:18px 16px 14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.mo h3{margin:0 0 12px;font-size:16px;text-align:center}
+.imp{border:1px solid #fca5a5;background:#fef2f2;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.65}
+.imp b.t{display:block;color:#dc2626;font-size:13px;margin-bottom:4px}.imp h4{margin:8px 0 2px;font-size:12.5px}.imp p{margin:0;color:#374151}
+.lk{display:block;text-align:center;margin:12px 0 4px;color:#2563eb;font-weight:700;font-size:13px;cursor:pointer;text-decoration:underline}
+.mb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.mb button{height:44px;border-radius:999px;font-weight:800;font-size:14px;cursor:pointer;border:1px solid #d1d5db;background:#fff}.mb .ok{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.rt{display:flex;gap:4px;overflow-x:auto;margin-bottom:10px}.rt button{flex:none;border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}.rt button.on{background:#111;color:#fff;border-color:#111}
+.cl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cl div{text-align:center;font-size:10.5px;line-height:1.35}.cl img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:6px;display:block;border:1px solid #e5e7eb}.cl b{display:block;color:#d97706;font-size:12px}
+.cl .rk{font-weight:900;color:#6b7280}
+.fil{margin-top:10px;font-size:11.5px;color:#4b5563;background:#f9fafb;border-radius:8px;padding:8px 10px;line-height:1.6}
+</style></head><body>
+<div class="memo"><b>v11 フロントのモック</b>：一覧のRUSHオリパをタップ →「プレイ前のご確認」→「確認した」でプレイ画面へ（ハイトレ型の流れ）。ヘッダーの ＋ でデモ用コインを補充できます。<a href="admin.html" target="_blank">管理画面モック</a>で作る・公開を切り替えると、ここに反映されます。</div>
+<div class="app">
+ <div class="hd"><span class="logo">TORA</span><span class="coin"><span class="ci"></span><b id="walN">1,000,000</b> <span class="plus" id="walAdd" title="デモ：100万コイン補充" style="cursor:pointer">⊕</span></span><span class="ib"></span><span class="ib"></span></div>
+ <div class="tabs" id="tabs"><a class="on" data-c="ポケモン">ポケモン</a><a data-c="遊戯王">遊戯王</a><a data-c="ホビー">ホビー</a><select><option>オススメ順</option><option>新着順</option><option>価格が安い順</option><option>価格が高い順</option></select></div>
+ <div class="bn">バナー</div>
+ <div class="grid" id="grid"></div>
+</div>
+<nav class="bot"><a class="on"><i></i>オリパガチャ</a><a><i></i>獲得景品</a><a><i></i>ガチャ履歴</a><a><i></i>マイページ</a></nav>
+<div class="mo" id="mConf"><div class="in">
+ <h3>ゲームオリパプレイ前のご確認</h3>
+ <div class="imp"><b class="t">重要事項</b>
+  <h4>交換コイン数について</h4><p>獲得したSCOREと同じ交換コイン数（pt）の景品が排出されます。景品はカードとして受け取るか、コインに交換するかを選べます。</p>
+  <h4>還元率について</h4><p>表示している還元率は、レートごとのBOX全体の設計値です。1回ごとの結果を保証するものではありません。</p>
+ </div>
+ <a class="lk" id="toList">排出カードリストを見る</a>
+ <div class="mb"><button type="button" data-x>閉じる</button><button type="button" class="ok" id="goPlay">確認した</button></div>
+</div></div>
+<div class="mo" id="mList"><div class="in">
+ <h3>排出カードリスト</h3>
+ <div class="rt" id="lRates"></div><div id="lBody"></div>
+ <div class="mb" style="grid-template-columns:1fr"><button type="button" id="lBack">戻る</button></div>
+</div></div>
+<script src="state.js"></script>
+<script>
+const fmt=v=>Math.round(v).toLocaleString(),man=v=>v>=10000?(v/10000).toLocaleString()+"万":fmt(v);
+const DUMMY=[{c:"ポケモン",p:574,rest:10000,n:10000,ret:"105%"},{c:"ポケモン",p:1200,rest:176,n:310,ret:"110%"},{c:"ポケモン",p:500,rest:820,n:1000},{c:"ポケモン",p:3000,rest:41,n:200},{c:"遊戯王",p:1000,rest:300,n:500},{c:"ホビー",p:800,rest:90,n:150}];
+let CAT="ポケモン";
+function rushCard(g){const r=RS.rates(g);const price=g.charge?"0":r.length===1?fmt(r[0]):`${man(r[0])}〜${man(r[r.length-1])}`;
+ return`<a class="card rush ${g.charge?"gold":""}" href="index.html?id=${g.id}${g.charge?"&g=gold":""}#play" data-gid="${g.id}"><div class="th"><img class="tor" src="art/attack_idle.jpg" alt="虎拳ATTACK">${g.charge?'<div class="tag"><span class="g">チャージ限定</span></div>':""}</div>
+ <div class="ft rf"><button type="button" class="buy">購入する</button></div></a>`}
+function dummyCard(d){return`<a class="card"><div class="th dummy">通常オリパ（既存）${d.ret?`<span class="ret">総還元率<br>${d.ret}</span>`:""}</div><div class="ft"><span class="pr"><span class="ci"></span>${fmt(d.p)}<small>/1回</small></span><span class="rm">残り <b>${fmt(d.rest)}</b> / ${fmt(d.n)}<div class="gb"><i style="width:${d.rest/d.n*100}%"></i></div></span></div></a>`}
+function render(){const S=RS.load();const rush=CAT==="ポケモン"?S.gachas.filter(g=>g.pub!==false&&RS.rates(g).length):[];const dm=DUMMY.filter(d=>d.c===CAT);
+ // 並び：通常オリパの間にRUSHが入る（2番目から）
+ const cards=dm.map(dummyCard);cards.splice(Math.min(1,cards.length),0,...rush.map(rushCard));
+ document.getElementById("grid").innerHTML=cards.join("")||'<div class="empty">オリパがありません</div>'}
+document.getElementById("tabs").addEventListener("click",e=>{const a=e.target.closest("a[data-c]");if(!a)return;CAT=a.dataset.c;document.querySelectorAll("#tabs a").forEach(x=>x.classList.toggle("on",x===a));render()});
+addEventListener("storage",e=>{if(e.key===RS.LS)render()});
+render();
+
+// v10：ゲームから離れたら「前回レート」をリセット（一覧に来た時点で消す）
+try{Object.keys(sessionStorage).filter(k=>k.startsWith("toraRush.v11.rate.")).forEach(k=>sessionStorage.removeItem(k))}catch(_){}
+// v10：保有コイン（デモ。プレイ画面と共通）
+const WKEY="toraRush.v11.wallet";const wal=()=>{const v=localStorage.getItem(WKEY);return v==null?1000000:+v};
+function paintWal(){document.getElementById("walN").textContent=fmt(wal())}paintWal();
+document.getElementById("walAdd").addEventListener("click",()=>{localStorage.setItem(WKEY,String(wal()+1000000));paintWal()});
+addEventListener("storage",e=>{if(e.key===WKEY)paintWal()});
+// v10：購入 → プレイ前のご確認 → 確認した → プレイ画面
+let HREF="",G=null,LR=0;const $=id=>document.getElementById(id);
+document.getElementById("grid").addEventListener("click",e=>{const a=e.target.closest("a.card.rush");if(!a)return;e.preventDefault();HREF=a.getAttribute("href");G=RS.load().gachas.find(g=>String(g.id)===a.dataset.gid);$("mConf").classList.add("on")});
+document.querySelectorAll("[data-x]").forEach(b=>b.addEventListener("click",()=>$("mConf").classList.remove("on")));
+$("mConf").addEventListener("click",e=>{if(e.target.id==="mConf")$("mConf").classList.remove("on")});
+$("goPlay").addEventListener("click",()=>{location.href=HREF});
+$("toList").addEventListener("click",()=>{if(!G)return;const r=RS.rates(G);LR=r.find(x=>(G.rc[x].reg||[]).length)||r[0];paintList();$("mConf").classList.remove("on");$("mList").classList.add("on")});
+$("lBack").addEventListener("click",()=>{$("mList").classList.remove("on");$("mConf").classList.add("on")});
+$("lRates").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;LR=+b.dataset.r;paintList()});
+function paintList(){const S=RS.load(),rs=RS.rates(G);
+ $("lRates").innerHTML=rs.map(r=>`<button type="button" data-r="${r}" class="${r===LR?"on":""}">${fmt(r)} coin</button>`).join("");
+ const rc=G.rc[LR];const box=(S.boxes||{})[G.id+":"+LR];const regs=(box&&box.regs)||rc.reg||[];
+ const order={S:0,A:1,B:2,C:3,D:4};const L=[...regs].sort((a,b)=>(order[a.rank]??9)-(order[b.rank]??9)||b.pt-a.pt);
+ $("lBody").innerHTML=(L.length?`<div class="cl">${L.map(p=>`<div><img src="${RS.cardImg(p)}" alt=""><span class="rk">${p.rank}賞</span> ${p.card}${p.cond?" "+p.cond:""}<b>${fmt(p.pt)} coin</b></div>`).join("")}</div>`:'<div class="fil">このレートの登録景品はありません</div>')+
+ `<div class="fil">上記のほか、SCOREに応じた交換コイン数の「何かのカード」（R／AR／SR／SAR／PSA）が排出されます。</div>`}
+</script></body></html>
