@@ -40,8 +40,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* stage */
 .stage{position:relative;width:100%;aspect-ratio:9/16;background:#000;border-radius:18px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .top{position:absolute;left:0;top:0;width:100%;height:64.06%;overflow:hidden;background:#000}
-.top video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
-.top video.show{opacity:1}
+.top video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:0}
+.top video.show{opacity:1;z-index:2}
+.top:has(video.show) video{opacity:1} /* 12/3：裏の映像も透明にせず、表の映像の下に重ねて描かせる。iPhoneは透明（opacity:0）の映像の絵を描かないため、表に出した瞬間に最初のコマで0.3秒止まっていた */
 .stage{background:#05030a}
 #gl{position:absolute;left:0;top:61.8%;width:100%;height:38.2%;display:block;background:transparent;z-index:2}
 .hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;z-index:8;pointer-events:none;gap:6px}
@@ -154,6 +155,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .frame .stage .led{top:calc(100% - var(--RH)*.9555)}
  /* v10 スマホ：映像は高さに合わせて全体を表示（切らない）。左右の空きは同じ映像をぼかして背景に */
  .frame .stage .top video{object-fit:contain;z-index:1}
+ .frame .stage .top video.show{z-index:2}
  .frame .stage .top #vbg{display:none}
  .frame .stage .top{background:#0b0712}
  .frame .stage .top:before{content:"";position:absolute;inset:-20%;z-index:0;background:
@@ -181,7 +183,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .infop{display:none!important}.rcol{display:contents}
  .ctlp{grid-column:1/-1;grid-row:4;z-index:1;align-self:end;background:none;border:0;box-shadow:none;border-radius:0;padding:0 4px 2px;margin-top:6px;border-top:1px solid rgba(255,255,255,.08)}
  .ctlh{display:none}
- .cg{grid-template-columns:repeat(5,1fr);gap:2px}
+ .cg{grid-template-columns:repeat(4,1fr);gap:2px}
  .cb,.cb.wide{grid-column:auto;flex-direction:column;justify-content:center;gap:4px;min-height:46px;padding:3px 2px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:11px;text-align:center}
  .cb.on{background:none;border-bottom-color:#d6ac7b}
  .volpop{margin:6px 4px 0}
@@ -291,7 +293,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
    <div class="cg">
     <button class="cb" type="button" id="guideBtn"><i>?</i><span>ガイド</span></button>
     <button class="cb" type="button" id="volBtn"><i>&#9835;</i><span>音量</span></button>
-    <button class="cb" type="button" id="oneBtn"><i><svg viewBox="0 0 12 16" width="11" height="15" aria-hidden="true"><path d="M7.5 0 0 9h4.5L3 16l9-10H7z" fill="currentColor"/></svg></i><span>一撃</span></button>
+    <!-- 12/3：一撃ボタンはなし（決定） -->
     <button class="cb" type="button" id="spdBtn"><i id="spdX">&times;1</i><span>速度</span></button>
     <button class="cb wide" type="button" id="autoBtn"><i>&#8635;</i><span>オート</span></button>
    </div>
@@ -815,7 +817,7 @@ function paintMain(){const o=$("oshi");if(!o)return;let t,off=false;
   else{t=plan&&!plan.played?'<b class="en">START</b><small>演出を再生</small>':'<b class="en">START</b><small>抽選する</small>'}
   if(!ready)off=true;
   if(!running&&!(plan&&!plan.played)&&soldOut(rate)){t='<b class="jp">完売</b><small>再販をお待ちください</small>';off=true}
-  $("mainLbl").innerHTML=t;o.classList.toggle("off",off);$("oneBtn").disabled=!running;
+  $("mainLbl").innerHTML=t;o.classList.toggle("off",off);
   {const off=running||!!(plan&&plan.played&&$("res").classList.contains("on"));$("lcdIdle").classList.toggle("off",off);$("stage").classList.toggle("idle",!off);const v=$("vidle");if(v){if(off)v.pause();else v.play().catch(()=>{})}}try{paintRate()}catch(_){}}
 function hudR(){}
 /* 累計SCOREプレートと加点アニメーション */
@@ -864,7 +866,7 @@ function ichigeki(){if(!running||!plan||JUMP)return;clipAudio(null);const ti=seq
   stopSfx("reellock_t1");stopSfx("reellock_t2");sfx("s777");flicker();plan.total=plan.fullTotal||0;clearFly();setPlate(plan.total);
   callout(`一撃！<small>SCORE ${fmt(plan.total)}</small>`);setWait(false);banner("");
   JUMP=true;cur=1-cur;prep(els[cur],ti);setTimeout(()=>{JUMP=false;if(running)startAt(ti)},900)}
-$("oneBtn").addEventListener("click",ichigeki);
+
 /* move stage between tabs */
 function mountStage(t){const slot=$("slot-"+t);if(slot&&$("stage").parentElement!==slot){slot.appendChild($("stage"));setTimeout(resize,30)}}
 
@@ -1074,7 +1076,7 @@ function renderInfoP(){const el=$("infop");if(!el)return;const g=GACHAS[GK];
    <div style="font-weight:800;margin-bottom:6px">排出カード（${fmt(rate)} coin）</div>${featGrid(rate,3)}
    <div style="font-size:11.5px;line-height:1.75;margin-top:10px">① レートを選んでSTART → 必ずRUSH（最低3連）<br>② 押せ！で7が揃うたびに累計SCOREが増える<br>③ 7が揃わなかったゲームで終了<br>④ SCOREと同じptの景品 →「受け取る」か「ptに交換」</div>
    <a href="#howto" data-jump="howto" style="display:block;margin-top:8px;color:#ffd36b;font-size:11.5px">詳しい遊び方・7の価値 →</a>`:`
-   <div style="font-size:11px;line-height:1.7;opacity:.92"><b style="color:#ffd36b">${NOTICE}</b><br>・結果は購入した時点で決まります。演出・AUTO・一撃・スピードで結果は変わりません<br>・何かのカードの銘柄・状態は当社が選定します<br>・PTは当社が定める数値で、市場価格を示すものではありません</div>
+   <div style="font-size:11px;line-height:1.7;opacity:.92"><b style="color:#ffd36b">${NOTICE}</b><br>・結果は購入した時点で決まります。演出・AUTO・スピードで結果は変わりません<br>・何かのカードの銘柄・状態は当社が選定します<br>・PTは当社が定める数値で、市場価格を示すものではありません</div>
    <a href="#howto" data-jump="howto" style="display:block;margin-top:8px;color:#ffd36b;font-size:11.5px">注意事項をすべて見る →</a>`}</div>`}
 let IPT=0;
 function simTable(k,r){const rows=TBL[k].rows,N=rows.reduce((a,b)=>a+b[1],0);let g=0;const d=[0,0,0,0],n=30;
@@ -1098,7 +1100,7 @@ function renderHow(){if(!RATES.find(x=>x.r===howRate))howRate=RATES[0].r;const V
   <div style="font-weight:800;margin:12px 0 4px">ご注意</div>
   <ul style="font-size:11px;opacity:.9;margin:0;padding-left:16px;line-height:1.7">
   <li><b style="color:#ffd36b">${NOTICE}</b></li>
-  <li>結果（倍率・SCORE・獲得景品）は購入した時点で決まります。RUSHの演出・押せ！・AUTO・一撃・スピードによって結果は変わりません</li>
+  <li>結果（倍率・SCORE・獲得景品）は購入した時点で決まります。RUSHの演出・押せ！・AUTO・スピードによって結果は変わりません</li>
   <li>RUSHの7の並びは、決まったSCOREを見せるための演出です</li>
   <li>${STATE.psa.tiers.filter(t=>t[1]).map(t=>t[1]).join("・")}のカードの内容は当社が選定します。カードの銘柄・状態はお選びいただけません</li>
   <li>PTは当社が定める数値で、景品の市場価格を示すものではありません</li>
