@@ -75,8 +75,8 @@ const fmt=v=>Math.round(v).toLocaleString(),man=v=>v>=10000?(v/10000).toLocaleSt
 const DUMMY=[{c:"ポケモン",p:574,rest:10000,n:10000,ret:"105%"},{c:"ポケモン",p:1200,rest:176,n:310,ret:"110%"},{c:"ポケモン",p:500,rest:820,n:1000},{c:"ポケモン",p:3000,rest:41,n:200},{c:"遊戯王",p:1000,rest:300,n:500},{c:"ホビー",p:800,rest:90,n:150}];
 let CAT="ポケモン";
 function rushCard(g){const r=RS.rates(g);const price=g.charge?"0":r.length===1?fmt(r[0]):`${man(r[0])}〜${man(r[r.length-1])}`;
- return`<a class="card rush ${g.charge?"gold":""}" href="index.html?id=${g.id}${g.charge?"&g=gold":""}#play" data-gid="${g.id}"><div class="th"><img class="tor" src="art/attack_idle.jpg" alt="虎拳ATTACK"><div class="tag"><span>RUSH</span>${g.charge?'<span class="g">チャージ限定</span>':""}</div><div class="nm">${g.name}</div></div>
- <div class="ft rf"><span class="pr"><span class="ci"></span>${price}<small>/1回</small></span><span class="rm">${g.charge?'<span class="chip">挑戦枠で遊べる</span>':`<span class="chip">${r.length}レートから選べる</span>`}</span><button type="button" class="buy">購入する</button></div></a>`}
+ return`<a class="card rush ${g.charge?"gold":""}" href="index.html?id=${g.id}${g.charge?"&g=gold":""}#play" data-gid="${g.id}"><div class="th"><img class="tor" src="art/attack_idle.jpg" alt="虎拳ATTACK">${g.charge?'<div class="tag"><span class="g">チャージ限定</span></div>':""}</div>
+ <div class="ft rf"><button type="button" class="buy">購入する</button></div></a>`}
 function dummyCard(d){return`<a class="card"><div class="th dummy">通常オリパ（既存）${d.ret?`<span class="ret">総還元率<br>${d.ret}</span>`:""}</div><div class="ft"><span class="pr"><span class="ci"></span>${fmt(d.p)}<small>/1回</small></span><span class="rm">残り <b>${fmt(d.rest)}</b> / ${fmt(d.n)}<div class="gb"><i style="width:${d.rest/d.n*100}%"></i></div></span></div></a>`}
 function render(){const S=RS.load();const rush=CAT==="ポケモン"?S.gachas.filter(g=>g.pub!==false&&RS.rates(g).length):[];const dm=DUMMY.filter(d=>d.c===CAT);
  // 並び：通常オリパの間にRUSHが入る（2番目から）

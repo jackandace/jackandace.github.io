@@ -57,18 +57,27 @@ function gen(g,r){const c=g.rc[r];const R0=Math.round(c.N*10*c.tgt/100),maxU=c.m
   fil.forEach(u=>items.push({u,t:"f"}));return fin();
   function fin(){const tot=items.reduce((x,y)=>x+y.u,0);return{items,err,ret:tot/(c.N*10),regN,fillN:items.filter(x=>x.t==="f").length,max:Math.max(...items.map(x=>x.u))/10,tot}}}
 const TIERS=[[0,"何かのR"],[1000,"何かのAR"],[3000,"何かのSR"],[5000,"何かのSAR"],[10000,"何かのPSA"]];
-const tierMin=t=>{const x=t.find(r=>r[1]);return x?x[0]:Infinity};
+const tierMin=t=>{const x=t.filter(r=>r[1]||(r[2]&&r[2].length)).map(r=>r[0]);return x.length?Math.min(...x):Infinity};
+// 12/3 pt別 景品登録：帯＝[from, 表示名, 候補[], to]。to=null は上限なし。帯が重なった時は幅の狭い帯を優先（1点だけの帯で特定のptを指定できる）。
+// 旧データ（fromだけの帯／ptごとの固定カード）は読み込み時にこの形へ直す
+function normPsa(st){const P=st.psa;P.tiers=P.tiers||[];P.tiers.sort((a,b)=>a[0]-b[0]);
+  P.tiers.forEach((t,i)=>{if(!t[2]||!t[2].length)t[2]=t[1]?[{name:t[1],stock:null,pri:1}]:[];if(t.length<4){const nx=P.tiers.slice(i+1).find(x=>x[0]>t[0]);t[3]=nx?nx[0]-1:null}});
+  Object.keys(P.fixed||{}).forEach(k=>{const n=P.fixed[k],v=+k;if(n){const sk=(P.fstock||{})[k];P.tiers.push([v,n,[{name:n,stock:sk==null?null:sk,pri:1}],v])}});P.fixed={};P.fstock={};
+  P.tiers.sort((a,b)=>a[0]-b[0]||((a[3]==null?Infinity:a[3])-(b[3]==null?Infinity:b[3])));P.min=tierMin(P.tiers);return st}
 function defState(){const base=defBase();const gs=[mkGacha(1301,false,base),mkGacha(1302,true,base)];return{v:9,base,psa:{name:"何かのカード",cap:0,fixed:{},tiers:TIERS.map(r=>r.slice()),min:tierMin(TIERS),vals:[]},scnw:[10,10,10,10,10,10,10,10,10,10,0,0],revFake:0,freezeP:0,reviveP:20,reviveP:20,notice:NOTICE,showStock:false,gachas:gs,boxes:{},rounds:[],hist:[],acc:{}}}
-function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.v===9&&s.gachas&&s.base){tick(s);return s}}catch(e){}return defState()}
+function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.v===9&&s.gachas&&s.base){tick(s);normPsa(s);return s}}catch(e){}return normPsa(defState())}
 function save(s){try{localStorage.setItem(LS,JSON.stringify(s))}catch(e){}}
 function reset(){try{localStorage.removeItem(LS)}catch(e){}}
 const rates=g=>Object.keys(g.rc).map(Number).filter(r=>g.rc[r].on).sort((a,b)=>a-b);
 // SCORE → 景品名（何かのR／AR／SR／SAR／PSA、または固定カード）
 const psaFor=(st,score)=>score<(st.psa.min||0)?null:score;
-const psaName=(st,v)=>{if(st.psa.fixed&&st.psa.fixed[v])return st.psa.fixed[v];let n="";st.psa.tiers.forEach(([f,nm])=>{if(v>=f)n=nm});return n};
+const psaName=(st,v)=>{const c=tierCands(st,v);return c.length?c[0].name:""};
 // v10 追加①：補完カードの候補を帯ごとに複数持てる（保険）。候補＝{name,img,stock(null=無制限),pri}。帯の [min,name] は互換のため残し、候補が無ければ name を使う
-const tierOf=(st,v)=>{let t=null;st.psa.tiers.forEach(x=>{if(v>=x[0])t=x});return t};
-const tierCands=(st,v)=>{const t=tierOf(st,v);if(!t)return[];const c=(t[2]&&t[2].length)?t[2]:(t[1]?[{name:t[1],stock:null,pri:1}]:[]);return c.slice().sort((a,b)=>(a.pri||99)-(b.pri||99))};
+const tierW=t=>(t[3]==null?Infinity:t[3])-t[0];
+const tierOf=(st,v)=>{let t=null;st.psa.tiers.forEach(x=>{if(v>=x[0]&&(x[3]==null||v<=x[3])&&(!t||tierW(x)<tierW(t)))t=x});return t};
+const tiersOf=(st,v)=>st.psa.tiers.filter(x=>v>=x[0]&&(x[3]==null||v<=x[3])).sort((a,b)=>tierW(a)-tierW(b));
+// 候補の並び：幅の狭い帯の候補（優先順）→ 重なっている広い帯の候補。狭い帯が全部在庫切れなら広い帯の景品に回る
+const tierCands=(st,v)=>tiersOf(st,v).flatMap(t=>((t[2]&&t[2].length)?t[2]:(t[1]?[{name:t[1],stock:null,pri:1}]:[])).filter(c=>c.name).slice().sort((a,b)=>(a.pri||99)-(b.pri||99)));
 // 払い出し先を決める：固定カード（在庫あり）→ 帯の候補（優先順・在庫あり）→ 無ければ null（ポイントのみ）。take=true なら在庫を1減らす
 function pickFiller(st,v,take){st.psa.fixed=st.psa.fixed||{};st.psa.fstock=st.psa.fstock||{};
   const fx=st.psa.fixed[v];if(fx){const sk=st.psa.fstock[v];if(sk==null||sk>0){if(take&&sk!=null)st.psa.fstock[v]=sk-1;return{name:fx,fixed:true}}}
@@ -94,5 +103,5 @@ const status=(s,g,r)=>{const b=(s.boxes||{})[g.id+":"+r];return !b?"before":b.st
 function cardImg(p){if(p&&p.img)return p.img;const col={S:"#d4a017",A:"#e0457b",B:"#3b82f6",C:"#10b981",D:"#8b5cf6"}[p&&p.rank]||"#64748b";const nm=String(p&&p.card||"").replace(/[<&>"]/g,"");
   const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='150' height='210' viewBox='0 0 150 210'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${col}'/><stop offset='1' stop-color='#1e1b2e'/></linearGradient></defs><rect x='3' y='3' width='144' height='204' rx='10' fill='url(#g)' stroke='#fff' stroke-opacity='.5' stroke-width='2'/><rect x='14' y='30' width='122' height='110' rx='6' fill='#fff' fill-opacity='.15'/><text x='75' y='92' font-size='34' text-anchor='middle' fill='#fff' fill-opacity='.8' font-family='sans-serif' font-weight='900'>${p&&p.rank||""}</text><text x='75' y='22' font-size='11' text-anchor='middle' fill='#fff' font-family='sans-serif' font-weight='700'>${(p&&p.cond)||""}</text><text x='75' y='165' font-size='12' text-anchor='middle' fill='#fff' font-family='sans-serif' font-weight='700'>${nm.slice(0,11)}</text><text x='75' y='182' font-size='12' text-anchor='middle' fill='#fff' font-family='sans-serif' font-weight='700'>${nm.slice(11,22)}</text><text x='75' y='200' font-size='9' text-anchor='middle' fill='#fff' fill-opacity='.7' font-family='sans-serif'>仮の画像</text></svg>`;
   return"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
-window.RS={cardImg,newBox,tick,resale,status,defBase,ALLR,LS,NOTICE,STYLES,defState,load,save,reset,mkGacha,defRate,gen,regCheck,rates,allRet,allScores,psaFor,psaName,tierMin,rng,tierCands,pickFiller};
+window.RS={cardImg,newBox,tick,resale,status,defBase,ALLR,LS,NOTICE,STYLES,defState,load,save,reset,mkGacha,defRate,gen,regCheck,rates,allRet,allScores,psaFor,psaName,tierMin,rng,tierCands,pickFiller,tierOf,normPsa};
 })();
