@@ -143,7 +143,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .res{background:linear-gradient(rgba(41,38,47,.96),rgba(25,23,31,.96))!important;border-color:#d6ac7b!important}
 /* v10 */
 #vpu{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:8;opacity:0;pointer-events:none;mix-blend-mode:screen}#vpu.on{opacity:1}
-.stage{--RZ:1.25} /* 12/5再調整：完成映像に合わせてリール窓が横幅ほぼいっぱいになる大きさ。筐体の上端は元の位置（映像の下端）に固定したまま拡大し、はみ出すのは左右と下側だけにする（映像の文字・7を隠さない）。リールの窓は3つとも全部見える大きさ */
+.stage{--RZ:1.07} /* 12/5再調整：完成映像に合わせてリール窓が横幅ほぼいっぱいになる大きさ。筐体の上端は元の位置（映像の下端）に固定したまま拡大し、はみ出すのは左右と下側だけにする（映像の文字・7を隠さない）。リールの窓は3つとも全部見える大きさ */
 .stage.pu .top video{filter:brightness(0)} /* プチュンの間は上の映像側のプチュンを隠す（中央の1つだけ見せる）。リールは隠さず、光を上に重ねる */
 #vbg{display:none;position:absolute;left:-8%;top:-8%;width:116%;height:116%;filter:blur(14px) brightness(.55) saturate(1.2);z-index:0}
 .gname,.stage .pill{display:none!important}
@@ -511,20 +511,20 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <style>
 /* 12/5：商品一覧（参考UI：消費ポイントのタブ → 賞ごとの「スコア○以上・出現率」→ 開くと景品の一覧）。遷移元は未定のため、暫定で押せボタン下に「商品一覧」リンクを置く */
 #itemM{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}#itemM.on{display:flex}
-#itemM .in{width:min(440px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:#fff8ea;color:#3a2a1a;border-radius:22px;padding:22px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5);font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
-#itemM h3{margin:0;text-align:center;font-size:24px;font-weight:900;letter-spacing:.04em}
-#itemM .dia{display:flex;align-items:center;gap:6px;margin:8px 6px 0}#itemM .dia:before,#itemM .dia:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#c9a04a)}#itemM .dia:after{background:linear-gradient(90deg,#c9a04a,transparent)}#itemM .dia i{width:8px;height:8px;background:#c9a04a;transform:rotate(45deg)}
-#itemM .sub{text-align:center;margin:10px 0 12px;font-size:14px}
-#itemM .tabs{display:flex;gap:8px;overflow-x:auto;padding:0 2px 12px;scrollbar-width:none;flex-shrink:0}#itemM .tabs::-webkit-scrollbar{display:none}
-#itemM .tabs button{flex:0 0 auto;min-width:66px;padding:9px 12px;border-radius:10px;border:0;background:#ece3d2;color:#6b5a45;font:800 15px/1 inherit;cursor:pointer}#itemM .tabs button.on{background:#f3c21b;color:#3a2a1a}
-#itemM .list{flex:1;min-height:0;overflow:auto;border:1px solid #ecdfc6;border-radius:14px;background:#fffdf8}
-#itemM .row{display:flex;align-items:center;gap:10px;padding:13px 12px;border-bottom:1px solid #f0e6d4;cursor:pointer;user-select:none}#itemM .grp:last-child .row{border-bottom:0}
-#itemM .rk{flex:0 0 auto;width:58px;text-align:center;padding:6px 0;border-radius:99px;color:#fff;font-weight:900;font-size:14px}
-#itemM .sc{flex:1;font-size:12px;white-space:nowrap}#itemM .sc b{font-size:16px;font-weight:600;margin:0 2px}
-#itemM .pr{font-size:12px;white-space:nowrap}#itemM .pr b{font-size:16px;font-weight:900}#itemM .ar{display:inline-block;margin-left:4px;transition:transform .2s;color:#8a6a1a}#itemM .grp.open .ar{transform:rotate(180deg)}
-#itemM .items{display:none;margin:0 10px 10px;background:#f8f0e2;border-radius:10px;padding:2px 10px}#itemM .grp.open .items{display:block}
-#itemM .it{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #eadcc4}#itemM .it:last-child{border-bottom:0}#itemM .it img{width:44px;height:60px;object-fit:contain;flex:0 0 auto;border-radius:4px}#itemM .it span{font-size:13.5px;line-height:1.4}#itemM .it small{display:block;color:#8a7a62;font-size:11px}
-#itemM .cls{margin-top:14px;flex-shrink:0;padding:13px;border-radius:99px;border:2px solid #eadcc4;background:#fff;color:#3a2a1a;font:900 16px/1 inherit;cursor:pointer}
+#itemM .in{width:min(440px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:linear-gradient(rgba(41,38,47,.98),rgba(20,18,25,.98));color:#f3ead9;border:1px solid #d6ac7b;border-radius:14px;padding:20px 14px 14px;box-shadow:0 10px 40px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,226,169,.15);font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+#itemM h3{margin:0;text-align:center;font-size:21px;font-weight:900;letter-spacing:.08em;color:#ffe2a9;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#itemM .dia{display:flex;align-items:center;gap:6px;margin:8px 6px 0}#itemM .dia:before,#itemM .dia:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#d6ac7b)}#itemM .dia:after{background:linear-gradient(90deg,#d6ac7b,transparent)}#itemM .dia i{width:7px;height:7px;background:#d6ac7b;transform:rotate(45deg)}
+#itemM .sub{text-align:center;margin:10px 0 12px;font-size:12.5px;color:#cfc8d8}
+#itemM .tabs{display:flex;gap:6px;overflow-x:auto;padding:0 2px 12px;scrollbar-width:none;flex-shrink:0}#itemM .tabs::-webkit-scrollbar{display:none}
+#itemM .tabs button{flex:0 0 auto;min-width:64px;padding:9px 11px;border-radius:6px;border:1px solid rgba(255,255,255,.16);background:rgba(10,9,14,.6);color:#cfc8d8;font:800 13.5px/1 inherit;font-variant-numeric:tabular-nums;cursor:pointer}#itemM .tabs button.on{background:linear-gradient(#e06152,#b32a2c 55%,#86142b);border-color:#f0b49a;color:#fff;box-shadow:0 0 10px rgba(255,214,140,.3)}
+#itemM .list{flex:1;min-height:0;overflow:auto;border:1px solid rgba(214,172,123,.35);border-radius:10px;background:rgba(10,9,14,.55)}
+#itemM .row{display:flex;align-items:center;gap:10px;padding:12px 11px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer;user-select:none}#itemM .grp:last-child .row{border-bottom:0}#itemM .row:hover{background:rgba(214,172,123,.07)}
+#itemM .rk{flex:0 0 auto;width:52px;text-align:center;padding:5px 0;border-radius:4px;color:#fff;font-weight:900;font-size:13px;letter-spacing:.04em;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(0,0,0,.4);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+#itemM .sc{flex:1;font-size:11px;white-space:nowrap;color:#cfc8d8}#itemM .sc b{font-size:15px;font-weight:800;margin:0 3px;color:#fff;font-variant-numeric:tabular-nums}
+#itemM .pr{font-size:11px;white-space:nowrap;color:#cfc8d8}#itemM .pr b{font-size:15px;font-weight:900;color:#ffe2a9;font-variant-numeric:tabular-nums}#itemM .ar{display:inline-block;margin-left:5px;transition:transform .2s;color:#d6ac7b}#itemM .grp.open .ar{transform:rotate(180deg)}
+#itemM .items{display:none;margin:0 10px 10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:2px 10px}#itemM .grp.open .items{display:block}
+#itemM .it{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)}#itemM .it:last-child{border-bottom:0}#itemM .it img{width:44px;height:60px;object-fit:contain;flex:0 0 auto;border-radius:3px}#itemM .it span{font-size:13px;line-height:1.4;color:#f3ead9}#itemM .it small{display:block;color:#d6ac7b;font-size:10.5px}
+#itemM .cls{margin-top:12px;flex-shrink:0;padding:12px;border-radius:6px;border:1px solid #d6ac7b;background:#3a3443;color:#ffe2a9;font:800 14px/1 inherit;cursor:pointer}
 </style>
 <script src="state.js"></script>
 <script type="module">
@@ -538,7 +538,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPr
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(24,1.5,10,3000);camera.position.set(0,2,345);camera.lookAt(0,2,0);
-function fitVW(){try{const st=$("stage"),tp=st.querySelector(".top"),v=$("va");if(!tp||!v||st.classList.contains("idle"))return false;const tw=tp.clientWidth,th=tp.clientHeight;if(!tw||!th)return;const vw=getComputedStyle(v).objectFit==="contain"?Math.min(tw,th*540/616):tw;const px=Math.round(vw)+"px";if(st.style.getPropertyValue("--VW")!==px){st.style.setProperty("--VW",px);return true}}catch(_){}return false}
+function fitVW(){try{const st=$("stage"),tp=st.querySelector(".top"),v=$("va");if(!tp||!v)return false;const idl=st.classList.contains("idle");if(idl)st.classList.remove("idle"); /* 待機中も、プレイ中と同じ映像の横幅で筐体の大きさを決める（同期で測るだけなので画面は変わらない） */const tw=tp.clientWidth,th=tp.clientHeight;if(idl)st.classList.add("idle");if(!tw||!th)return;const vw=getComputedStyle(v).objectFit==="contain"?Math.min(tw,th*540/616):tw;const px=Math.round(vw)+"px";if(st.style.getPropertyValue("--VW")!==px){st.style.setProperty("--VW",px);return true}}catch(_){}return false}
 function resize(){fitVW();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const tf=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const RZ=parseFloat(getComputedStyle($("stage")).getPropertyValue("--RZ"))||1;const a0=camera.aspect*RZ;camera.position.z=Math.max(196/a0/tf,146/tf);camera.updateProjectionMatrix()}
 addEventListener("resize",resize);try{new ResizeObserver(()=>resize()).observe($("stage"))}catch(_){}
 // スマホ：ヘッダー〜下の操作バーまでが1画面に収まるよう、筐体（9:16）の幅を画面の高さから決める
@@ -974,7 +974,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function newBox(r,prev){return RS.newBox(boxOf(r).g,r,prev)}
 function boxId(r){return boxOf(r).id}
 /* 商品一覧：賞はSCOREの倍率で分ける（S＝最大倍率の口、A×10以上、B×5以上、C×3以上、D×2以上、E×1以上、F×0.5以上、G それ未満）。出現率＝BOX全体の設計値 */
-const ITR=[["S","#e02f3a",null],["A","#ee6a2a",100],["B","#f29a1e",50],["C","#f2bf1a",30],["D","#1f9d55",20],["E","#1e88e5",10],["F","#2457b8",5],["G","#7c3aed",0]];let itRate=0;
+const ITR=[["S","linear-gradient(#f5d27a,#b8862b)",null],["A","linear-gradient(#e06152,#9e1f2a)",100],["B","linear-gradient(#c04a8a,#7a1f5a)",50],["C","linear-gradient(#8b5cf6,#5b21b6)",30],["D","linear-gradient(#5b6bd6,#2f3a8f)",20],["E","linear-gradient(#3f8f8a,#1f5550)",10],["F","linear-gradient(#6b6474,#45404d)",5],["G","linear-gradient(#4a4552,#2e2a35)",0]];let itRate=0; /* 12/5：色は虎拳ATTACKのトーン（金・赤・紫・グレー） */
 function itemsFor(r){const b=getBox(r),g=GACHAS[GK].g,N=b.items.length,mx=Math.max(...b.items);const grp=ITR.map(([k,c,lo])=>({k,c,lo,n:0,min:Infinity,max:0,names:new Map()}));
   const add=(G,name,img,rank,note)=>{if(!name||G.names.has(name))return;G.names.set(name,{name,img,rank,note})};
   b.items.forEach((u,i)=>{const G=u===mx?grp[0]:grp.find((x,j)=>j>0&&u>=x.lo);const sc=u*r/10;G.n++;G.min=Math.min(G.min,sc);G.max=Math.max(G.max,sc);
