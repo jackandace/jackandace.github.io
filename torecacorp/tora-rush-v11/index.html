@@ -102,6 +102,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .lcdidle{position:absolute;inset:0;z-index:3;background:#0b0712 url(art/attack_idle.jpg) center/cover no-repeat;transition:opacity .25s}
 .lcdidle video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}
 .stage.idle .top{height:100%!important}
+.stage #gl,.stage #plasma,.stage #wflash{left:calc(50% - var(--VW,100%)/2);right:auto;width:var(--VW,100%)} /* 12/5：筐体の横幅は映像の横幅に合わせる（画面が縦長で映像の左右に余白が出る端末でも、完成映像と同じ比率になる） */
 #fxlow{position:absolute;left:0;right:0;top:64.06%;bottom:0;z-index:4;pointer-events:none;mix-blend-mode:screen;overflow:hidden}#fxlow video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 #wflash{position:absolute;left:0;right:0;top:calc(100% - 38.2%);bottom:0;z-index:5;pointer-events:none;background:#fff;opacity:0}#wflash.on{animation:wfl .38s ease-out 1}@keyframes wfl{0%{opacity:.9}35%{opacity:.75}100%{opacity:0}} /* 7揃い・RUSH落下の瞬間に筐体を白く飛ばす（完成映像どおり） */.stage.idle #fxlow{display:none} /* 12/5：完成映像と同じく、映像の下側（炎・稲妻・光）を筐体の上にスクリーン合成で重ねる（vX＝元素材の下側 1080×688 を縮小した映像。本編と同じ尺・同じ加工） */
 .stage.idle .lcdidle{z-index:1}
@@ -119,6 +120,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .oshi .jp{font:900 25px/1.15 "Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:.04em}
 .oshi.off{filter:saturate(.35) brightness(.55);cursor:default;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px #3a0a12}
 .oshi.hit{transform:translateY(1px)}
+.cb.itemsSp{display:none}
 .glinks{display:flex;gap:18px}.glinks a{color:#fff;font-size:12px;font-weight:700;text-decoration:none;opacity:.9}.glinks a:hover{text-decoration:underline}
 .ctlp{grid-column:3;grid-row:1/-1;align-self:center;position:relative;background:linear-gradient(#29262f,#19171f);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px 14px 14px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
 .ctlh{font-size:13px;font-weight:800;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12)}
@@ -193,7 +195,8 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .infop{display:none!important}.rcol{display:contents}
  .ctlp{grid-column:1/-1;grid-row:4;z-index:1;align-self:end;background:none;border:0;box-shadow:none;border-radius:0;padding:0 4px 2px;margin-top:6px;border-top:1px solid rgba(255,255,255,.08)}
  .ctlh{display:none}
- .cg{grid-template-columns:repeat(4,1fr);gap:2px}
+ .cg{grid-template-columns:repeat(5,1fr);gap:2px}
+ .cb.itemsSp{display:flex}
  .cb,.cb.wide{grid-column:auto;flex-direction:column;justify-content:center;gap:4px;min-height:46px;padding:3px 2px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:11px;text-align:center}
  .cb.on{background:none;border-bottom-color:#d6ac7b}
  .volpop{margin:6px 4px 0}
@@ -216,7 +219,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .puchun i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 18px 8px #7fb4ff,0 0 60px 20px rgba(80,140,255,.7);opacity:0}
 .puchun.on i{animation:pc 1.1s ease-out .2s forwards}
 @keyframes pc{0%{opacity:0;transform:scale(30,.08)}12%{opacity:1;transform:scale(14,.1)}30%{opacity:1;transform:scale(1)}55%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.2)}}
-.led{position:absolute;left:calc(50% - 42%*var(--RZ,1));right:calc(50% - 42%*var(--RZ,1));top:calc(100% - 38.2% + 1.7%*var(--RZ,1));height:calc(7.5%*var(--RZ,1));z-index:3;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,190,.95),rgba(255,150,40,.6) 40%,rgba(255,60,0,0) 72%);mix-blend-mode:screen;opacity:0}
+.led{position:absolute;left:calc(50% - var(--VW,100%)*.42*var(--RZ,1));width:calc(var(--VW,100%)*.84*var(--RZ,1));top:calc(100% - 38.2% + 1.7%*var(--RZ,1));height:calc(7.5%*var(--RZ,1));z-index:3;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,190,.95),rgba(255,150,40,.6) 40%,rgba(255,60,0,0) 72%);mix-blend-mode:screen;opacity:0}
 .led.on{animation:led 1.6s steps(1,end)}
 @keyframes led{0%{opacity:1}6%{opacity:.15}12%{opacity:1}18%{opacity:.2}24%{opacity:1}30%{opacity:.25}36%{opacity:1}44%{opacity:.4}52%{opacity:1}64%{opacity:.6}76%{opacity:.9}100%{opacity:0}}
 .dim{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.42);opacity:0;transition:opacity .6s;pointer-events:none}.dim.on{opacity:1}
@@ -244,6 +247,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .res.m-rainbow{background:linear-gradient(135deg,rgba(170,30,60,.96),rgba(170,120,10,.96) 25%,rgba(20,140,70,.96) 50%,rgba(20,90,170,.96) 75%,rgba(110,30,170,.96))!important;border-color:#fff!important}
 .res .mul{text-align:center;font-weight:800;font-size:13px;margin-top:2px;opacity:.9}
 .res .prize{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:4px 0}.res .prize span{flex:1;min-width:0}.res .prize b{white-space:nowrap}
+.res .pimg{text-align:center;margin:8px 0 4px}.res .pimg img{height:150px;max-width:70%;object-fit:contain;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 .res .rw{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.12);padding:3px 0}
 .res .closebtn{width:100%;margin-top:10px;border:1px solid rgba(255,255,255,.6);background:none;color:#fff;border-radius:8px;padding:6px;font:inherit;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
@@ -295,7 +299,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
   <div class="frame" id="frame"><div class="slot" id="slot-play"></div></div>
   <div class="startw">
    <div class="oshi" id="oshi" role="button" tabindex="0"><div class="cap" id="mainLbl"><b class="en">START</b><small>抽選する</small></div></div>
-   <div class="glinks"><a href="#howto" data-jump="howto">遊び方・注意事項</a><a href="#howto" data-jump="howto">実績還元率</a></div>
+   <div class="glinks"><a href="#items" id="itemsBtn">商品一覧</a><a href="#howto" data-jump="howto">遊び方・注意事項</a><a href="#howto" data-jump="howto">実績還元率</a></div>
   </div>
   <div class="rcol" id="rcol"><div class="infop" id="infop"></div></div>
   <div class="ctlp">
@@ -306,6 +310,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
     <!-- 12/3：一撃ボタンはなし（決定） -->
     <button class="cb" type="button" id="spdBtn"><i id="spdX">&times;1</i><span>速度</span></button>
     <button class="cb wide" type="button" id="autoBtn"><i>&#8635;</i><span>オート</span></button>
+    <button class="cb itemsSp" type="button" id="itemsBtn2"><i>&#9636;</i><span>商品一覧</span></button><!-- 12/5：スマホ版の商品一覧ボタンは仮置き（位置はじぇいさん検討中） -->
    </div>
    <div class="volpop" id="volPop"><button type="button" id="snd">ON</button><input type="range" id="volR" min="0" max="100" value="80" aria-label="音量"><span id="volPct">80%</span><button type="button" id="qBtn" title="画質">画質 中</button></div>
   </div>
@@ -502,6 +507,25 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 </main>
 
 <div id="howM"><div class="in"><button class="x" type="button" id="howX" aria-label="閉じる">×</button><div id="howMB"></div></div></div>
+<div id="itemM" aria-hidden="true"><div class="in"><h3>商品一覧</h3><div class="dia"><i></i></div><p class="sub">消費ポイント別の商品と出現率</p><div class="tabs" id="itTabs"></div><div class="list" id="itList"></div><button type="button" class="cls" id="itClose">閉じる</button></div></div>
+<style>
+/* 12/5：商品一覧（参考UI：消費ポイントのタブ → 賞ごとの「スコア○以上・出現率」→ 開くと景品の一覧）。遷移元は未定のため、暫定で押せボタン下に「商品一覧」リンクを置く */
+#itemM{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}#itemM.on{display:flex}
+#itemM .in{width:min(440px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:#fff8ea;color:#3a2a1a;border-radius:22px;padding:22px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5);font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+#itemM h3{margin:0;text-align:center;font-size:24px;font-weight:900;letter-spacing:.04em}
+#itemM .dia{display:flex;align-items:center;gap:6px;margin:8px 6px 0}#itemM .dia:before,#itemM .dia:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#c9a04a)}#itemM .dia:after{background:linear-gradient(90deg,#c9a04a,transparent)}#itemM .dia i{width:8px;height:8px;background:#c9a04a;transform:rotate(45deg)}
+#itemM .sub{text-align:center;margin:10px 0 12px;font-size:14px}
+#itemM .tabs{display:flex;gap:8px;overflow-x:auto;padding:0 2px 12px;scrollbar-width:none;flex-shrink:0}#itemM .tabs::-webkit-scrollbar{display:none}
+#itemM .tabs button{flex:0 0 auto;min-width:66px;padding:9px 12px;border-radius:10px;border:0;background:#ece3d2;color:#6b5a45;font:800 15px/1 inherit;cursor:pointer}#itemM .tabs button.on{background:#f3c21b;color:#3a2a1a}
+#itemM .list{flex:1;min-height:0;overflow:auto;border:1px solid #ecdfc6;border-radius:14px;background:#fffdf8}
+#itemM .row{display:flex;align-items:center;gap:10px;padding:13px 12px;border-bottom:1px solid #f0e6d4;cursor:pointer;user-select:none}#itemM .grp:last-child .row{border-bottom:0}
+#itemM .rk{flex:0 0 auto;width:58px;text-align:center;padding:6px 0;border-radius:99px;color:#fff;font-weight:900;font-size:14px}
+#itemM .sc{flex:1;font-size:12px;white-space:nowrap}#itemM .sc b{font-size:16px;font-weight:600;margin:0 2px}
+#itemM .pr{font-size:12px;white-space:nowrap}#itemM .pr b{font-size:16px;font-weight:900}#itemM .ar{display:inline-block;margin-left:4px;transition:transform .2s;color:#8a6a1a}#itemM .grp.open .ar{transform:rotate(180deg)}
+#itemM .items{display:none;margin:0 10px 10px;background:#f8f0e2;border-radius:10px;padding:2px 10px}#itemM .grp.open .items{display:block}
+#itemM .it{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #eadcc4}#itemM .it:last-child{border-bottom:0}#itemM .it img{width:44px;height:60px;object-fit:contain;flex:0 0 auto;border-radius:4px}#itemM .it span{font-size:13.5px;line-height:1.4}#itemM .it small{display:block;color:#8a7a62;font-size:11px}
+#itemM .cls{margin-top:14px;flex-shrink:0;padding:13px;border-radius:99px;border:2px solid #eadcc4;background:#fff;color:#3a2a1a;font:900 16px/1 inherit;cursor:pointer}
+</style>
 <script src="state.js"></script>
 <script type="module">
 import * as THREE from './lib/three.module.js';
@@ -514,8 +538,9 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPr
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(24,1.5,10,3000);camera.position.set(0,2,345);camera.lookAt(0,2,0);
-function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const tf=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const RZ=parseFloat(getComputedStyle($("stage")).getPropertyValue("--RZ"))||1;const a0=camera.aspect*RZ;camera.position.z=Math.max(196/a0/tf,146/tf);camera.updateProjectionMatrix()}
-addEventListener("resize",resize);
+function fitVW(){try{const st=$("stage"),tp=st.querySelector(".top"),v=$("va");if(!tp||!v||st.classList.contains("idle"))return false;const tw=tp.clientWidth,th=tp.clientHeight;if(!tw||!th)return;const vw=getComputedStyle(v).objectFit==="contain"?Math.min(tw,th*540/616):tw;const px=Math.round(vw)+"px";if(st.style.getPropertyValue("--VW")!==px){st.style.setProperty("--VW",px);return true}}catch(_){}return false}
+function resize(){fitVW();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const tf=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const RZ=parseFloat(getComputedStyle($("stage")).getPropertyValue("--RZ"))||1;const a0=camera.aspect*RZ;camera.position.z=Math.max(196/a0/tf,146/tf);camera.updateProjectionMatrix()}
+addEventListener("resize",resize);try{new ResizeObserver(()=>resize()).observe($("stage"))}catch(_){}
 // スマホ：ヘッダー〜下の操作バーまでが1画面に収まるよう、筐体（9:16）の幅を画面の高さから決める
 function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(innerWidth>980||!document.body.classList.contains("playmode")){fitSP.done=false;["--SH","--SWD"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
   // 幅は画面いっぱい。高さ＝画面に収まる分（最大 9:16）。リール部分は高さの38%まで縮み、残りを映像に使う
@@ -650,7 +675,7 @@ function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
     if(r.home){const p=Math.min(1,(t-r.home.t0)/320);const to=r.home.to||0;let d=((to-r.home.a0)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;r.ang=r.home.a0+d*(1-Math.pow(1-p,3));if(p>=1){r.ang=to;r.home=null}}
     r.g.rotation.x=r.ang;
     const fast=r.state==="spin"||(r.state==="accel"&&r.w>MAXW*0.5)||(r.state==="stopping"&&!r.stop.slam&&r.w>MAXW*0.55);const m=fast?r.tex.blur:r.tex.reel;if(r.mat.map!==m){r.mat.map=m;r.mat.needsUpdate=true}});
-    const spinning=reels.some(r=>r.state==="spin"||r.state==="accel"||(r.state==="stopping"&&r.w>MAXW*0.3));plasmaTick(t,PLASMA&&spinning&&running);if(FXLOW)try{fxSync()}catch(_){}if($("reye").className)placeEye();const fl=flashTick(t);const busy=!!lightSeq||fl||reels.some(r=>r.state!=="stopped"||r.home);if(lightSeq)lightSeq(t);timeline();
+    const spinning=reels.some(r=>r.state==="spin"||r.state==="accel"||(r.state==="stopping"&&r.w>MAXW*0.3));if((t|0)%250<17&&fitVW())resize();plasmaTick(t,PLASMA&&spinning&&running);if(FXLOW)try{fxSync()}catch(_){}if($("reye").className)placeEye();const fl=flashTick(t);const busy=!!lightSeq||fl||reels.some(r=>r.state!=="stopped"||r.home);if(lightSeq)lightSeq(t);timeline();
     if(busy||needDraw>0||(++idleN%20===0)){renderer.render(scene,camera);needDraw=busy?3:needDraw-1}} // 動きがない時は3D描画を休む（スマホの負荷を下げる）
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
@@ -696,7 +721,7 @@ function mergeWait(steps){let p=null;steps.forEach(s=>{if(s.autoOnly)return;if(s
 function goNext(st){if(!st||st._nx||st!==step)return;st._nx=true;next()}
 const AU=st=>{const n=st&&st.ref?(st.au||st.f):null;return n&&RCLIPS0.includes(n)?n:null}; // その場面で鳴らす音声の名前（映像と名前が違う時は au）
 let pend=null,clipSrc=null,clipName=null,clipT0=0,clipFixT=0,clipFixN=0,clipFit=true;
-let TAILS=[];function clipAudio(n,pos,keepFix){try{if(!n){TAILS.forEach(o=>{try{o.stop()}catch(_){}});TAILS=[]}if(clipSrc){const o=clipSrc,g=o._g;o.onended=null;clipSrc=null;if(g&&n&&!keepFix){TAILS.push(o);o.onended=()=>{TAILS=TAILS.filter(x=>x!==o)}}else o.stop()}}catch(_){} /* 12/5：前の場面の音（白7ダブルの音など）は、次の場面が始まっても最後まで鳴らす（途中で消さない） */ /* 12/3：前の場面の音の余韻（虹のRUSHなど）は、次の音が始まる時に0.35秒で消す（途中でブツッと切らない） */clipName=n;if(!keepFix)clipFixN=0;if(!n||!soundOn||!AC||SPD>=4)return;pos=Math.max(0,pos||0);
+let TAILS=[];function clipAudio(n,pos,keepFix){try{if(!n){TAILS.forEach(o=>{try{o.stop()}catch(_){}});TAILS=[]}if(clipSrc){const o=clipSrc,g=o._g;o.onended=null;clipSrc=null;if(g&&n&&!keepFix&&n!==clipName){TAILS.push(o);o.onended=()=>{TAILS=TAILS.filter(x=>x!==o)}}else o.stop()}}catch(_){} /* 12/5：前の場面の音（白7ダブルの音など）は、次の場面が始まっても最後まで鳴らす（途中で消さない） */ /* 12/3：前の場面の音の余韻（虹のRUSHなど）は、次の音が始まる時に0.35秒で消す（途中でブツッと切らない） *//* 12/5修正：同じ場面の音を鳴らし直す時（速度変更・倍速音声の読み込み完了）は前の音を止める（残すと音がダブる） */clipName=n;if(!keepFix)clipFixN=0;if(!n||!soundOn||!AC||SPD>=4)return;pos=Math.max(0,pos||0);
   // 倍速：音程を変えずに速くした音声（@倍率）を使う。まだ読み込めていない間は等倍の音をそのまま鳴らす（高い声にはしない）
   const k=SPD===1?n:n+"@"+SPD;const fit=SPD===1||!!buf[k];const b=fit?buf[k]:buf[n];if(!b)return;const off=fit?pos/SPD:pos;if(off>=b.duration)return;
   const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=b;s._g=gn;s.connect(gn).connect(master());s.start(0,off);clipT0=AC.currentTime-pos/SPD;clipFit=fit;clipSrc=s;s.onended=()=>{if(clipSrc===s)clipSrc=null}}
@@ -948,6 +973,23 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 // BOX：レートごとに1つ（state.js の newBox を管理画面と共用）。完売したら再販まで買えない
 function newBox(r,prev){return RS.newBox(boxOf(r).g,r,prev)}
 function boxId(r){return boxOf(r).id}
+/* 商品一覧：賞はSCOREの倍率で分ける（S＝最大倍率の口、A×10以上、B×5以上、C×3以上、D×2以上、E×1以上、F×0.5以上、G それ未満）。出現率＝BOX全体の設計値 */
+const ITR=[["S","#e02f3a",null],["A","#ee6a2a",100],["B","#f29a1e",50],["C","#f2bf1a",30],["D","#1f9d55",20],["E","#1e88e5",10],["F","#2457b8",5],["G","#7c3aed",0]];let itRate=0;
+function itemsFor(r){const b=getBox(r),g=GACHAS[GK].g,N=b.items.length,mx=Math.max(...b.items);const grp=ITR.map(([k,c,lo])=>({k,c,lo,n:0,min:Infinity,max:0,names:new Map()}));
+  const add=(G,name,img,rank,note)=>{if(!name||G.names.has(name))return;G.names.set(name,{name,img,rank,note})};
+  b.items.forEach((u,i)=>{const G=u===mx?grp[0]:grp.find((x,j)=>j>0&&u>=x.lo);const sc=u*r/10;G.n++;G.min=Math.min(G.min,sc);G.max=Math.max(G.max,sc);
+    const m=b.meta&&b.meta[i];if(m!=null&&m>=0&&b.regs&&b.regs[m]){const q=b.regs[m];const p0=(g.prizes||[]).find(x=>x.id===q.pid);add(G,q.card,p0&&p0.img,q.rank,"キリ番")}});
+  grp.forEach(G=>{if(!G.n)return;(g.prizes||[]).forEach(p=>{if(p.name&&p.to>=G.min&&p.from<=G.max)add(G,p.name,p.img,p.rank,"")});
+    const seen=new Set();[...new Set(b.items.map(u=>u*r/10).filter(v=>v>=G.min&&v<=G.max))].forEach(v=>RS.tierCands(STATE,v).forEach(c=>{if(!seen.has(c.name)){seen.add(c.name);add(G,c.name,c.img,"","")}}));
+    if(!G.names.size)add(G,STATE.psa.name||"何かのカード",null,"","")});
+  return grp.filter(G=>G.n).map(G=>({...G,p:G.n/N*100}))}
+function renderItems(){const g=GACHAS[GK].g,rs=RS.rates(g);if(!rs.includes(itRate))itRate=rs.includes(rate)?rate:rs[0];
+  $("itTabs").innerHTML=rs.map(r=>`<button type="button" data-r="${r}" class="${r===itRate?"on":""}">${fmt(r)}</button>`).join("");
+  $("itList").innerHTML=itemsFor(itRate).map(G=>`<div class="grp"><div class="row"><span class="rk" style="background:${G.c}">${G.k}賞</span><span class="sc">スコア<b>${fmt(G.min)}</b>以上</span><span class="pr">出現率：<b>${G.p<10?G.p.toFixed(2):G.p.toFixed(1)}%</b><span class="ar">⌄</span></span></div><div class="items">${[...G.names.values()].map(x=>`<div class="it"><img src="${RS.cardImg({img:x.img,rank:x.rank||G.k,card:x.name})}" alt=""><span>${x.name}${x.note?`<small>${x.note}</small>`:""}</span></div>`).join("")}</div></div>`).join("");
+  const on=$("itTabs").querySelector("button.on");if(on)on.scrollIntoView({inline:"nearest",block:"nearest"})}
+["itemsBtn","itemsBtn2"].forEach(id=>$(id).addEventListener("click",e=>{e.preventDefault();itRate=rate;renderItems();$("itemM").classList.add("on")}));
+$("itClose").addEventListener("click",()=>$("itemM").classList.remove("on"));
+$("itemM").addEventListener("click",e=>{if(e.target.id==="itemM")$("itemM").classList.remove("on");const t=e.target.closest("[data-r]");if(t){itRate=+t.dataset.r;renderItems()}const rw=e.target.closest(".row");if(rw)rw.parentNode.classList.toggle("open")});
 function getBox(r){const id=boxId(r);RS.tick(STATE);if(!BOXES[id])BOXES[id]=newBox(r);return BOXES[id]}
 function soldOut(r){try{const b=BOXES[boxId(r)];RS.tick(STATE);return !!(b&&b.status==="soldout")}catch(e){return false}}
 function drawTicket(r){const id=boxId(r);let b=getBox(r);if(b.status==="soldout")return null;
@@ -1008,16 +1050,16 @@ function payout(score,t){
   // 登録景品の口 → その実物カード（発送かポイント）／補完の口 → SCOREと同じptの何かのカード（発送か、同じptに交換）
   const G0=GACHAS[GK].g,take=!(t&&t.demo);
   // v11：① キリ番の口 → その景品（景品の在庫も1つ減らす）
-  if(t&&t.prize){const p=t.prize;if(take&&p.pid&&G0){const q=(G0.prizes||[]).find(x=>x.id===p.pid);if(q&&q.stock>0){q.stock--;saveState()}}return{kind:"feat",name:(p.card+" "+(p.cond||"")).trim(),rank:p.rank,prize:p}}
+  if(t&&t.prize){const p=t.prize;if(take&&p.pid&&G0){const q=(G0.prizes||[]).find(x=>x.id===p.pid);if(q&&q.stock>0){q.stock--;saveState()}}const q0=G0&&(G0.prizes||[]).find(x=>x.id===p.pid);return{kind:"feat",name:(p.card+" "+(p.cond||"")).trim(),card:p.card,rank:p.rank,prize:p,img:(q0&&q0.img)||p.img||null}}
   // ② このRUSHに登録した景品のうち、SCORE帯が合って在庫のあるもの（上から順）。pt交換を選ばれても在庫は戻さない
-  {const pz=G0&&RS.pickPrize(G0,score,take,STATE);if(pz){if(take)saveState();return{kind:"npsa",rank:pz.rank,v:score,card:pz.name,name:`${pz.name}（${fmt(score)}pt）`}}}
+  {const pz=G0&&RS.pickPrize(G0,score,take,STATE);if(pz){if(take)saveState();return{kind:"npsa",rank:pz.rank,v:score,card:pz.name,img:pz.img||null,name:`${pz.name}（${fmt(score)}pt）`}}}
   // ③ なければ補完カード（何かのR／AR／SAR／PSA）
   // 12/5：補完カードの帯にすき間があっても、在庫切れでも、必ず何かのカードを出す（ポイントだけの付与にはしない）
   const v=score,GEN=()=>{const nm=STATE.psa.name||"何かのカード";return{kind:"npsa",rank:"",v,card:nm,name:`${nm}（${fmt(v)}pt）`}};
   // v10 追加①：固定カード → 帯の候補（優先順・在庫あり）の順。全部在庫切れなら汎用の「何かのカード」
   const pk=RS.pickFiller(STATE,v,!(t&&t.demo));if(!pk)return GEN();
   if(!(t&&t.demo))saveState();
-  const nm=pk.name;return{kind:"npsa",rank:"",v,card:nm,name:`${nm}（${fmt(v)}pt）`}}
+  const nm=pk.name;return{kind:"npsa",rank:"",v,card:nm,img:pk.img||null,name:`${nm}（${fmt(v)}pt）`}}
 /* =============== プロトの操作 =============== */
 let rate=0,last=null;
 // v10：前回プレイしたレートを覚える（ゲーム内にいる間＝sessionStorage。一覧 front.html に戻ると消す）
@@ -1091,11 +1133,12 @@ function build(L){const {R,t,score,c,po}=L;let PM;
     {k:"play",f:"r_total_"+(mul0>=10?"rainbow":mul0>=5?"gold":mul0>=2?"red":"green"),l:"TOTAL",ref:true,ev:[{t:0.0,fn:"undark"},{t:1.0,fn:"flicker"}]});
   mergeWait(steps);needAudio(steps.filter(x=>x.ref&&!x.autoOnly).map(x=>x.au||x.f).filter(n=>RCLIPS0.includes(n)));
   const cnt={};c.games.forEach(g=>cnt[g.k]=(cnt[g.k]||0)+1);const mul=t.u/10;
-  const prize=po.kind==="npsa"?`<div class="prize" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}${po.card}</span><b>${fmt(po.v)}pt</b></div><div style="font-size:11.5px;opacity:.85;margin-top:3px">SCORE ${fmt(score)} → ${fmt(po.v)}ptの${po.card}。カードを受け取るか、ptに交換するかを選べます</div>
+  const pimg=(po.kind==="npsa"||po.kind==="feat")?`<div class="pimg"><img src="${RS.cardImg({img:po.img,rank:po.rank,card:po.card||po.name})}" alt=""></div>`:""; /* 12/5：リザルトに景品画像を出す（画像未登録はランク色の仮画像） */
+  const prize=pimg+(po.kind==="npsa"?`<div class="prize" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}${po.card}</span><b>${fmt(po.v)}pt</b></div><div style="font-size:11.5px;opacity:.85;margin-top:3px">SCORE ${fmt(score)} → ${fmt(po.v)}ptの${po.card}。カードを受け取るか、ptに交換するかを選べます</div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="closebtn" style="margin:0;background:#fff;color:#111" type="button" data-pick="ship">カードを受け取る</button><button class="closebtn" style="margin:0" type="button" data-pick="coin">${fmt(po.v)}pt に交換</button></div><div id="pickMsg" style="font-size:12px;margin-top:6px;text-align:center"></div>`:po.kind==="ptcard"?`<div class="rw" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}PTカード</span><b>${fmt(score)}PT</b></div><div style="font-size:11.5px;opacity:.85">ポイントで自動付与しました</div>`:po.kind==="coin"?`<div class="rw" style="font-size:15px"><span>ポイント</span><b>${fmt(score)}pt</b></div><div style="font-size:11.5px;opacity:.85">${fmt(STATE.psa.min)}未満のため、ポイントを自動で付与しました</div>`:
     po.kind==="ptonly"?`<div class="rw" style="font-size:15px"><span>ポイント</span><b>${fmt(score)}</b></div><div style="font-size:11.5px;opacity:.85">この価格帯の景品が在庫切れのため、ポイントで付与しました（発送不可）</div>`:
     `${po.kind==="feat"?'<div style="text-align:center;color:#ffd36b;font-weight:900;letter-spacing:.1em;margin-top:4px">★ S賞 ★</div>':""}<div class="prize" style="font-size:15px"><span>${po.name}</span><b>${fmt(score)}PT</b></div>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="closebtn" style="margin:0;background:#fff;color:#111" type="button" data-pick="ship">発送する</button><button class="closebtn" style="margin:0" type="button" data-pick="coin">ポイントにする（${fmt(score)}）</button></div><div id="pickMsg" style="font-size:12px;margin-top:6px;text-align:center"></div>`;
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="closebtn" style="margin:0;background:#fff;color:#111" type="button" data-pick="ship">発送する</button><button class="closebtn" style="margin:0" type="button" data-pick="coin">ポイントにする（${fmt(score)}）</button></div><div id="pickMsg" style="font-size:12px;margin-top:6px;text-align:center"></div>`);
   plan={steps,total:0,fullTotal:c.rev&&c.rev.ok?c.rev.base:score,mul,lastTarget:steps.filter(x=>x.k==="win"&&x.clip!=="miss").pop().target,hud:()=>`SCORE ${fmt(plan.total)}`,
     idleText:`<b>レート ${fmt(R.r)}</b><br>SCORE ${fmt(score)}（${mulTxt(mul)}）<br>${SCN[c.si].n}・${c.games.length}ゲーム<br><span style="font-size:11px;opacity:.8">STARTで再生</span>`,
     result:()=>`<div style="text-align:center;opacity:.8">虎拳ATTACK 結果</div><div class="big">SCORE ${fmt(score)}</div>
