@@ -42,6 +42,11 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .top{position:absolute;left:0;top:0;width:100%;height:64.06%;overflow:hidden;background:#000}
 .top video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:0}
 .top video.show{opacity:1;z-index:2}
+#reye{position:absolute;z-index:3;pointer-events:none;opacity:0;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,235,235,1) 0,rgba(255,40,40,.95) 14%,rgba(255,0,0,.55) 34%,rgba(255,0,0,0) 70%);transform:translate(-50%,-50%) scale(.6)}
+#reye.on{animation:reye 1.1s ease-in-out infinite;opacity:1}
+#reye.flare{animation:reyeF .7s ease-out 1,reye 1.1s ease-in-out .7s infinite;opacity:1}
+@keyframes reye{0%,100%{transform:translate(-50%,-50%) scale(.85);filter:brightness(1)}50%{transform:translate(-50%,-50%) scale(1.1);filter:brightness(1.5)}}
+@keyframes reyeF{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(3.2);opacity:1}100%{transform:translate(-50%,-50%) scale(.95);opacity:1}} /* 12/5：虎の赤目チャンスアップ（素材が無いので、映像の虎の目の位置に赤い光を重ねる） */
 .top:has(video.show) video{opacity:1} /* 12/3：裏の映像も透明にせず、表の映像の下に重ねて描かせる。iPhoneは透明（opacity:0）の映像の絵を描かないため、表に出した瞬間に最初のコマで0.3秒止まっていた */
 .stage{background:#05030a}
 #plasma{position:absolute;left:0;top:calc(100% - 38.2%*var(--RZ,1));width:100%;height:calc(38.2%*var(--RZ,1));z-index:3;pointer-events:none;mix-blend-mode:screen}
@@ -323,7 +328,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <div id="stageHome" style="display:none">
 <div class="stage" id="stage">
   <div class="plate" id="plate"><span class="pl">累計SCORE</span><span class="pv" id="plateVal">0</span></div>
-  <div class="top"><canvas id="vbg" width="54" height="62" aria-hidden="true"></canvas><div class="lcdidle" id="lcdIdle"><video id="vidle" src="v/idle_loop.mp4" poster="art/attack_idle.jpg" loop muted playsinline autoplay preload="auto"></video></div><video id="vpu" src="v/puchun_full.mp4" muted playsinline webkit-playsinline preload="auto"></video><video id="va" playsinline webkit-playsinline muted preload="auto"></video><video id="vb" playsinline webkit-playsinline muted preload="auto"></video></div>
+  <div class="top"><div id="reye"></div><canvas id="vbg" width="54" height="62" aria-hidden="true"></canvas><div class="lcdidle" id="lcdIdle"><video id="vidle" src="v/idle_loop.mp4" poster="art/attack_idle.jpg" loop muted playsinline autoplay preload="auto"></video></div><video id="vpu" src="v/puchun_full.mp4" muted playsinline webkit-playsinline preload="auto"></video><video id="va" playsinline webkit-playsinline muted preload="auto"></video><video id="vb" playsinline webkit-playsinline muted preload="auto"></video></div>
   <canvas id="gl"></canvas><canvas id="plasma"></canvas><div class="led" id="led"></div><div class="puchun" id="puchun"><i></i></div>
   <div class="pill"><i></i><span id="hud">読み込み中</span><b id="hudR" hidden></b></div>
   <div class="banner" id="banner"></div>
@@ -584,6 +589,9 @@ let lightSeq=null;
 function fade3x3(mat){mat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vWp;").replace("#include <project_vertex>","#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;");
   sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vWp;").replace("#include <map_fragment>",`#include <map_fragment>
   float ang=atan(vWp.y-(${PIV.y.toFixed(5)}),vWp.z-(${PIV.z.toFixed(5)}));float f=smoothstep(${(PITCH*1.47).toFixed(5)},${(PITCH*1.6).toFixed(5)},abs(ang));diffuseColor.rgb*=1.0-0.985*f;`)}}
+const EYE=[404.5,79]; // 押せ待ち前の導入映像（540×616）での虎の目の位置
+function placeEye(){const e=$("reye");if(!e||!e.classList.length)return;const v=els[cur];if(!v)return;const w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;const fit=getComputedStyle(v).objectFit;const sc=fit==="contain"?Math.min(w/540,h/616):Math.max(w/540,h/616);const ox=v.offsetLeft+(w-540*sc)/2,oy=v.offsetTop+(h-616*sc)/2;e.style.left=(ox+EYE[0]*sc)+"px";e.style.top=(oy+EYE[1]*sc)+"px";const d=Math.max(26,46*sc);e.style.width=e.style.height=d+"px"}
+function reye(on){const e=$("reye");if(!e)return;e.className=on?"flare":"";if(on){placeEye();sfx("voltageup",.8)}}
 function setLight(k){needDraw=3;if(!machineMat)return;machineMat.map=tex[k];machineMat.needsUpdate=true}
 function flicker(){const t0=performance.now();const L=$("led");if(L){L.classList.remove("on");void L.offsetWidth;L.classList.add("on")}lightSeq=t=>{const e=t-t0;if(e>1600){setLight("bright");lightSeq=null;return}setLight(Math.floor(e/(e<900?70:140))%2?"dark":"bright")}}
 // 揃ったあとはリールを初期位置に戻す（次のゲームは毎回同じ位置から回す）
@@ -634,12 +642,12 @@ function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
     if(r.home){const p=Math.min(1,(t-r.home.t0)/320);const to=r.home.to||0;let d=((to-r.home.a0)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;r.ang=r.home.a0+d*(1-Math.pow(1-p,3));if(p>=1){r.ang=to;r.home=null}}
     r.g.rotation.x=r.ang;
     const fast=r.state==="spin"||(r.state==="accel"&&r.w>MAXW*0.5)||(r.state==="stopping"&&!r.stop.slam&&r.w>MAXW*0.55);const m=fast?r.tex.blur:r.tex.reel;if(r.mat.map!==m){r.mat.map=m;r.mat.needsUpdate=true}});
-    const spinning=reels.some(r=>r.state==="spin"||r.state==="accel"||(r.state==="stopping"&&r.w>MAXW*0.3));plasmaTick(t,spinning&&running);const fl=flashTick(t);const busy=!!lightSeq||fl||reels.some(r=>r.state!=="stopped"||r.home);if(lightSeq)lightSeq(t);timeline();
+    const spinning=reels.some(r=>r.state==="spin"||r.state==="accel"||(r.state==="stopping"&&r.w>MAXW*0.3));plasmaTick(t,spinning&&running);if($("reye").className)placeEye();const fl=flashTick(t);const busy=!!lightSeq||fl||reels.some(r=>r.state!=="stopped"||r.home);if(lightSeq)lightSeq(t);timeline();
     if(busy||needDraw>0||(++idleN%20===0)){renderer.render(scene,camera);needDraw=busy?3:needDraw-1}} // 動きがない時は3D描画を休む（スマホの負荷を下げる）
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 /* =============== sound =============== */
-const RCLIPS0=["r_intro","r_game_green","r_game_red","r_game_gold","r_game_rainbow","r_revive_red","r_miss","r_game_greenS","r_game_redS","r_game_goldS","r_game_rainbowS","r_total_green","r_total_red","r_total_gold","r_total_rainbow"];
+const RCLIPS0=["r_intro","r_introW","r_game_green","r_game_red","r_game_gold","r_game_rainbow","r_revive_red","r_miss","r_game_greenS","r_game_redS","r_game_goldS","r_game_rainbowS","r_total_green","r_total_red","r_total_gold","r_total_rainbow"];
 // 12/2 夜：音は「効果音だけ」の音声（ゆうぽんさんの各カットの音を、参考動画と同じ位置で重ねたもの）を映像と同時に鳴らし、BGMは別に1本を流し続ける（場面の切替でBGMが途切れない）。
 // 倍速用に、音程を変えずに速くした音声（@1.5／@2／@4）を別ファイルで持つ
 const RCLIPS=[...RCLIPS0,"bgm_loop"];
@@ -648,7 +656,7 @@ function loadSpd(sp){if(!AC||sp>=4)return;[1.5,2].forEach(x=>{if(x!==sp)RCLIPS0.
   if(sp===1)return;[...audNeed].filter(n=>RCLIPS0.includes(n)).forEach(n=>loadAud(n+"@"+sp))} // 倍速用の音声は、その速度が選ばれた時に、このプレイで使う分だけ読み込む
 // 12/5：音はそのプレイで使う分だけ読み込む（iPhoneのメモリ対策。全部読むと音だけで約125MB使っていた）。旧い個別効果音（今の演出では未使用）は読み込まない
 const AUD_BASE=["bgm_loop","bgm_idle","r_intro","r_miss"];let audNeed=new Set(AUD_BASE);const audBusy={};
-function loadAud(n){if(!AC||buf[n]||audBusy[n])return;audBusy[n]=1;fetch(`se/${n}.mp3?v=1205c`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{const base=n.split("@")[0];if(!audNeed.has(base))return;if(n.includes("@")&&+n.split("@")[1]!==SPD)return;buf[n]=b;if(n==="bgm_loop")buf.bgm=b;try{if(running&&clipName===base&&!clipFit&&n===base+"@"+SPD)clipAudio(clipName,els[cur].currentTime-PR(els[cur]))}catch(_){}}).catch(()=>{}).finally(()=>{audBusy[n]=0})}
+function loadAud(n){if(!AC||buf[n]||audBusy[n])return;audBusy[n]=1;fetch(`se/${n}.mp3?v=1205d`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{const base=n.split("@")[0];if(!audNeed.has(base))return;if(n.includes("@")&&+n.split("@")[1]!==SPD)return;buf[n]=b;if(n==="bgm_loop")buf.bgm=b;try{if(running&&clipName===base&&!clipFit&&n===base+"@"+SPD)clipAudio(clipName,els[cur].currentTime-PR(els[cur]))}catch(_){}}).catch(()=>{}).finally(()=>{audBusy[n]=0})}
 function needAudio(list){audNeed=new Set([...AUD_BASE,...list]);RCLIPS0.forEach(n=>{if(!audNeed.has(n)){delete buf[n];delete buf[n+"@1.5"];delete buf[n+"@2"]}});audNeed.forEach(loadAud);loadSpd(SPD)}
 let AC=null,buf={},live={},soundOn=true;
 // 音はページを開いた時点で全部読み込む（STARTを押してから読み込むと、最初のプチュンなどが間に合わず鳴らなかった）
@@ -721,7 +729,7 @@ function banner(t){const b=$("banner");if(t){b.textContent=t;b.classList.add("on
 // 12/2 深夜：裏で先読みした映像が先へ進んでしまっていた時（iPhoneで発生。映像だけ1〜3秒先から始まり、音とズレた）のために、必ず頭まで巻き戻し、巻き戻しが終わってから表に出す
 function rewind(el){el._fN=0;if(el.currentTime>0.02){el._seek=true;const done=()=>{el._seek=false;el.removeEventListener("seeked",done)};el.addEventListener("seeked",done);try{el.currentTime=0}catch(_){el._seek=false}setTimeout(()=>{el._seek=false},600)}}
 function watchFrames(el){if(el._rvfc||!el.requestVideoFrameCallback)return;el._rvfc=true;el._fT=0;const f=(now,md)=>{if(md.mediaTime>=PR(el)-0.03&&md.mediaTime>el._fT+0.001)el._fN=(el._fN||0)+1;el._fT=md.mediaTime;el.requestVideoFrameCallback(f)};el.requestVideoFrameCallback(f)}
-function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"||seq[i].autoOnly))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="chall"||(seq[i].k==="wait"&&!seq[i].loopFrom);el.src=`v/${seq[i].f}.mp4?v=1205c`;el._p0=PREOF[seq[i].f]||PRE;el.muted=true;el._live=false;el._pre=false;el._seek=false;el._stale=false;el._fT=0;el._fN=0;watchFrames(el);el._primeT=performance.now();el.load();const pr=el.play();if(pr&&pr.then)pr.then(()=>{if(!el._live){el.pause()}}).catch(()=>{})} // 先に一瞬再生して止めておく（iPhoneは再生しないと読み込まないため）
+function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"||seq[i].autoOnly))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="chall"||(seq[i].k==="wait"&&!seq[i].loopFrom);el.src=`v/${seq[i].f}.mp4?v=1205d`;el._p0=PREOF[seq[i].f]||PRE;el.muted=true;el._live=false;el._pre=false;el._seek=false;el._stale=false;el._fT=0;el._fN=0;watchFrames(el);el._primeT=performance.now();el.load();const pr=el.play();if(pr&&pr.then)pr.then(()=>{if(!el._live){el.pause()}}).catch(()=>{})} // 先に一瞬再生して止めておく（iPhoneは再生しないと読み込まないため）
 function renderPlan(){const box=$("plan-"+activeTab);if(!box)return;box.innerHTML=(seq.length?seq:[]).map((s,i)=>s.l?`<span class="${i===idx?"cur":""}">${s.l}</span>`:"").join("")}
 function startAt(i){loadSpd(SPD);$("dim").classList.remove("on");$("puchun").classList.remove("on"); /* 12/2：プチュンはゆうぽんさんの映像（v/freeze.mp4）に差し替え。CSSの仮演出は使わない */idx=i;step=seq[i];renderPlan();
   $("hud").textContent=step.l||"";setWait(step.k==="wait"&&!AUTO);banner(step.k==="wait"&&step.banner?step.banner:"");
@@ -804,6 +812,7 @@ function runEv(e){if(!ready)return;switch(e.fn){
   case "snap":reels.forEach((r,i)=>quick(r,e.ang[i],100,false));break;        // 1回転して7が揃う
   case "slide":reels.forEach((r,i)=>quick(r,SLIDE[i],130,true));break;        // 7が全滑りして下に抜け、コインで停止
   case "stopAll":spinStopAll(e.ang);break;
+  case "reyeOn":reye(true);break;case "reyeOff":reye(false);break;
   case "flicker":flicker();if(step&&!step._rfl&&((step.k==="win"&&step.clip!=="miss")||/^r_intro/.test(step.f||""))){step._rfl=true;reelFlash()}break;
   case "blink":{const t0=performance.now();lightSeq=t=>{const el=(t-t0);if(el>2000||!running){setLight("bright");lightSeq=null;return}setLight(Math.floor(el/400)%2?"dark":"bright")}}break;
   case "dark":setLight("dark");$("dim").classList.add("on");reels.forEach(r=>{if(r.state==="shakeB"){r.state="stopped";r.ang=r.base}});break;
@@ -861,9 +870,9 @@ function flyScore(add,label,newTotal){const st=$("stage").getBoundingClientRect(
   const hold=1500*.6/Math.sqrt(SPD),move=1500*.4/Math.sqrt(SPD),T=hold+move,o=v=>v/T;const base=`translate(${x0}px,${y0}px)`;
   f.a=el.animate([{transform:base+" scale(.8)",opacity:0,offset:0},{transform:base+" scale(1.08)",opacity:1,offset:o(1200*.12)},{transform:base+" scale(1)",opacity:1,offset:o(1200*.23)},{transform:base+" scale(1)",opacity:1,offset:o(hold)},{transform:`translate(${x0+dx}px,${y0+dy}px) scale(.24)`,opacity:0,offset:1}],{duration:T,easing:"linear",fill:"forwards"});
   f.a.onfinish=done}
-function finish(){running=false;clipAudio(null);bgmLoop("off");reels.forEach(r=>{if(r.state==="shakeB"){r.state="stopped";r.ang=r.base}});setTimeout(()=>{if(!running&&soundOn){idleBgm=false;idleBgmStart()}},400);if(last&&last.t&&!last.t.demo&&!last.cr&&(last.po.kind==="ptonly"||last.po.kind==="coin")){last.cr=1;walSet(wal()+last.score)}$("dim").classList.remove("on");$("revov").className="revov";bgm(false);setTimeout(()=>{if(!FLY.length&&plan)setPlate(plan.total);paintMain()},0);setWait(false);banner("");setLight("on");const mu=plan.mul||0;$("res").classList.remove("m-red","m-gold","m-rainbow");if(mu>=10)$("res").classList.add("m-rainbow");else if(mu>=5)$("res").classList.add("m-gold");else if(mu>=2)$("res").classList.add("m-red");$("res").innerHTML=plan.result()+`<div style="display:flex;gap:8px"><button class="closebtn" type="button" id="again">もう一度見る</button><button class="closebtn" type="button" id="resClose">閉じる</button></div>`;$("res").classList.add("on");
+function finish(){running=false;reye(false);clipAudio(null);bgmLoop("off");reels.forEach(r=>{if(r.state==="shakeB"){r.state="stopped";r.ang=r.base}});setTimeout(()=>{if(!running&&soundOn){idleBgm=false;idleBgmStart()}},400);if(last&&last.t&&!last.t.demo&&!last.cr&&(last.po.kind==="ptonly"||last.po.kind==="coin")){last.cr=1;walSet(wal()+last.score)}$("dim").classList.remove("on");$("revov").className="revov";bgm(false);setTimeout(()=>{if(!FLY.length&&plan)setPlate(plan.total);paintMain()},0);setWait(false);banner("");setLight("on");const mu=plan.mul||0;$("res").classList.remove("m-red","m-gold","m-rainbow");if(mu>=10)$("res").classList.add("m-rainbow");else if(mu>=5)$("res").classList.add("m-gold");else if(mu>=2)$("res").classList.add("m-red");$("res").innerHTML=plan.result()+`<div style="display:flex;gap:8px"><button class="closebtn" type="button" id="again">もう一度見る</button><button class="closebtn" type="button" id="resClose">閉じる</button></div>`;$("res").classList.add("on");
   $("again").addEventListener("click",()=>{if(!plan)return;plan.played=false;idle(true);$("startBtn").click()});$("resClose").addEventListener("click",()=>{idle(true)});$("hud").textContent="リザルト";idx=-1;renderPlan()}
-function idle(keepPlan){running=false;JUMP=false;pend=null;clipAudio(null);bgmLoop("off");stopAll();$("res").classList.remove("on");banner("");els.forEach(e=>{e.pause();e.classList.remove("show")});setWait(false);
+function idle(keepPlan){running=false;reye(false);JUMP=false;pend=null;clipAudio(null);bgmLoop("off");stopAll();$("res").classList.remove("on");banner("");els.forEach(e=>{e.pause();e.classList.remove("show")});setWait(false);
   if(ready){setLight("dark");reels.forEach((r,i)=>{r.state="idle";r.w=0;r.home=null;r.ang=HOME[i];r.g.rotation.x=HOME[i];r.mat.map=r.tex.reel})}
   $("oIdle").classList.add("on");const can=ready&&plan;$("startBtn").style.display=can?"inline-block":"none";
   $("idleMsg").innerHTML=!ready?"3Dモデルを読み込み中…":plan?plan.idleText:"レートを選んで、下の START を押してください";
@@ -1046,7 +1055,9 @@ function build(L){const {R,t,score,c,po}=L;let PM;
   // 12/2 改：参考動画（音入り）をつなぎ目が出ない単位で切り出して使う（v/r_*.mp4）。音・光・リールは動画の再生位置（秒）で指示
   //  1ゲームの動き（動画の実測）：押す＝稲妻でリール回転 → 1.44秒でコインの位置にロックしてブルブル震える → 2.81秒で1回転 → 2.91秒で7が揃う（＝カットイン）→ +1.43秒で拳突き上げ（ライト）
   const steps=[];const mul0=t.u/10;
-  {const tg=pickWin("pS").ang;steps.push({k:"play",f:"r_intro",l:"プチュン → OP（Go to the TORAMI BATTLE → 虎拳ATTACK）",ref:true,ev:[
+  /* 12/5 チャンスアップ（最終倍率で抽選。各25%）：×3以上＝虎の赤目／×5以上＝白7テンパイ（ボイス「見せてやる、虎拳の神髄を」）／×10以上＝両方 */
+  const CUQ=new URLSearchParams(location.search).get("cu");const CU=CUQ!=null?+CUQ:(STATE.cuP??25); /* ?cu=100 で必ず出す（確認用） */const cuHit=Math.random()*100<CU;const cuEye=cuHit&&(mul0>=10||(mul0>=3&&mul0<5)),cuW=cuHit&&mul0>=5;L.cuEye=cuEye;L.cuW=cuW;
+  {const tg=pickWin(cuW?"wS":"pS").ang;steps.push({k:"play",f:"r_intro",au:cuW?"r_introW":undefined,l:"プチュン → OP（Go to the TORAMI BATTLE → 虎拳ATTACK）"+(cuW?"［白7テンパイ］":"")+(cuEye?"［虎の赤目］":""),ref:true,ev:[...(cuEye?[{t:4.4,fn:"reyeOn"},{t:11.6,fn:"reyeOff"}]:[]),
     {t:0.0,fn:"ldark"},{t:4.67,fn:"spin"},{t:5.98,fn:"stop",i:0,ang:tg,dur:.15},{t:8.05,fn:"stop",i:1,ang:tg,dur:.15},{t:11.02,fn:"stop",i:2,ang:tg,dur:.15},{t:11.17,fn:"flicker"},{t:11.7,fn:"bgmOn"},{t:11.8,fn:"blink"}]})}
   const revP=(STATE.reviveP??10);const GAME={green:["r_game_green",2.91,1.43],red:["r_game_red",2.91,1.43],gold:["r_game_gold",2.87,1.43],rainbow:["r_game_rainbow",2.90,1.43]}; // 12/5：新しい7揃いカットイン（紫7ダブル・白7シングル・白7ダブル）は余韻の途中を切って、紫7シングルと同じ1.43秒にそろえた（映像・音とも）。 [映像, 7揃いカットインの時刻, カットインからRUSH落下（拳）までの秒数]。12/4：紫7ダブル・白7シングル・白7ダブルは専用の7揃いカットイン（ゆうぽんさん12/4納品）に差し替え。カットインの長さが違うのでRUSH落下の時刻も違う
   c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);
