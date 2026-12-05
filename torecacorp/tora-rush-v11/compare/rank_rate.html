@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>景品登録：今（SCORE帯・全レート共通）とレート別S〜Dの比較</title>
+<style>
+:root{--tx:#1a202c;--mut:#718096;--sub:#4a5568;--line:#e2e8f0;--bg:#f7fafc;--blue:#3182ce;--blue2:#2b6cb0;--green:#38a169;--red:#e53e3e;--ora:#dd6b20;--new:#805ad5}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"system-ui","Segoe UI",Helvetica,Arial,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--tx);background:var(--bg);font-size:14px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+header h1{font-size:19px;margin:0 0 4px}header p{margin:0;color:var(--sub);font-size:12.5px;line-height:1.7}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 20px;max-width:1500px;margin:0 auto}
+@media(max-width:1050px){.wrap{grid-template-columns:1fr}}
+.pane{background:#fff;border-radius:8px;border:1px solid var(--line);padding:14px 14px 18px}
+.pane h2{font-size:16px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+.tag{font-size:11px;font-weight:700;border-radius:4px;padding:2px 7px;color:#fff}.tag.now{background:#718096}.tag.new{background:var(--new)}
+.desc{font-size:12px;color:var(--sub);margin:4px 0 10px;line-height:1.7}
+h3{font-size:13.5px;margin:16px 0 6px}
+table{border-collapse:collapse;width:100%}th{font-size:11px;font-weight:700;color:var(--sub);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fafbfc}
+td{font-size:12.5px;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.rk{display:inline-block;width:24px;text-align:center;font-weight:800;font-size:11.5px;border-radius:4px;color:#fff;padding:2px 0}
+.rS{background:#d4a017}.rA{background:#e0457b}.rB{background:#3b82f6}.rC{background:#10b981}.rD{background:#8b5cf6}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 8px}.tabs span{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:4px 9px;background:#fff;color:var(--sub)}.tabs span.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.btn{display:inline-block;font-weight:600;font-size:12px;border-radius:6px;padding:6px 11px;color:#fff;background:var(--blue)}.btn.gray{background:#edf2f7;color:var(--tx)}
+.inp{display:inline-block;min-width:150px;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:12.5px;background:#fff}
+.ng{color:var(--red);font-weight:700}.ok{color:var(--green);font-weight:700}
+.alert{border-radius:6px;padding:9px 11px;font-size:12.5px;margin:10px 0;line-height:1.7}.alert.r{background:#fff5f5;border:1px solid #feb2b2}.alert.g{background:#f0fff4;border:1px solid #9ae6b4}.alert.p{background:#faf5ff;border:1px solid #d6bcfa}
+.ph{display:flex;gap:10px;align-items:flex-start;margin-top:6px}
+.phone{width:200px;flex:none;border-radius:14px;background:#1a1720;color:#fff;padding:10px;font-size:11px}
+.phone .t{font-weight:800;text-align:center;opacity:.8}.phone .sc{font-size:17px;font-weight:900;text-align:center;margin:2px 0 8px}
+.phone .cd{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.07);border-radius:8px;padding:6px}
+.phone .cd i{width:34px;height:46px;border-radius:4px;display:block;flex:none}
+.cmp{max-width:1500px;margin:0 auto;padding:0 20px 30px}
+.cmp table{background:#fff;border:1px solid var(--line);border-radius:8px}
+.cmp td{vertical-align:top;line-height:1.6}
+.cmp th:first-child{width:150px}
+</style></head><body>
+<header>
+<h1>景品登録：今（SCORE帯・全レート共通）とレート別S〜Dの比較</h1>
+<p>例：最大倍率のプリセット「普通」（〜5万レートは×30、10万〜30万は×10）。500レートの最大は SCORE 15,000、100,000レートの最大は SCORE 1,000,000 です。<br>アイスクリームさんの指摘：「500レートのS〜Dと1,000レートのS〜Dでは排出ptが変わるので、レート別に設定できないとごちゃごちゃになる」「個別設定はできるが、まとめて設定できると楽」</p>
+</header>
+
+<div class="wrap">
+<!-- 今 -->
+<section class="pane">
+<h2><span class="tag now">今</span>SCORE帯で登録（全レート共通）</h2>
+<p class="desc">景品は1回だけ登録し、「SCORE帯（○pt〜○pt）」で出る場所が決まります。ランクは景品ごとに手で付けたもので、レートとは関係ありません。</p>
+<h3>景品登録（初期景品）</h3>
+<table><tr><th>ランク</th><th>カード名</th><th class="n">SCORE帯（pt）</th><th class="n">在庫</th><th>出る口</th></tr>
+<tr><td><span class="rk rS">S</span></td><td>リザードン SAR PSA10</td><td class="n">250,000〜300,000</td><td class="n">1</td><td>10万〜30万レートの上位</td></tr>
+<tr><td><span class="rk rA">A</span></td><td>ピカチュウ ex SAR PSA10</td><td class="n">40,000〜60,000</td><td class="n">3</td><td>2,000〜5万レートの中位</td></tr>
+<tr><td><span class="rk rB">B</span></td><td>ナンジャモ SAR</td><td class="n">9,000〜15,000</td><td class="n">10</td><td><b>500レートでは最大倍率の口</b>・1,000〜5,000レートの中位</td></tr>
+</table>
+<div class="alert r"><b class="ng">起きていること</b>：500レートで最大倍率（SCORE 15,000）が出ると、当たるのはナンジャモです。リザルトと商品一覧には<b>「B賞」</b>と出るので、ユーザーは「この上にA・Sがある」と思ってしまいます。</div>
+<div class="ph"><div class="phone"><div class="t">500レート リザルト</div><div class="sc">SCORE 15,000</div><div class="cd"><i style="background:linear-gradient(#3b82f6,#1e1b2e)"></i><div><b>B賞</b> ナンジャモ SAR<br>15,000pt</div></div></div>
+<div class="desc" style="margin:0">・登録は1回で全レートに効くので手間は少ない<br>・同じSCOREなら、どのレートでも同じカードが出る<br>・ランクとレートが噛み合わない（上の問題）</div></div>
+</section>
+
+<!-- レート別 -->
+<section class="pane">
+<h2><span class="tag new">案</span>レート別にS〜Dを登録</h2>
+<p class="desc">レートのタブごとにS〜Dの5段を持ちます。<b>S＝そのレートの最大倍率</b>なので、どのレートでも一番上がS賞になります。SCOREは倍率から自動で決まり、カードだけ選びます。</p>
+<h3>まとめて設定（全レートに一括反映 → あとで個別に変更）</h3>
+<table><tr><th>ランク</th><th>倍率</th><th>500レート</th><th>1,000レート</th><th>100,000レート</th></tr>
+<tr><td><span class="rk rS">S</span></td><td>最大倍率</td><td class="n">15,000</td><td class="n">30,000</td><td class="n">1,000,000</td></tr>
+<tr><td><span class="rk rA">A</span></td><td>最大の1/2以上</td><td class="n">7,500〜</td><td class="n">15,000〜</td><td class="n">500,000〜</td></tr>
+<tr><td><span class="rk rB">B</span></td><td>最大の1/5以上</td><td class="n">3,000〜</td><td class="n">6,000〜</td><td class="n">200,000〜</td></tr>
+<tr><td><span class="rk rC">C</span></td><td>×1以上</td><td class="n">500〜</td><td class="n">1,000〜</td><td class="n">100,000〜</td></tr>
+<tr><td><span class="rk rD">D</span></td><td>×1未満</td><td class="n">〜499</td><td class="n">〜999</td><td class="n">〜99,999</td></tr>
+</table>
+<p class="desc" style="margin-top:6px">A〜Dの区切り（1/2・1/5など）は、たたき台の数字です。<span class="btn" style="margin-left:6px">全レートに反映</span></p>
+
+<h3>レート別の景品（500レートのタブ）</h3>
+<div class="tabs"><span class="on">500</span><span>1,000</span><span>2,000</span><span>3,000</span><span>5,000</span><span>…</span><span>1,000,000</span></div>
+<table><tr><th>ランク</th><th class="n">SCORE</th><th>カード</th><th class="n">在庫</th></tr>
+<tr><td><span class="rk rS">S</span></td><td class="n">15,000</td><td><span class="inp">ナンジャモ SAR</span></td><td class="n">10</td></tr>
+<tr><td><span class="rk rA">A</span></td><td class="n">7,500〜</td><td><span class="inp">何かのSAR（自動）</span></td><td class="n">—</td></tr>
+<tr><td><span class="rk rB">B</span></td><td class="n">3,000〜</td><td><span class="inp">何かのSR（自動）</span></td><td class="n">—</td></tr>
+<tr><td><span class="rk rC">C</span></td><td class="n">500〜</td><td><span class="inp">何かのAR（自動）</span></td><td class="n">—</td></tr>
+<tr><td><span class="rk rD">D</span></td><td class="n">〜499</td><td><span class="inp">何かのR（自動）</span></td><td class="n">—</td></tr>
+</table>
+<div class="alert g"><b class="ok">こうなる</b>：500レートで最大倍率が出ると<b>「S賞 ナンジャモ」</b>と出ます。同じナンジャモでも、1,000レートでは「A賞」です（SCORE 15,000は1,000レートの1/2）。</div>
+<div class="ph"><div class="phone"><div class="t">500レート リザルト</div><div class="sc">SCORE 15,000</div><div class="cd"><i style="background:linear-gradient(#d4a017,#1e1b2e)"></i><div><b>S賞</b> ナンジャモ SAR<br>15,000pt</div></div></div>
+<div class="desc" style="margin:0">・ランクが「そのレートの中での位置」になり、表記の誤解がなくなる<br>・登録はレート（15）×段（5）で多いので、「まとめて設定」で一括 → 必要なレートだけ変更<br>・在庫を複数レートで共有するか、レートごとに分けるかを決める必要あり</div></div>
+</section>
+</div>
+
+<div class="cmp">
+<h3 style="margin:0 0 8px">差分のまとめ</h3>
+<table>
+<tr><th></th><th>今（SCORE帯・全レート共通）</th><th>案（レート別S〜D）</th></tr>
+<tr><td><b>ランクの決まり方</b></td><td>景品ごとに手で付ける（レートと無関係）</td><td>そのレートの最大倍率から自動（S＝最大倍率）</td></tr>
+<tr><td><b>登録の手間</b></td><td>1回で全レートに効く</td><td>「まとめて設定」で一括反映 → 個別に変更</td></tr>
+<tr><td><b>同じカードの扱い</b></td><td>どのレートでも同じランク</td><td>レートによってランクが変わる（500ではS、1,000ではA）</td></tr>
+<tr><td><b>在庫</b></td><td>1つの在庫を全レートで使う</td><td>共有するか、レートごとに分けるかを決める</td></tr>
+<tr><td><b>キリ番</b></td><td>レート別に設定（変わらず）</td><td>レート別に設定（変わらず）</td></tr>
+<tr><td><b>商品一覧・リザルトの表記</b></td><td>最大倍率でも「B賞」などと出ることがある</td><td>どのレートでも一番上がS賞</td></tr>
+</table>
+<p class="desc" style="margin-top:10px">A〜Dの区切り、在庫の持ち方は決めてから管理画面に反映します。</p>
+</div>
+</body></html>

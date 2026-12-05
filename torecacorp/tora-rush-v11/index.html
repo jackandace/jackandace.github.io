@@ -152,12 +152,12 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .wal .ci{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#d97706);flex:none}
 .wal .pl{width:18px;height:18px;border-radius:50%;background:#b8342a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
 @media (max-width:600px){.wal{font-size:13px}}
-@media (max-width:980px){
+@media all{ /* 12/5夜：PCもスマホと同じUIに統一（アイスクリームさん・ヤシの木さん） */
  /* v10 スマホ：フレームなし・左右余白なしで画面いっぱい。リール（筐体）は高さの38%までに縮めて映像を広く見せる */
  .game{--W:var(--SWD,100vw)}
- .game:before{background:#07060c}
+ .gbody{max-width:var(--SWD,100vw);margin:0 auto;width:100%}
  .ghead{height:46px;padding:0 12px}
- .gbody{grid-template-columns:1fr auto;grid-template-rows:auto auto auto auto;column-gap:8px;padding:0;justify-content:stretch}
+ .gbody{grid-template-columns:auto 1fr;grid-template-rows:auto auto auto auto;column-gap:8px;padding:0;justify-content:stretch}
  .frame{grid-column:1/-1;grid-row:1;width:var(--SWD,100%);justify-self:center;padding:0;border-radius:0;background:none;box-shadow:none}
  .frame:before,.frame:after{display:none}
  .frame .stage{border-radius:0;aspect-ratio:auto;height:var(--SH,calc(var(--W)*16/9))}
@@ -183,30 +183,57 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .lp,.startw{display:contents}
  .mpanel{display:block;grid-column:1/-1;grid-row:2/5;background:linear-gradient(#1f1c25,#141219);border-top:1px solid rgba(214,172,123,.35);z-index:0}
  .rlab,.rlist,.glinks{display:none}
- .rsel{grid-column:1;grid-row:2;z-index:1;display:flex;align-items:stretch;margin:8px 0 0 10px;min-height:50px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(10,9,14,.6);overflow:hidden}
+ .rsel{grid-column:2;grid-row:2;z-index:1;display:flex;align-items:stretch;margin:8px 10px 0 0;min-height:50px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(10,9,14,.6);overflow:hidden}
  .rsel .rbt{flex:none;width:44px;border:0;background:rgba(255,255,255,.07);color:#ffe2a9;font:900 22px/1 "Helvetica Neue",Arial,sans-serif;cursor:pointer;touch-action:manipulation}
  .rsel .rbt:active{background:rgba(214,172,123,.3)}.rsel .rbt:disabled{color:#5d5866;cursor:default;background:rgba(255,255,255,.03)}
  .rsel .rv{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px 2px}
  .rsel .r1{display:flex;gap:6px;font-size:10px;font-weight:800;color:#cfc8d8;white-space:nowrap}
  .rsel .r2{margin-top:3px;white-space:nowrap}.rsel .r2 b{font:900 clamp(15px,4.6vw,19px)/1 "Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}.rsel .r2 small{font-size:10px;font-weight:700;margin-left:3px}
  .rsel.dis .rv{opacity:.6}
- .oshi{grid-column:2;grid-row:2;z-index:1;width:clamp(132px,38vw,170px);margin:8px 10px 0 0;min-height:50px;height:auto}
+ .oshi{grid-column:1;grid-row:2;z-index:1;width:clamp(150px,44vw,186px);margin:8px 0 0 10px;min-height:56px;height:auto}
  .oshi .en{font-size:22px}.oshi .jp{font-size:22px}.oshi small{font-size:9.5px;margin-top:2px}
  .waku{grid-column:1/-1;grid-row:3;z-index:1;margin:8px 10px 0}
  .infop{display:none!important}.rcol{display:contents}
  .ctlp{grid-column:1/-1;grid-row:4;z-index:1;align-self:end;background:none;border:0;box-shadow:none;border-radius:0;padding:0 4px 2px;margin-top:6px;border-top:1px solid rgba(255,255,255,.08)}
  .ctlh{display:none}
- .cg{grid-template-columns:repeat(5,1fr);gap:2px}
- .cb.itemsSp{display:flex}
- .cb,.cb.wide{grid-column:auto;flex-direction:column;justify-content:center;gap:4px;min-height:46px;padding:3px 2px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:11px;text-align:center}
+ .cg{grid-template-columns:1fr 1fr;gap:2px}
+ .cb,.cb.wide{grid-column:auto;flex-direction:row;justify-content:center;gap:6px;min-height:44px;padding:3px 2px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:11px;text-align:center}
  .cb.on{background:none;border-bottom-color:#d6ac7b}
  .volpop{margin:6px 4px 0}
 }
 @media (max-width:600px){.ghead{height:46px}.brand{font-size:16px}.brand svg{width:22px;height:18px}.gnav{gap:14px}.gnav a,.gnav button{font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){.plate{transition:none}}
+
+/* 12/5夜：右上メニュー（ガイド・音量・商品一覧）と、レバー型のボタン */
+.mbtn{width:38px;height:34px;justify-content:center;border:1px solid rgba(214,172,123,.45)!important;border-radius:8px!important;background:rgba(255,255,255,.06)!important;padding:0!important;font-size:18px!important;color:#ffe2a9!important}
+.mbtn.on{background:rgba(214,172,123,.25)!important}
+.gnav{overflow:visible!important}
+.gmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:236px;display:none;flex-direction:column;gap:2px;padding:6px;border-radius:10px;background:linear-gradient(#29262f,#17151c);border:1px solid rgba(214,172,123,.45);box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.gmenu.on{display:flex}
+.gmenu .cb{flex-direction:row!important;justify-content:flex-start!important;min-height:44px!important;padding:0 12px!important;border-radius:6px!important;font-size:13px!important;text-align:left!important}
+.gmenu .cb i{width:20px;text-align:center;font-style:normal;color:#ffe2a9}
+.gmenu .cb:hover{background:rgba(255,255,255,.06)!important}
+.gmenu .volpop{margin:2px 4px 4px!important;flex-wrap:wrap}.gmenu .volpop button{padding:0 10px}
+.cb i b{font:inherit}
+.oshi .cap{flex-direction:row!important;gap:10px;padding:0 10px}
+.oshi .lbl{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.oshi .lev{position:relative;flex:none;width:30px;height:44px}
+.oshi .lev:before{content:"";position:absolute;left:12px;top:14px;width:6px;height:26px;border-radius:3px;background:linear-gradient(90deg,#8d8f96,#f4f5f8 45%,#9a9ca3);transform-origin:50% 100%;transition:transform .08s}
+.oshi .lev:after{content:"";position:absolute;left:1px;top:0;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 9%,#6b6b78 14%,#1b1b22 46%,#000 72%);box-shadow:0 2px 4px rgba(0,0,0,.6);transition:transform .08s}
+.oshi .lev i{position:absolute;left:3px;bottom:0;width:24px;height:6px;border-radius:50%;background:linear-gradient(#c9cbd2,#6e7078)}
+.oshi.hit .lev:after,.oshi:active .lev:after{transform:translateY(12px)}.oshi.hit .lev:before,.oshi:active .lev:before{transform:scaleY(.55)}
+.oshi .jp.lv{font-size:19px!important;line-height:1.08;text-align:center}
+/* 2連目以降の押せ待ち：「7を揃えてコンボを決めろ！」の上に「レバーを叩け！」を重ねる（仮。文字なし映像が届いたら差し替え） */
+#lvtx{position:absolute;z-index:3;pointer-events:none;display:none;align-items:center;justify-content:center}
+#lvtx.on{display:flex;animation:lvin .28s cubic-bezier(.2,1.4,.4,1)}
+#lvtx:before{content:"";position:absolute;inset:-4% -3%;background:linear-gradient(#1a0508,#000);clip-path:polygon(2% 14%,96% 0,100% 82%,5% 100%);box-shadow:0 0 0 3px #d4151c}
+#lvtx:after{content:"";position:absolute;inset:-4% -3%;clip-path:polygon(2% 14%,96% 0,100% 82%,5% 100%);border:4px solid #d4151c;background:radial-gradient(ellipse at 50% 50%,rgba(255,60,20,.35),transparent 70%)}
+#lvtx b{position:relative;z-index:1;display:block;transform:rotate(-6deg) skewX(-8deg);font:900 1em/1.05 "Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:.02em;text-align:center;background:linear-gradient(#fff 0 42%,#ffe14a 58%,#ff9d00);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;filter:drop-shadow(0 0 0 #d4151c) drop-shadow(2px 0 0 #d4151c) drop-shadow(-2px 0 0 #d4151c) drop-shadow(0 2px 0 #d4151c) drop-shadow(0 -2px 0 #d4151c) drop-shadow(3px 4px 0 #000)}
+@keyframes lvin{from{transform:scale(1.7);opacity:0}to{transform:scale(1);opacity:1}}
 #oIdle{display:none!important}
 #startBtn{display:none!important}
 @media (max-width:980px){
+ .game:before{background:#07060c}
  .room{grid-template-columns:1fr;max-width:460px;margin:0 auto;padding:12px;gap:12px}
  .center{order:1;width:min(100%,calc((100svh - 230px)*.5625));justify-self:center}.sl{order:2}.sr{order:3}
  .room{scroll-margin-top:92px}
@@ -260,7 +287,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .plan span.cur{border-color:#111;font-weight:800}
 .slot{min-height:40px}
 .drawbox{border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:12.5px;background:#fff}
-@media(max-width:820px){.rnote{display:none}}
+.rnote{display:none!important} /* 12/5夜：PCもスマホと同じ（還元率の表記はガイド内） */
 .rnote{font-size:10.5px;color:#e8d8b4;line-height:1.4;margin-top:6px}.rnote span{color:#b9b0c8}
 .sellg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;font-size:12px}.ck2{display:flex;gap:6px;align-items:center}
 .bar{height:4px;background:#eceef1;border-radius:2px;margin-top:3px}.bar i{display:block;height:100%;background:#b8342a;border-radius:2px}
@@ -287,7 +314,13 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <section class="pane" id="p-play">
 <div class="game" id="game">
  <div class="ghead"><a class="gback" href="front.html" aria-label="オリパ一覧に戻る">‹<span> 一覧</span></a><a class="brand" href="#play"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M3 21 12 1h4L7 21zm8 0 9-20h4l-9 20zm8 0 6-13h3l-6 13z" fill="#d6ac7b"/></svg><span>虎拳ATTACK</span></a>
-  <nav class="gnav"><span class="wal" id="wal" title="保有コイン"><span class="ci"></span><b id="walN">0</b><span class="pl">＋</span></span></nav></div>
+  <nav class="gnav"><span class="wal" id="wal" title="保有コイン"><span class="ci"></span><b id="walN">0</b><span class="pl">＋</span></span><button type="button" class="mbtn" id="menuBtn" aria-label="メニュー" aria-expanded="false">&#9776;</button>
+   <div class="gmenu" id="gmenu" role="menu">
+    <button class="cb" type="button" id="guideBtn"><i>?</i><span>ガイド・遊び方</span></button>
+    <button class="cb" type="button" id="itemsBtn2"><i>&#9636;</i><span>商品一覧</span></button>
+    <button class="cb" type="button" id="volBtn"><i>&#9835;</i><span>音量・画質</span></button>
+    <div class="volpop" id="volPop"><button type="button" id="snd">ON</button><input type="range" id="volR" min="0" max="100" value="80" aria-label="音量"><span id="volPct">80%</span><button type="button" id="qBtn" title="画質">画質 中</button></div>
+   </div></nav></div>
  <div class="gbody">
   <div class="lp">
    <div class="gname" id="gname">虎拳ATTACK</div>
@@ -299,21 +332,16 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
   </div>
   <div class="frame" id="frame"><div class="slot" id="slot-play"></div></div>
   <div class="startw">
-   <div class="oshi" id="oshi" role="button" tabindex="0"><div class="cap" id="mainLbl"><b class="en">START</b><small>抽選する</small></div></div>
+   <div class="oshi" id="oshi" role="button" tabindex="0"><div class="cap"><span class="lev" aria-hidden="true"><i></i></span><span class="lbl" id="mainLbl"><b class="en">START</b><small>抽選する</small></span></div></div>
    <div class="glinks"><a href="#items" id="itemsBtn">商品一覧</a><a href="#howto" data-jump="howto">遊び方・注意事項</a><a href="#howto" data-jump="howto">実績還元率</a></div>
   </div>
   <div class="rcol" id="rcol"><div class="infop" id="infop"></div></div>
   <div class="ctlp">
    <div class="ctlh">演出設定</div>
    <div class="cg">
-    <button class="cb" type="button" id="guideBtn"><i>?</i><span>ガイド</span></button>
-    <button class="cb" type="button" id="volBtn"><i>&#9835;</i><span>音量</span></button>
-    <!-- 12/3：一撃ボタンはなし（決定） -->
-    <button class="cb" type="button" id="spdBtn"><i id="spdX">&times;1</i><span>速度</span></button>
+    <button class="cb" type="button" id="spdBtn"><i>&#9889;<b id="spdX">&times;1</b></i><span>高速</span></button>
     <button class="cb wide" type="button" id="autoBtn"><i>&#8635;</i><span>オート</span></button>
-    <button class="cb itemsSp" type="button" id="itemsBtn2"><i>&#9636;</i><span>商品一覧</span></button><!-- 12/5：スマホ版の商品一覧ボタンは仮置き（位置はじぇいさん検討中） -->
    </div>
-   <div class="volpop" id="volPop"><button type="button" id="snd">ON</button><input type="range" id="volR" min="0" max="100" value="80" aria-label="音量"><span id="volPct">80%</span><button type="button" id="qBtn" title="画質">画質 中</button></div>
   </div>
   <div class="mpanel" aria-hidden="true"></div>
  </div>
@@ -337,7 +365,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <div id="stageHome" style="display:none">
 <div class="stage" id="stage">
   <div class="plate" id="plate"><span class="pl">累計SCORE</span><span class="pv" id="plateVal">0</span></div>
-  <div class="top"><div id="reye"></div><canvas id="vbg" width="54" height="62" aria-hidden="true"></canvas><div class="lcdidle" id="lcdIdle"><video id="vidle" src="vM/idle_loop.mp4" poster="art/attack_idle.jpg" loop muted playsinline autoplay preload="auto"></video></div><video id="vpu" src="vM/puchun_full.mp4" muted playsinline webkit-playsinline preload="auto"></video><video id="va" playsinline webkit-playsinline muted preload="auto"></video><video id="vb" playsinline webkit-playsinline muted preload="auto"></video></div>
+  <div class="top"><div id="reye"></div><div id="lvtx" aria-hidden="true"><b>レバーを<br>叩け！</b></div><canvas id="vbg" width="54" height="62" aria-hidden="true"></canvas><div class="lcdidle" id="lcdIdle"><video id="vidle" src="vM/idle_loop.mp4" poster="art/attack_idle.jpg" loop muted playsinline autoplay preload="auto"></video></div><video id="vpu" src="vM/puchun_full.mp4" muted playsinline webkit-playsinline preload="auto"></video><video id="va" playsinline webkit-playsinline muted preload="auto"></video><video id="vb" playsinline webkit-playsinline muted preload="auto"></video></div>
   <canvas id="gl"></canvas><div id="wflash" aria-hidden="true"></div><div id="fxlow" aria-hidden="true"><video id="xa" muted playsinline webkit-playsinline preload="auto"></video><video id="xb" muted playsinline webkit-playsinline preload="auto"></video></div><canvas id="plasma"></canvas><div class="led" id="led"></div><div class="puchun" id="puchun"><i></i></div>
   <div class="pill"><i></i><span id="hud">読み込み中</span><b id="hudR" hidden></b></div>
   <div class="banner" id="banner"></div>
@@ -543,9 +571,9 @@ function fitVW(){try{const st=$("stage"),tp=st.querySelector(".top"),v=$("va");i
 function resize(){fitVW();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const tf=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const RZ=parseFloat(getComputedStyle($("stage")).getPropertyValue("--RZ"))||1;const a0=camera.aspect*RZ;camera.position.z=Math.max(196/a0/tf,146/tf);camera.updateProjectionMatrix()}
 addEventListener("resize",resize);try{new ResizeObserver(()=>resize()).observe($("stage"))}catch(_){}
 // スマホ：ヘッダー〜下の操作バーまでが1画面に収まるよう、筐体（9:16）の幅を画面の高さから決める
-function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(innerWidth>980||!document.body.classList.contains("playmode")){fitSP.done=false;["--SH","--SWD"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
+function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(!document.body.classList.contains("playmode")){fitSP.done=false;["--SH","--SWD"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
   // 幅は画面いっぱい。高さ＝画面に収まる分（最大 9:16）。リール部分は高さの38%まで縮み、残りを映像に使う
-  const vw=document.documentElement.clientWidth;
+  const cw=document.documentElement.clientWidth;const vw=cw>600?Math.min(cw,480,Math.round(lvh()*.53)):cw; /* 12/5夜：PCもスマホと同じ縦長の画面（幅はスマホ相当に制限して中央に置く） */
   // v10：スクロールでブラウザのバーが出入りしても大きさを変えない（チカチカ防止）。バーが出た時の高さ（100svh）で固定し、幅が変わった時（回転など）だけ計算し直す
   if(fitSP.w===vw&&fitSP.done)return;fitSP.w=vw;const vh=lvh();fitSP.done=true;
   g.style.setProperty("--SWD",vw+"px");g.style.setProperty("--SH",(vw*16/9)+"px");
@@ -624,6 +652,10 @@ function setQ(q){Q=q;QDIR=QL[q][0];try{localStorage.setItem("toraRush.q",q)}catc
 document.getElementById("qBtn").addEventListener("click",()=>setQ(Q==="H"?"M":Q==="M"?"L":"H"));setQ(Q);
 const PLASMA=false; // 12/5改：コードで描いた稲妻は映像内のエフェクトと見た目が合わないので止める（ゆうぽんさんのエフェクト素材が届いたら差し替え）
 const EYE=[404.5,79]; // 押せ待ち前の導入映像（540×616）での虎の目の位置
+/* 12/5夜：2連目以降は「レバーを叩け！」（映像の「7を揃えてコンボを決めろ！」の位置に重ねる。540×616の映像で x71〜491・y405〜616） */
+function placeLv(){const e=$("lvtx");if(!e||!e.classList.contains("on"))return;const v=els[cur];if(!v)return;const w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;const fit=getComputedStyle(v).objectFit;const sc=fit==="contain"?Math.min(w/540,h/616):Math.max(w/540,h/616);const vr=v.getBoundingClientRect(),pr=v.parentNode.getBoundingClientRect();const ox=vr.left-pr.left+(w-540*sc)/2,oy=vr.top-pr.top+(h-616*sc)/2;e.style.left=(ox+71*sc)+"px";e.style.top=(oy+405*sc)+"px";e.style.width=(420*sc)+"px";e.style.height=(211*sc)+"px";e.style.fontSize=(84*sc)+"px"}
+function lvTx(on){const e=$("lvtx");if(!e)return;if(on&&!e.classList.contains("on")){e.classList.add("on");placeLv()}else if(!on)e.classList.remove("on")}
+addEventListener("resize",()=>setTimeout(placeLv,50));
 function placeEye(){const e=$("reye");if(!e||!e.classList.length)return;const v=els[cur];if(!v)return;const w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;const fit=getComputedStyle(v).objectFit;const sc=fit==="contain"?Math.min(w/540,h/616):Math.max(w/540,h/616);const vr=v.getBoundingClientRect(),pr=v.parentNode.getBoundingClientRect();const ox=vr.left-pr.left+(w-540*sc)/2,oy=vr.top-pr.top+(h-616*sc)/2;e.style.left=(ox+EYE[0]*sc)+"px";e.style.top=(oy+EYE[1]*sc)+"px";const d=Math.max(26,46*sc);e.style.width=e.style.height=d+"px"}
 function reye(on){const e=$("reye");if(!e)return;e.className=on?"flare":"";if(on){placeEye();sfx("voltageup",.8)}}
 function setLight(k){needDraw=3;if(!machineMat)return;machineMat.map=tex[k];machineMat.needsUpdate=true}
@@ -681,7 +713,7 @@ function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 /* =============== sound =============== */
-const RCLIPS0=["r_intro","r_introW","r_game_green","r_game_red","r_game_gold","r_game_rainbow","r_revive_red","r_miss","r_game_greenS","r_game_redS","r_game_goldS","r_game_rainbowS","r_total_green","r_total_red","r_total_gold","r_total_rainbow"];
+const RCLIPS0=["r_intro","r_introW","r_game_green","r_game_red","r_game_gold","r_game_rainbow","r_revive_red","r_miss","r_miss0","r_game_greenS","r_game_redS","r_game_goldS","r_game_rainbowS","r_total_green","r_total_red","r_total_gold","r_total_rainbow"];
 // 12/2 夜：音は「効果音だけ」の音声（ゆうぽんさんの各カットの音を、参考動画と同じ位置で重ねたもの）を映像と同時に鳴らし、BGMは別に1本を流し続ける（場面の切替でBGMが途切れない）。
 // 倍速用に、音程を変えずに速くした音声（@1.5／@2／@4）を別ファイルで持つ
 const RCLIPS=[...RCLIPS0,"bgm_loop"];
@@ -772,7 +804,7 @@ function rewind(el){el._fN=0;if(el.currentTime>0.02){el._seek=true;const done=()
 function watchFrames(el){if(el._rvfc||!el.requestVideoFrameCallback)return;el._rvfc=true;el._fT=0;const f=(now,md)=>{if(md.mediaTime>=PR(el)-0.03&&md.mediaTime>el._fT+0.001)el._fN=(el._fN||0)+1;el._fT=md.mediaTime;el.requestVideoFrameCallback(f)};el.requestVideoFrameCallback(f)}
 function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"||seq[i].autoOnly))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="chall"||(seq[i].k==="wait"&&!seq[i].loopFrom);el.src=`${QDIR}/${seq[i].f}.mp4?v=1205d`;{const x=FXLOW&&XS[els.indexOf(el)];if(x){x.src=`vX/${seq[i].f}.mp4?v=1205d`;try{x.load()}catch(_){}}}el._p0=PREOF[seq[i].f]||PRE;el.muted=true;el._live=false;el._pre=false;el._seek=false;el._stale=false;el._fT=0;el._fN=0;watchFrames(el);el._primeT=performance.now();el.load();const pr=el.play();if(pr&&pr.then)pr.then(()=>{if(!el._live){el.pause()}}).catch(()=>{})} // 先に一瞬再生して止めておく（iPhoneは再生しないと読み込まないため）
 function renderPlan(){const box=$("plan-"+activeTab);if(!box)return;box.innerHTML=(seq.length?seq:[]).map((s,i)=>s.l?`<span class="${i===idx?"cur":""}">${s.l}</span>`:"").join("")}
-function startAt(i){loadSpd(SPD);$("dim").classList.remove("on");$("puchun").classList.remove("on"); /* 12/2：プチュンはゆうぽんさんの映像（v/freeze.mp4）に差し替え。CSSの仮演出は使わない */idx=i;step=seq[i];renderPlan();
+function startAt(i){loadSpd(SPD);if(seq[i]&&seq[i].k==="wait")lvTx(!!seq[i].lv);$("dim").classList.remove("on");$("puchun").classList.remove("on"); /* 12/2：プチュンはゆうぽんさんの映像（v/freeze.mp4）に差し替え。CSSの仮演出は使わない */idx=i;step=seq[i];renderPlan();
   $("hud").textContent=step.l||"";setWait(step.k==="wait"&&!AUTO);banner(step.k==="wait"&&step.banner?step.banner:"");
   if(step.k==="wait"&&!step.keepLight)setLight("dark");
   if(step.bgm)bgm(true);if(step.bgmOff)bgm(false);
@@ -794,7 +826,7 @@ function startAt(i){loadSpd(SPD);$("dim").classList.remove("on");$("puchun").cla
   // 12/3：押せ待ちの映像から、押した後の映像へ切り替える時に絵が一瞬跳ねるのをなくす。押した後も待ちの映像をそのまま流し続け、次の映像は裏で頭から再生しておいて、7が揃うカットイン（showAt）の瞬間に表へ出す。音・リール・光は裏の映像の時間で進める
   st.hid=st.k==="win"&&st.showAt>0&&other.classList.contains("show")&&other._loop!=null;st._started=false;
   if(st.k==="wait")el._loop=st.loopFrom;else el._loop=null;
-  const vis=()=>{if(step!==st)return;el.classList.add("show");other.classList.remove("show");other.pause();other._loop=null;if(st.k!=="wait"&&!st._started)clipAudio(AU(st),Math.max(0,el.currentTime-PR(el)));if((st.f||"").startsWith("r_intro"))puchunFull();
+  const vis=()=>{if(step!==st)return;if(st.k!=="wait")lvTx(false);el.classList.add("show");other.classList.remove("show");other.pause();other._loop=null;if(st.k!=="wait"&&!st._started)clipAudio(AU(st),Math.max(0,el.currentTime-PR(el)));if((st.f||"").startsWith("r_intro"))puchunFull();
     // 12/3：次の映像の先読みは、表に出した直後ではなく少し後にする。iPhoneでは切り替えと同時に次の映像を読み込むと、表に出たばかりの映像が0.3秒ほど固まった（3連目以降の押せ待ちの頭で発生）
     other._stale=true;const left=el.duration?(el.duration-el.currentTime)/SPD:9;const d=st.k==="wait"?600:Math.max(0,Math.min(600,(left-1.2)*1000));
     if(d<50)prep(other,i+1);else setTimeout(()=>{if(running&&step===st&&other._stale)prep(other,i+1)},d)};
@@ -889,7 +921,7 @@ function runChall(s){banner("");setWait(false);setLight("on");
     if(s.ok){slamAll(s.target);sfx("s777")}else{slamAll([s.target,s.target,norm(s.target-PITCH)])}},2250)}
 function setWait(on){$("oWait").classList.toggle("on",on);paintMain()}
 function paintMain(){const o=$("oshi");if(!o)return;let t,off=false;
-  if(running){t='<b class="jp">押せ！</b>';off=!(step&&(step.k==="wait"||(step.waiting&&!step.pushed)))}
+  if(running){t='<b class="jp lv">レバーを<br>叩け！</b>';off=!(step&&(step.k==="wait"||(step.waiting&&!step.pushed)))}
   else{t=plan&&!plan.played?'<b class="en">START</b><small>演出を再生</small>':'<b class="en">START</b><small>抽選する</small>'}
   if(!ready)off=true;
   if(!running&&!(plan&&!plan.played)&&soldOut(rate)){t='<b class="jp">完売</b><small>再販をお待ちください</small>';off=true}
@@ -911,9 +943,9 @@ function flyScore(add,label,newTotal){const st=$("stage").getBoundingClientRect(
   const hold=1500*.6/Math.sqrt(SPD),move=1500*.4/Math.sqrt(SPD),T=hold+move,o=v=>v/T;const base=`translate(${x0}px,${y0}px)`;
   f.a=el.animate([{transform:base+" scale(.8)",opacity:0,offset:0},{transform:base+" scale(1.08)",opacity:1,offset:o(1200*.12)},{transform:base+" scale(1)",opacity:1,offset:o(1200*.23)},{transform:base+" scale(1)",opacity:1,offset:o(hold)},{transform:`translate(${x0+dx}px,${y0+dy}px) scale(.24)`,opacity:0,offset:1}],{duration:T,easing:"linear",fill:"forwards"});
   f.a.onfinish=done}
-function finish(){running=false;reye(false);clipAudio(null);bgmLoop("off");reels.forEach(r=>{if(r.state==="shakeB"){r.state="stopped";r.ang=r.base}});setTimeout(()=>{if(!running&&soundOn){idleBgm=false;idleBgmStart()}},400);if(last&&last.t&&!last.t.demo&&!last.cr&&(last.po.kind==="ptonly"||last.po.kind==="coin")){last.cr=1;walSet(wal()+last.score)}$("dim").classList.remove("on");$("revov").className="revov";bgm(false);setTimeout(()=>{if(!FLY.length&&plan)setPlate(plan.total);paintMain()},0);setWait(false);banner("");setLight("on");const mu=plan.mul||0;$("res").classList.remove("m-red","m-gold","m-rainbow");if(mu>=10)$("res").classList.add("m-rainbow");else if(mu>=5)$("res").classList.add("m-gold");else if(mu>=2)$("res").classList.add("m-red");$("res").innerHTML=plan.result()+`<div style="display:flex;gap:8px"><button class="closebtn" type="button" id="again">もう一度見る</button><button class="closebtn" type="button" id="resClose">閉じる</button></div>`;$("res").classList.add("on");
+function finish(){running=false;reye(false);lvTx(false);clipAudio(null);bgmLoop("off");reels.forEach(r=>{if(r.state==="shakeB"){r.state="stopped";r.ang=r.base}});setTimeout(()=>{if(!running&&soundOn){idleBgm=false;idleBgmStart()}},400);if(last&&last.t&&!last.t.demo&&!last.cr&&(last.po.kind==="ptonly"||last.po.kind==="coin")){last.cr=1;walSet(wal()+last.score)}$("dim").classList.remove("on");$("revov").className="revov";bgm(false);setTimeout(()=>{if(!FLY.length&&plan)setPlate(plan.total);paintMain()},0);setWait(false);banner("");setLight("on");const mu=plan.mul||0;$("res").classList.remove("m-red","m-gold","m-rainbow");if(mu>=10)$("res").classList.add("m-rainbow");else if(mu>=5)$("res").classList.add("m-gold");else if(mu>=2)$("res").classList.add("m-red");$("res").innerHTML=plan.result()+`<div style="display:flex;gap:8px"><button class="closebtn" type="button" id="again">もう一度見る</button><button class="closebtn" type="button" id="resClose">閉じる</button></div>`;$("res").classList.add("on");
   $("again").addEventListener("click",()=>{if(!plan)return;plan.played=false;idle(true);$("startBtn").click()});$("resClose").addEventListener("click",()=>{idle(true)});$("hud").textContent="リザルト";idx=-1;renderPlan()}
-function idle(keepPlan){running=false;reye(false);JUMP=false;pend=null;clipAudio(null);bgmLoop("off");stopAll();$("res").classList.remove("on");banner("");els.forEach(e=>{e.pause();e.classList.remove("show")});setWait(false);
+function idle(keepPlan){running=false;reye(false);lvTx(false);JUMP=false;pend=null;clipAudio(null);bgmLoop("off");stopAll();$("res").classList.remove("on");banner("");els.forEach(e=>{e.pause();e.classList.remove("show")});setWait(false);
   if(ready){setLight("dark");reels.forEach((r,i)=>{r.state="idle";r.w=0;r.home=null;r.ang=HOME[i];r.g.rotation.x=HOME[i];r.mat.map=r.tex.reel})}
   $("oIdle").classList.add("on");const can=ready&&plan;$("startBtn").style.display=can?"inline-block":"none";
   $("idleMsg").innerHTML=!ready?"3Dモデルを読み込み中…":plan?plan.idleText:"レートを選んで、下の START を押してください";
@@ -1122,19 +1154,20 @@ function build(L){const {R,t,score,c,po}=L;let PM;
     const revive=i>0&&s.clip==="red"&&Math.random()*100<revP; // 全滑り → 暗転 → TOTAL表示 →「まだまだ」→ 7が揃って継続（参考動画 22.2〜34.6秒をそのまま）
     // 12/3 チャンスアップ（ゆうぽんさん）：継続するゲームだけ、文字違和感（「7が揃ってコンボが決まる！」）と リール音違和感（ロック音が別の音）をそれぞれ設定した確率で出す。ハズレの回には出ない
     const cr=Math.random()*100,cT=STATE.chTxt??10,cS=STATE.chSnd??10;const cu=revive?"":cr<cT?"T":cr<cT+cS?"S":"";
-    steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true, /* 12/3：背景は全ゲーム同じ赤（煽り1回目）にそろえる。ハズレ・復活の回も赤（ゆうぽんさん指示）。青い背景の映像は使わない */l:`${i+1}ゲーム目`},{k:"wait",f:"r_wait1"+(cu==="T"?"B":""),loopFrom:1.2833,keepLight:true,ref2:true,l:`${i+1}ゲーム目 押せ！`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
+    steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true, /* 12/3：背景は全ゲーム同じ赤（煽り1回目）にそろえる。ハズレ・復活の回も赤（ゆうぽんさん指示）。青い背景の映像は使わない */l:`${i+1}ゲーム目`},{k:"wait",f:"r_wait1"+(cu==="T"?"B":""),lv:i>0&&cu!=="T",loopFrom:1.2833,keepLight:true,ref2:true,l:`${i+1}ゲーム目 ${i>0?"レバーを叩け！":"押せ！"}`}); // 12/2：押せ待ちは「7を揃えてコンボを決めろ！」の場面（リールがコインで震えている所）で行う
     if(revive)steps.push({k:"win",f:"r_revive_r",au:"r_revive_red",showAt:3.0,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"bgmPause"},{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:4.0,fn:"undark"},{t:4.05,fn:"reshake"},{t:7.40,fn:"snap",ang:pw.ang},{t:7.53,fn:"flicker"},{t:9.0,fn:"flicker"},{t:12.3,fn:"bgmResume"}]}); // この映像だけ参考動画の音（BGM込み）を使うので、その間は別BGMを止める
     else{const G=GAME[s.clip];steps.push({k:"win",f:cu==="T"?G[0].replace("r_game_","r_gameT_"):G[0],au:G[0]+(cu==="S"?"S":""),cu,showAt:G[1]-0.03,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
       {t:0.0,fn:"spin"},{t:1.44,fn:"lock"},{t:G[1]-0.10,fn:"snap",ang:pw.ang},{t:G[1],fn:"flicker"},{t:G[1]+G[2],fn:"flicker"}]})}});
   const nE=c.games.length+1;
-  steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait1",loopFrom:1.2833,keepLight:true,ref2:true,l:`${nE}ゲーム目 押せ！`},
-    {k:"win",f:"r_miss_r",au:"r_miss",showAt:3.0,ref:true,clip:"miss",l:`${nE}G ハズレ（7が全滑り → コインで停止）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:3.05,fn:"bgmOff"}]},
+  steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait1",lv:nE>1,loopFrom:1.2833,keepLight:true,ref2:true,l:`${nE}ゲーム目 レバーを叩け！`},
+    /* 12/5夜：7が揃わずに終わる回は、レバーを叩いてもリールが回らずにそのまま暗転して終わる（アイスクリームさん：参考 youtu.be/wPbGuMufI78 1分17秒あたり）。音はレバーの風切り音（06_Punch_Kazekiri）だけ。映像 r_miss0＝r_miss_r の1.0〜3.15秒 */
+    {k:"win",f:"r_miss0",au:"r_miss0",showAt:0.95,ref:true,clip:"miss",l:`${nE}G ハズレ（レバーを叩いてもリールが回らない）→ 暗転`,ev:[{t:0.85,fn:"dark"},{t:0.85,fn:"bgmOff"}]},
     // TOTALの色（12/2 ゆうぽんさんのリザルト4色）：結果画面の枠色と同じ基準。×10以上＝虹、×5以上＝金、×2以上＝赤、それ未満＝緑
     {k:"play",f:"r_total_"+(mul0>=10?"rainbow":mul0>=5?"gold":mul0>=2?"red":"green"),l:"TOTAL",ref:true,ev:[{t:0.0,fn:"undark"},{t:1.0,fn:"flicker"}]});
   mergeWait(steps);needAudio(steps.filter(x=>x.ref&&!x.autoOnly).map(x=>x.au||x.f).filter(n=>RCLIPS0.includes(n)));
   const cnt={};c.games.forEach(g=>cnt[g.k]=(cnt[g.k]||0)+1);const mul=t.u/10;
-  const pimg=false&&(po.kind==="npsa"||po.kind==="feat")?`<div class="pimg"><img src="${RS.cardImg({img:po.img,rank:po.rank,card:po.card||po.name})}" alt=""></div>`:""; /* 12/5：リザルトには景品画像を出さない（RUSHはSCOREを見せる場。景品は受け取り画面で選ぶ）。必要になったら false を外す */
+  const pimg=(po.kind==="npsa"||po.kind==="feat")?`<div class="pimg"><img src="${RS.cardImg({img:po.img,rank:po.rank,card:po.card||po.name})}" alt=""></div>`:""; /* 12/5夜：リザルトにカードを出す（じぇいさん）。「何かのR」などの補完カードも、本番はいつものカードマスタの画像を出す */
   const prize=pimg+(po.kind==="npsa"?`<div class="prize" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}${po.card}</span><b>${fmt(po.v)}pt</b></div><div style="font-size:11.5px;opacity:.85;margin-top:3px">SCORE ${fmt(score)} → ${fmt(po.v)}ptの${po.card}。カードを受け取るか、ptに交換するかを選べます</div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="closebtn" style="margin:0;background:#fff;color:#111" type="button" data-pick="ship">カードを受け取る</button><button class="closebtn" style="margin:0" type="button" data-pick="coin">${fmt(po.v)}pt に交換</button></div><div id="pickMsg" style="font-size:12px;margin-top:6px;text-align:center"></div>`:po.kind==="ptcard"?`<div class="rw" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}PTカード</span><b>${fmt(score)}PT</b></div><div style="font-size:11.5px;opacity:.85">ポイントで自動付与しました</div>`:po.kind==="coin"?`<div class="rw" style="font-size:15px"><span>ポイント</span><b>${fmt(score)}pt</b></div><div style="font-size:11.5px;opacity:.85">${fmt(STATE.psa.min)}未満のため、ポイントを自動で付与しました</div>`:
     po.kind==="ptonly"?`<div class="rw" style="font-size:15px"><span>ポイント</span><b>${fmt(score)}</b></div><div style="font-size:11.5px;opacity:.85">この価格帯の景品が在庫切れのため、ポイントで付与しました（発送不可）</div>`:
@@ -1171,7 +1204,7 @@ function featGrid(r,cols){const L=featList(r);if(!L.length)return`<div style="fo
 function renderInfoP(){const el=$("infop");if(!el)return;const g=GACHAS[GK];
   el.innerHTML=`<div class="ipt"><button type="button" data-ip="0" class="${IPT===0?"on":""}">遊び方</button><button type="button" data-ip="1" class="${IPT===1?"on":""}">注意事項</button></div><div class="ipb">${IPT===0?`
    <div style="font-weight:800;margin-bottom:6px">排出カード（${fmt(rate)} coin）</div>${featGrid(rate,3)}
-   <div style="font-size:11.5px;line-height:1.75;margin-top:10px">① レートを選んでSTART → 必ずRUSH（最低1連）<br>② 押せ！で7が揃うたびに累計SCOREが増える<br>③ 7が揃わなかったゲームで終了<br>④ SCOREと同じptの景品 →「受け取る」か「ptに交換」</div>
+   <div style="font-size:11.5px;line-height:1.75;margin-top:10px">① レートを選んでSTART → 必ずRUSH（最低1連）<br>② レバーを叩くたびに7が揃うたびに累計SCOREが増える<br>③ 7が揃わなかったゲームで終了<br>④ SCOREと同じptの景品 →「受け取る」か「ptに交換」</div>
    <a href="#howto" data-jump="howto" style="display:block;margin-top:8px;color:#ffd36b;font-size:11.5px">詳しい遊び方・7の価値 →</a>`:`
    <div style="font-size:11px;line-height:1.7;opacity:.92"><b style="color:#ffd36b">${NOTICE}</b><br>・結果は購入した時点で決まります。演出・AUTO・スピードで結果は変わりません<br>・何かのカードの銘柄・状態は当社が選定します<br>・PTは当社が定める数値で、市場価格を示すものではありません</div>
    <a href="#howto" data-jump="howto" style="display:block;margin-top:8px;color:#ffd36b;font-size:11.5px">注意事項をすべて見る →</a>`}</div>`}
@@ -1184,7 +1217,7 @@ const NOTICE=STATE.notice||"表示している還元率は、BOX全体（1周分
 function renderHow(){if(!RATES.find(x=>x.r===howRate))howRate=RATES[0].r;const V=VALS[howRate],st=STAT[howRate]||{},R=RATES.find(x=>x.r===howRate),k=R.t,ts=tStat(k),rows=TBL[k].rows;
   $("howCard").innerHTML=`<div style="text-align:center;font-weight:900;font-size:17px;letter-spacing:.05em">${GACHAS[GK].name} の遊び方</div>${GACHAS[GK].charge?`<div style="text-align:center;font-size:11.5px;color:#ffd36b;margin-top:4px">チャージ限定：チャージでもらえる挑戦枠で遊べます（購入は0コイン）</div>`:""}
   <p style="font-size:12px;opacity:.85;margin:6px 0 10px">レートを選んで1回引くと、BOXから倍率の口を1つ引きます。<b>SCORE＝倍率×レート</b>。SCOREまで7が連鎖し、7が揃うたびに獲得PTと累計SCOREが増えていきます。</p>
-  <div style="background:#1b1530;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;margin-bottom:10px"><b style="color:#ffd36b">ゲームのルール</b><br>① レートを選んでSTART → 必ずRUSHスタート<br>② 押せ！でリールが止まり、7が揃うと7の価値ぶんPTを獲得（累計SCOREに加算）<br>③ 7が揃い続ける限りRUSH継続（最低1連）<br>④ 7が揃わなかったゲームでRUSH終了 → TOTAL表示<br>⑤ SCOREと同じPTの景品を獲得 →「発送」か「ポイント」を選ぶ<br><span style="opacity:.85">※SCOREは購入時に決まっています。演出の速さや操作で結果は変わりません</span></div>
+  <div style="background:#1b1530;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;margin-bottom:10px"><b style="color:#ffd36b">ゲームのルール</b><br>① レートを選んでSTART → 必ずRUSHスタート<br>② レバーを叩くとリールが止まり、7が揃うと7の価値ぶんPTを獲得（累計SCOREに加算）<br>③ 7が揃い続ける限りRUSH継続（最低1連）<br>④ 7が揃わなかったゲームでRUSH終了 → TOTAL表示<br>⑤ SCOREと同じPTの景品を獲得 →「発送」か「ポイント」を選ぶ<br><span style="opacity:.85">※SCOREは購入時に決まっています。演出の速さや操作で結果は変わりません</span></div>
   <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px">${RATES.map(x=>`<button type="button" data-hr="${x.r}" style="flex:1 0 18%;border:1px solid ${x.r===howRate?"#ffd36b":"#4a3f66"};background:${x.r===howRate?"#ffd36b":"transparent"};color:${x.r===howRate?"#111":"#fff"};border-radius:6px;padding:4px;font:inherit;font-size:11.5px;cursor:pointer">${man(x.r)}</button>`).join("")}</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 12px;text-align:center">
    <div style="background:#1b1530;border-radius:8px;padding:6px"><div style="font-size:10.5px;opacity:.8">還元率（設計値）</div><div style="font-size:19px;font-weight:900;color:#ffd36b">${(ts.ret*100).toFixed(1)}%</div></div>
@@ -1207,6 +1240,11 @@ $("howCard").addEventListener("click",e=>{const b=e.target.closest("[data-hr]");
 // ゲーム画面の「遊び方」：画面を離れずにルール（取扱説明書）をその場で開く
 function openHow(){howRate=rate;renderHow();$("howMB").innerHTML=$("howCard").innerHTML;$("howM").classList.add("on")}
 $("guideBtn").addEventListener("click",openHow);
+/* 12/5夜：右上メニュー（ガイド・商品一覧・音量）。外側を押すと閉じる */
+function menuOn(on){$("gmenu").classList.toggle("on",on);$("menuBtn").classList.toggle("on",on);$("menuBtn").setAttribute("aria-expanded",on?"true":"false")}
+$("menuBtn").addEventListener("click",e=>{e.stopPropagation();menuOn(!$("gmenu").classList.contains("on"))});
+document.addEventListener("click",e=>{if(!e.target.closest("#gmenu,#menuBtn"))menuOn(false)});
+["guideBtn","itemsBtn2"].forEach(id=>$(id).addEventListener("click",()=>menuOn(false)));
 document.querySelectorAll("[data-howm]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openHow()}));
 $("howX").addEventListener("click",()=>$("howM").classList.remove("on"));
 $("howM").addEventListener("click",e=>{if(e.target.id==="howM"){$("howM").classList.remove("on");return}const b=e.target.closest("[data-hr]");if(!b)return;howRate=+b.dataset.hr;renderHow();$("howMB").innerHTML=$("howCard").innerHTML});
