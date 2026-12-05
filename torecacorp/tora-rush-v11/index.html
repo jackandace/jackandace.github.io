@@ -205,7 +205,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 /* 12/5夜：端末ごとの自動リサイズ。ヘッダーは1行に収め、狭い画面では詰める。低い画面ではボタンの高さを詰めて、操作部が必ず画面内に入るようにする */
 .brand,.brand span,.wal{white-space:nowrap}.ghead{gap:8px}.gnav{flex:none}
 @media (max-width:400px){.ghead{padding:0 8px!important}.brand{font-size:14.5px;gap:6px}.brand svg{width:18px;height:15px}.gback{margin-right:6px}.gnav{gap:8px}.wal{font-size:12px;padding:4px 5px 4px 7px}.mbtn{width:34px;height:32px}}
-@media (max-width:340px){.gback span{display:none}.brand svg{display:none}.wal{font-size:11px}}
+@media (max-width:360px){.gback span{display:none}.brand svg{display:none}.wal{font-size:11px}}
 #p-play>.card{overflow-x:auto;max-width:100%}#p-play>.card select{max-width:100%}html,body{overflow-x:hidden}
 @media (max-height:620px){.oshi{min-height:46px!important;margin-top:6px!important}.rsel{min-height:44px!important;margin-top:6px!important}.oshi .lev{transform:scale(.85)}.cb,.cb.wide{min-height:36px!important}.ghead{height:42px!important}}
 @media (prefers-reduced-motion:reduce){.plate{transition:none}}
@@ -214,6 +214,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .mbtn{width:38px;height:34px;justify-content:center;border:1px solid rgba(214,172,123,.45)!important;border-radius:8px!important;background:rgba(255,255,255,.06)!important;padding:0!important;font-size:18px!important;color:#ffe2a9!important}
 .mbtn.on{background:rgba(214,172,123,.25)!important}
 .gnav{overflow:visible!important}
+.game.dual .gbody{margin:0 auto 0 0!important}.game.dual .gbody>.frame{justify-self:start}
 .gmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:236px;display:none;flex-direction:column;gap:2px;padding:6px;border-radius:10px;background:linear-gradient(#29262f,#17151c);border:1px solid rgba(214,172,123,.45);box-shadow:0 14px 34px rgba(0,0,0,.6)}
 .gmenu.on{display:flex}
 .gmenu .cb{flex-direction:row!important;justify-content:flex-start!important;min-height:44px!important;padding:0 12px!important;border-radius:6px!important;font-size:13px!important;text-align:left!important}
@@ -579,7 +580,9 @@ addEventListener("resize",resize);try{new ResizeObserver(()=>resize()).observe($
 // スマホ：ヘッダー〜下の操作バーまでが1画面に収まるよう、筐体（9:16）の幅を画面の高さから決める
 function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(!document.body.classList.contains("playmode")){fitSP.done=false;["--SH","--SWD"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
   // 幅は画面いっぱい。高さ＝画面に収まる分（最大 9:16）。リール部分は高さの38%まで縮み、残りを映像に使う
-  const cw=document.documentElement.clientWidth;const vw=cw>600?Math.min(cw,Math.max(340,Math.min(480,Math.round(lvh()*.53)))):cw; /* 横向き・低い画面でも操作部が潰れないよう最小340px */ /* 12/5夜：PCもスマホと同じ縦長の画面（幅はスマホ相当に制限して中央に置く） */
+  /* 12/5夜：Surface Duo などの2画面（左右に分かれ中央にヒンジ）では、ゲーム画面を左の画面だけに置き、ヒンジにボタンがかからないようにする */
+  const sg=(window.viewport&&window.viewport.segments)||null;const cw0=document.documentElement.clientWidth;const segW=sg&&sg.length===2&&sg[0].width<cw0-1&&Math.abs(sg[0].top-sg[1].top)<2?Math.floor(sg[0].width):0;g.classList.toggle("dual",!!segW);
+  const cw=segW||cw0;const vw=cw>600?Math.min(cw,Math.max(340,Math.min(480,Math.round(lvh()*.53)))):cw; /* 横向き・低い画面でも操作部が潰れないよう最小340px */ /* 12/5夜：PCもスマホと同じ縦長の画面（幅はスマホ相当に制限して中央に置く） */
   // v10：スクロールでブラウザのバーが出入りしても大きさを変えない（チカチカ防止）。バーが出た時の高さ（100svh）で固定し、幅が変わった時（回転など）だけ計算し直す
   if(fitSP.w===vw&&fitSP.done)return;fitSP.w=vw;const vh=lvh();fitSP.done=true;
   g.style.setProperty("--SWD",vw+"px");g.style.setProperty("--SH",(vw*16/9)+"px");
@@ -588,7 +591,7 @@ function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(!document.
   requestAnimationFrame(resize)}
 // v10：ブラウザのバーが「出ている」状態の高さ（100svh）を基準に一度だけ決める（バーが隠れた時は下に余りができるが、サイズは変えない）
 function lvh(){const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none";document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return Math.min(h||innerHeight,innerHeight)}
-const fitNow=()=>{fitSP.done=false;fitSP()};addEventListener("resize",fitSP);addEventListener("orientationchange",()=>setTimeout(fitNow,300));addEventListener("hashchange",()=>setTimeout(fitNow,50));setTimeout(fitNow,0);setTimeout(fitNow,600);
+const fitNow=()=>{fitSP.done=false;fitSP()};try{if(window.viewport&&"onsegmentschange" in window.viewport)window.viewport.addEventListener("segmentschange",()=>setTimeout(fitNow,50))}catch(_){} /* 2画面のつなぎ方が変わった時も組み直す */addEventListener("resize",fitSP);addEventListener("orientationchange",()=>setTimeout(fitNow,300));addEventListener("hashchange",()=>setTimeout(fitNow,50));setTimeout(fitNow,0);setTimeout(fitNow,600);
 const tl=new THREE.TextureLoader();const loadTex=f=>new Promise((res,rej)=>tl.load("model/"+f,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;res(t)},undefined,rej));
 const PIV={y:-18.206274,z:-28.074114},PITCH=Math.PI*2/12,REELX=[-55,0,55],W7=141.2*Math.PI/180;
 // リール帯（L/C/R・21コマ／ゆうぽんさん 11/27版をそのまま使用）。上段＝c-1、下段＝c+1
