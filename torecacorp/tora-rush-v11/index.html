@@ -202,6 +202,12 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .volpop{margin:6px 4px 0}
 }
 @media (max-width:600px){.ghead{height:46px}.brand{font-size:16px}.brand svg{width:22px;height:18px}.gnav{gap:14px}.gnav a,.gnav button{font-size:12.5px}}
+/* 12/5夜：端末ごとの自動リサイズ。ヘッダーは1行に収め、狭い画面では詰める。低い画面ではボタンの高さを詰めて、操作部が必ず画面内に入るようにする */
+.brand,.brand span,.wal{white-space:nowrap}.ghead{gap:8px}.gnav{flex:none}
+@media (max-width:400px){.ghead{padding:0 8px!important}.brand{font-size:14.5px;gap:6px}.brand svg{width:18px;height:15px}.gback{margin-right:6px}.gnav{gap:8px}.wal{font-size:12px;padding:4px 5px 4px 7px}.mbtn{width:34px;height:32px}}
+@media (max-width:340px){.gback span{display:none}.brand svg{display:none}.wal{font-size:11px}}
+#p-play>.card{overflow-x:auto;max-width:100%}#p-play>.card select{max-width:100%}html,body{overflow-x:hidden}
+@media (max-height:620px){.oshi{min-height:46px!important;margin-top:6px!important}.rsel{min-height:44px!important;margin-top:6px!important}.oshi .lev{transform:scale(.85)}.cb,.cb.wide{min-height:36px!important}.ghead{height:42px!important}}
 @media (prefers-reduced-motion:reduce){.plate{transition:none}}
 
 /* 12/5夜：右上メニュー（ガイド・音量・商品一覧）と、レバー型のボタン */
@@ -573,12 +579,12 @@ addEventListener("resize",resize);try{new ResizeObserver(()=>resize()).observe($
 // スマホ：ヘッダー〜下の操作バーまでが1画面に収まるよう、筐体（9:16）の幅を画面の高さから決める
 function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(!document.body.classList.contains("playmode")){fitSP.done=false;["--SH","--SWD"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
   // 幅は画面いっぱい。高さ＝画面に収まる分（最大 9:16）。リール部分は高さの38%まで縮み、残りを映像に使う
-  const cw=document.documentElement.clientWidth;const vw=cw>600?Math.min(cw,480,Math.round(lvh()*.53)):cw; /* 12/5夜：PCもスマホと同じ縦長の画面（幅はスマホ相当に制限して中央に置く） */
+  const cw=document.documentElement.clientWidth;const vw=cw>600?Math.min(cw,Math.max(340,Math.min(480,Math.round(lvh()*.53)))):cw; /* 横向き・低い画面でも操作部が潰れないよう最小340px */ /* 12/5夜：PCもスマホと同じ縦長の画面（幅はスマホ相当に制限して中央に置く） */
   // v10：スクロールでブラウザのバーが出入りしても大きさを変えない（チカチカ防止）。バーが出た時の高さ（100svh）で固定し、幅が変わった時（回転など）だけ計算し直す
   if(fitSP.w===vw&&fitSP.done)return;fitSP.w=vw;const vh=lvh();fitSP.done=true;
   g.style.setProperty("--SWD",vw+"px");g.style.setProperty("--SH",(vw*16/9)+"px");
   const rest=g.getBoundingClientRect().height-st.getBoundingClientRect().height,avail=vh-rest;
-  const H=Math.max(vw*1.05,Math.min(vw*16/9,avail));g.style.setProperty("--SH",H+"px");
+  const H=Math.max(160,Math.min(vw*16/9,avail)); /* 12/5夜：画面が低い時は筐体を縮めてでも操作部を画面内に入れる（以前は幅×1.05より低くしなかったため、低い画面でボタンが下にはみ出した） */g.style.setProperty("--SH",H+"px");
   requestAnimationFrame(resize)}
 // v10：ブラウザのバーが「出ている」状態の高さ（100svh）を基準に一度だけ決める（バーが隠れた時は下に余りができるが、サイズは変えない）
 function lvh(){const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none";document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return Math.min(h||innerHeight,innerHeight)}
