@@ -35,7 +35,9 @@ function mkGacha(id,charge,init){const rc={};(charge?[5000]:ALLR).forEach(r=>{rc
   return syncKiri(g)}
 // 当たったSCOREに合う景品（上から順・在庫あり）。take=true なら在庫を1つ減らす（pt交換でも戻さない）
 // 12/5：キリ番でまだ出ていない分の在庫は取っておく（通常の口で先に出し切って、キリ番の時に在庫が無い、を防ぐ）
-function kiriHeld(st,g){const h={};Object.entries((st&&st.boxes)||{}).forEach(([k,b])=>{if(k.split(":")[0]!==String(g.id)||b.status==="soldout"||!b.meta)return;for(let i=b.pos||0;i<b.meta.length;i++){const m=b.meta[i];if(m>=0&&b.regs&&b.regs[m]&&b.regs[m].pid)h[b.regs[m].pid]=(h[b.regs[m].pid]||0)+1}});return h}
+function kiriHeld(st,g){const h={};Object.entries((st&&st.boxes)||{}).forEach(([k,b])=>{if(k.split(":")[0]!==String(g.id)||b.status==="soldout"||!b.meta)return;for(let i=b.pos||0;i<b.meta.length;i++){const m=b.meta[i];if(m>=0&&b.regs&&b.regs[m]&&b.regs[m].pid)h[b.regs[m].pid]=(h[b.regs[m].pid]||0)+1}});
+  /* 12/5夜：まだBOXが作られていないレートのキリ番も取り置きに数える（管理画面の④・商品一覧・払い出しで同じ結果にするため） */
+  Object.entries(g.kiri||{}).forEach(([r,ks])=>{const b=st&&st.boxes&&st.boxes[g.id+":"+r];if(b||!g.rc[r]||!g.rc[r].on)return;(ks||[]).forEach(k=>{if(k.pid)h[k.pid]=(h[k.pid]||0)+1})});return h}
 function pickPrize(g,score,take,st){const held=kiriHeld(st,g);for(const p of (g.prizes||[])){if(p.name&&score>=p.from&&score<=p.to&&(p.stock==null||p.stock-(held[p.id]||0)>0)){if(take&&p.stock!=null)p.stock--;return p}}return null}
 // 平均継続数（目安）：各口の倍率から、シナリオごとのゲーム数の範囲（プレイ画面と同じ）で見積もる
 const SCNG=[[8,12],[6,10],[5,8],[8,12],[4,6],[4,7],[6,10],[5,8],[6,10],[3,5],[4,10],[4,10]];
@@ -119,5 +121,20 @@ const status=(s,g,r)=>{const b=(s.boxes||{})[g.id+":"+r];return !b?"before":b.st
 function cardImg(p){if(p&&p.img)return p.img;const col={S:"#d4a017",A:"#e0457b",B:"#3b82f6",C:"#10b981",D:"#8b5cf6"}[p&&p.rank]||"#64748b";const nm=String(p&&p.card||"").replace(/[<&>"]/g,"");
   const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='150' height='210' viewBox='0 0 150 210'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${col}'/><stop offset='1' stop-color='#1e1b2e'/></linearGradient></defs><rect x='3' y='3' width='144' height='204' rx='10' fill='url(#g)' stroke='#fff' stroke-opacity='.5' stroke-width='2'/><rect x='14' y='30' width='122' height='110' rx='6' fill='#fff' fill-opacity='.15'/><text x='75' y='92' font-size='34' text-anchor='middle' fill='#fff' fill-opacity='.8' font-family='sans-serif' font-weight='900'>${p&&p.rank||""}</text><text x='75' y='22' font-size='11' text-anchor='middle' fill='#fff' font-family='sans-serif' font-weight='700'>${(p&&p.cond)||""}</text><text x='75' y='165' font-size='12' text-anchor='middle' fill='#fff' font-family='sans-serif' font-weight='700'>${nm.slice(0,11)}</text><text x='75' y='182' font-size='12' text-anchor='middle' fill='#fff' font-family='sans-serif' font-weight='700'>${nm.slice(11,22)}</text><text x='75' y='200' font-size='9' text-anchor='middle' fill='#fff' fill-opacity='.7' font-family='sans-serif'>仮の画像</text></svg>`;
   return"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
-window.RS={kiriHeld,cardImg,newBox,tick,resale,status,defBase,ALLR,LS,NOTICE,STYLES,defState,load,save,reset,mkGacha,defRate,gen,regCheck,rates,allRet,allScores,psaFor,psaName,tierMin,rng,tierCands,pickFiller,tierOf,normPsa,defInit,syncKiri,pickPrize,avgGames,mkP};
+/* 12/5夜：景品に固定のランクは持たせない。ランクは「当たった口」で決める（じぇいさん）。
+   S＝そのレートで設定した最大倍率の口／A＝最大の1/2以上／B＝最大の1/5以上／C＝×1以上／D＝×1未満（区切りはたたき台） */
+const RANKS=["S","A","B","C","D"];
+function slotRank(u,mxU){if(u>=mxU-1e-6)return"S";if(u>=mxU/2)return"A";if(u>=mxU/5)return"B";if(u>=10)return"C";return"D"}
+/* 空いたランクは詰める（例：最大×30で「最大の1/2〜最大」の口が無い時は、S賞の次をA賞にする）。そのレートの設定（口の並び）から決めるので、販売中に表記は変わらない */
+const _rm={};function rankMap(g,r){const c=g.rc[r];const key=g.id+":"+r+":"+JSON.stringify(c)+":"+JSON.stringify((g.kiri||{})[r]||[]);if(_rm[key])return _rm[key];
+  const mx=c.max*10,have=new Set(gen(g,r).items.map(x=>slotRank(x.u,mx)));have.add("S");const m={};let i=0;RANKS.forEach(k=>{if(have.has(k))m[k]=RANKS[i++]});RANKS.forEach(k=>{if(!m[k])m[k]=RANKS[Math.min(i,4)]});return _rm[key]=m}
+function rankOf(g,r,score){const c=g&&g.rc&&g.rc[r];if(!c)return"";return rankMap(g,r)[slotRank(score*10/r,c.max*10)]}
+function rankMin(g,r,k){const m=g.rc[r].max*r;return k==="S"?m:k==="A"?m/2:k==="B"?m/5:k==="C"?r:0}
+/* 各レートの最大賞（S）：最大倍率の口のSCOREで出る景品（登録景品 → 補完カードの順）と、S以上のキリ番 */
+function sPrizes(g,r,st){const c=g.rc[r];const v=r*c.max;const held=kiriHeld(st,g);
+  const reg=(g.prizes||[]).filter(p=>p.name&&v>=p.from&&v<=p.to).map(p=>({name:p.name,img:p.img,left:p.stock==null?null:Math.max(0,p.stock-(held[p.id]||0))}));
+  const fx=st.psa.fixed&&st.psa.fixed[v];const fill=fx?[{name:fx,fixed:true}]:tierCands(st,v).map(x=>({name:x.name,img:x.img,left:x.stock==null?null:x.stock}));
+  const kiri=((g.kiri||{})[r]||[]).filter(k=>k.pt>=v&&!regCheck(r,c,{pt:k.pt,qty:1,no:k.no})).map(k=>{const p=(g.prizes||[]).find(x=>x.id===k.pid);return{name:p?p.name:"（未選択）",no:k.no,pt:k.pt}});
+  return{v,reg,fill,kiri}}
+window.RS={RANKS,slotRank,rankOf,rankMap,rankMin,sPrizes,kiriHeld,cardImg,newBox,tick,resale,status,defBase,ALLR,LS,NOTICE,STYLES,defState,load,save,reset,mkGacha,defRate,gen,regCheck,rates,allRet,allScores,psaFor,psaName,tierMin,rng,tierCands,pickFiller,tierOf,normPsa,defInit,syncKiri,pickPrize,avgGames,mkP};
 })();

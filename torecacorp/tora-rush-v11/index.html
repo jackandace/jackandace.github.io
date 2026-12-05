@@ -1007,14 +1007,16 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function newBox(r,prev){return RS.newBox(boxOf(r).g,r,prev)}
 function boxId(r){return boxOf(r).id}
 /* 商品一覧：賞はSCOREの倍率で分ける（S＝最大倍率の口、A×10以上、B×5以上、C×3以上、D×2以上、E×1以上、F×0.5以上、G それ未満）。出現率＝BOX全体の設計値 */
-const ITR=[["S","linear-gradient(#f5d27a,#b8862b)",null],["A","linear-gradient(#e06152,#9e1f2a)",100],["B","linear-gradient(#c04a8a,#7a1f5a)",50],["C","linear-gradient(#8b5cf6,#5b21b6)",30],["D","linear-gradient(#5b6bd6,#2f3a8f)",20],["E","linear-gradient(#3f8f8a,#1f5550)",10],["F","linear-gradient(#6b6474,#45404d)",5],["G","linear-gradient(#4a4552,#2e2a35)",0]];let itRate=0; /* 12/5：色は虎拳ATTACKのトーン（金・赤・紫・グレー） */
-function itemsFor(r){const b=getBox(r),g=GACHAS[GK].g,N=b.items.length,mx=Math.max(...b.items);const grp=ITR.map(([k,c,lo])=>({k,c,lo,n:0,min:Infinity,max:0,names:new Map()}));
+const ITR=[["S","linear-gradient(#f5d27a,#b8862b)"],["A","linear-gradient(#e06152,#9e1f2a)"],["B","linear-gradient(#c04a8a,#7a1f5a)"],["C","linear-gradient(#8b5cf6,#5b21b6)"],["D","linear-gradient(#4a4552,#2e2a35)"]];let itRate=0; /* 12/5：色は虎拳ATTACKのトーン（金・赤・紫・グレー） */
+/* 12/5夜：ランクは景品ではなく口で決める（S＝そのレートで設定した最大倍率の口／A＝最大の1/2以上／B＝最大の1/5以上／C＝×1以上／D＝×1未満）。管理画面の④・リザルトと同じ */
+function itemsFor(r){const b=getBox(r),g=GACHAS[GK].g,N=b.items.length,mxU=g.rc[r].max*10;const grp=ITR.map(([k,c])=>({k,c,n:0,min:Infinity,max:0,names:new Map()}));
   const add=(G,name,img,rank,note)=>{if(!name||G.names.has(name))return;G.names.set(name,{name,img,rank,note})};
-  b.items.forEach((u,i)=>{const G=u===mx?grp[0]:grp.find((x,j)=>j>0&&u>=x.lo);const sc=u*r/10;G.n++;G.min=Math.min(G.min,sc);G.max=Math.max(G.max,sc);
-    const m=b.meta&&b.meta[i];if(m!=null&&m>=0&&b.regs&&b.regs[m]){const q=b.regs[m];const p0=(g.prizes||[]).find(x=>x.id===q.pid);add(G,q.card,p0&&p0.img,q.rank,"キリ番")}});
-  grp.forEach(G=>{if(!G.n)return;(g.prizes||[]).forEach(p=>{if(p.name&&p.to>=G.min&&p.from<=G.max)add(G,p.name,p.img,p.rank,"")});
-    const seen=new Set();[...new Set(b.items.map(u=>u*r/10).filter(v=>v>=G.min&&v<=G.max))].forEach(v=>RS.tierCands(STATE,v).forEach(c=>{if(!seen.has(c.name)){seen.add(c.name);add(G,c.name,c.img,"","")}}));
-    if(!G.names.size)add(G,STATE.psa.name||"何かのカード",null,"","")});
+  const RM=RS.rankMap(g,r);const held=RS.kiriHeld(STATE,g);
+  b.items.forEach((u,i)=>{const G=grp[RS.RANKS.indexOf(RM[RS.slotRank(u,mxU)])];const sc=u*r/10;G.n++;G.min=Math.min(G.min,sc);G.max=Math.max(G.max,sc);
+    const m=b.meta&&b.meta[i];if(m!=null&&m>=0&&b.regs&&b.regs[m]){const q=b.regs[m];const p0=(g.prizes||[]).find(x=>x.id===q.pid);add(G,q.card,p0&&p0.img,G.k,"キリ番")}});
+  grp.forEach(G=>{if(!G.n)return;(g.prizes||[]).forEach(p=>{if(p.name&&p.to>=G.min&&p.from<=G.max&&(p.stock==null||p.stock-(held[p.id]||0)>0))add(G,p.name,p.img,G.k,"")}); /* 在庫切れ・キリ番の取り置き分は通常の口では出ないので載せない（払い出しと同じ） */
+    const seen=new Set();[...new Set(b.items.map(u=>u*r/10).filter(v=>v>=G.min&&v<=G.max))].forEach(v=>RS.tierCands(STATE,v).forEach(c=>{if(!seen.has(c.name)){seen.add(c.name);add(G,c.name,c.img,G.k,"")}}));
+    if(!G.names.size)add(G,STATE.psa.name||"何かのカード",null,G.k,"")});
   return grp.filter(G=>G.n).map(G=>({...G,p:G.n/N*100}))}
 function renderItems(){const g=GACHAS[GK].g,rs=RS.rates(g);if(!rs.includes(itRate))itRate=rs.includes(rate)?rate:rs[0];
   $("itTabs").innerHTML=rs.map(r=>`<button type="button" data-r="${r}" class="${r===itRate?"on":""}">${fmt(r)}</button>`).join("");
@@ -1061,7 +1063,8 @@ function pickLv(ok){const w=ok?LV_OK:LV_NG;let x=Math.random()*100;for(let i=0;i
 function wpick(w){const ks=Object.keys(w).filter(k=>w[k]>0);if(!ks.length)return null;let x=Math.random()*ks.reduce((a,k)=>a+w[k],0);for(const k of ks){if((x-=w[k])<0)return k}return ks[ks.length-1]}
 // SCORE（＝倍率×レート）を7だけでぴったり表現する：7の単位は紫7S=1・紫7W=2・白7S=10・白7W=20（倍率0.1刻みの「口」と一致）
 const U7={pS:1,pW:2,wS:10,wW:20};
-const REACH=(()=>{const M=420,R=[new Uint8Array(M+1)];R[0][0]=1;for(let L=1;L<=20;L++){const a=new Uint8Array(M+1),p=R[L-1];for(let s=0;s<=M;s++)if(p[s])for(const v of [1,2,10,20])if(s+v<=M)a[s+v]=1;R.push(a)}return R})();
+/* 12/5夜：最大倍率×50・×100（プリセット「粗め」「極み」）でも組み立てられるよう、最大60ゲーム・×120まで（以前は20ゲーム・×42までで、最大倍率の口でエラーになっていた） */
+const GMAX=60;const REACH=(()=>{const M=1200,R=[new Uint8Array(M+1)];R[0][0]=1;for(let L=1;L<=GMAX;L++){const a=new Uint8Array(M+1),p=R[L-1];for(let s=0;s<=M;s++)if(p[s])for(const v of [1,2,10,20])if(s+v<=M)a[s+v]=1;R.push(a)}return R})();
 function compose(u,V,si){
   const sc0=SCN[si];
   if(sc0&&sc0.rev){if(u%2===0&&u/2>=3){const b=compose0(u/2,V,pickScn(true));return{...b,si,rev:{type:sc0.rev,ok:true,lv:pickLv(true),base:b.score},score:Math.round(u*V.pS)}}si=pickScn(true)}
@@ -1069,10 +1072,10 @@ function compose(u,V,si){
   if(Math.random()*100<(STATE.revFake??0))c.rev={type:Math.random()<.5?"push":"tensei",ok:false,lv:pickLv(false),base:c.score};
   return c}
 function compose0(u,V,si){
-  const sc=SCN[si];const gmin=Math.max(1,Math.ceil(u/20)),gmax=Math.min(20,u); // 12/5：最低1連（×0.1＝紫7シングル1回）・最大20ゲーム
+  const sc=SCN[si];const gmin=Math.max(1,Math.ceil(u/20)),gmax=Math.min(GMAX,u); // 12/5：最低1連（×0.1＝紫7シングル1回）・最大20ゲーム
   let G=sc.g[0]+Math.floor(Math.random()*(sc.g[1]-sc.g[0]+1));G=Math.min(Math.max(G,gmin),gmax);
   if(gmin>sc.g[1])G=Math.min(gmax,gmin+2+Math.floor(Math.random()*4)); // 倍率が大きいときは長めにして7の種類を混ぜる
-  if(!REACH[G][u]){let best=null;for(let d=1;d<=20&&best==null;d++){for(const g of [G+d,G-d])if(g>=gmin&&g<=gmax&&REACH[g][u]){best=g;break}}G=best==null?gmax:best}
+  if(!REACH[G][u]){let best=null;for(let d=1;d<=GMAX&&best==null;d++){for(const g of [G+d,G-d])if(g>=gmin&&g<=gmax&&REACH[g][u]){best=g;break}}G=best==null?gmax:best}
   const games=[];let R=u;
   for(let i=0;i<G;i++){const p=G>1?i/(G-1):1,left=G-i-1;const w=sc.sym(p,i);const ok={},any={};
     for(const k of ["pS","pW","wS","wW"]){const v=U7[k];if(v<=R&&REACH[left][R-v]){any[k]=1;ok[k]=w[k]||0}}
@@ -1131,7 +1134,7 @@ function doDraw(forceTop,fixedU,quiet){const R=RATES.find(x=>x.r===rate);
   if(t&&!t.demo&&!GACHAS[GK].charge)walSet(wal()-rate);
   if(!t){$("drawOut").innerHTML=`${fmt(rate)} coin は<b>完売</b>しました。再販までお待ちください（ほかのレートは購入できます）`;plan=null;idle();renderRates();paintRate();renderBoxMon();if(GACHAS[GK].charge){WAKU++;renderWaku()}return}
   const si=+$("scnSel").value<0?pickScn():+$("scnSel").value;
-  const c=compose(t.u,VALS[rate],si);const score=c.score;const po=payout(score,t);
+  const c=compose(t.u,VALS[rate],si);const score=c.score;const po=payout(score,t);po.rank=RS.rankOf(GACHAS[GK].g,rate,score); /* 12/5夜：ランクは当たった口で決める */
   if(!t.demo&&t.u>=50)NEWS.unshift({r:rate,u:t.u,score,top:c.games.filter(g=>g.k==="wW").length,G:c.games.length,at:new Date()});
   last={R,t,score,c,po};
   if(!t.demo){const h={at:Date.now(),gid:GACHAS[GK].g.id,r:rate,round:t.round,no:t.no,N:t.N,u:t.u,score,po:po.kind,pname:po.name,recv:po.kind==="ptonly"||po.kind==="coin"?"ポイント（自動）":"未選択",scn:SCN[c.si].n,G:c.games.length};STATE.hist.unshift(h);if(STATE.hist.length>300)STATE.hist.length=300;last.h=h;saveState()}
@@ -1140,7 +1143,7 @@ $("drawBtn").addEventListener("click",()=>doDraw(false));
 $("drawS").addEventListener("click",()=>doDraw(true,null,true));
 $("mulBtn").addEventListener("click",()=>doDraw(false,+$("mulSel").value,true));
 $("scnSel").addEventListener("change",()=>{if(last&&last.c){last.c=compose(last.t.u,VALS[rate],+$("scnSel").value<0?pickScn():+$("scnSel").value);build(last)}});
-function poTxt(po,score){return po.kind==="npsa"?`${po.rank?po.rank+"賞 ":""}${po.name}（発送 か ${fmt(po.v)}pt に交換）`:po.kind==="ptcard"?`${po.rank?po.rank+"賞 ":""}PTカード ${fmt(score)}PT（ポイントで自動付与）`:po.kind==="feat"?`<span class="mid">S賞</span> ${po.name}（${fmt(score)}PT）`:po.kind==="coin"?`ポイント ${fmt(score)}（${fmt(STATE.psa.min)}未満のため自動で付与）`:po.kind==="ptonly"?`ポイント ${fmt(score)}（${man(po.tier)}帯の景品が在庫切れのため、ポイントのみ・発送不可）`:po.name}
+function poTxt(po,score){return po.kind==="npsa"?`${po.rank?po.rank+"賞 ":""}${po.name}（発送 か ${fmt(po.v)}pt に交換）`:po.kind==="ptcard"?`${po.rank?po.rank+"賞 ":""}PTカード ${fmt(score)}PT（ポイントで自動付与）`:po.kind==="feat"?`<span class="mid">${po.rank||"S"}賞</span> ${po.name}（${fmt(score)}PT）`:po.kind==="coin"?`ポイント ${fmt(score)}（${fmt(STATE.psa.min)}未満のため自動で付与）`:po.kind==="ptonly"?`ポイント ${fmt(score)}（${man(po.tier)}帯の景品が在庫切れのため、ポイントのみ・発送不可）`:po.name}
 function build(L){const {R,t,score,c,po}=L;let PM;
   // 12/2 改：参考動画（音入り）をつなぎ目が出ない単位で切り出して使う（v/r_*.mp4）。音・光・リールは動画の再生位置（秒）で指示
   //  1ゲームの動き（動画の実測）：押す＝稲妻でリール回転 → 1.44秒でコインの位置にロックしてブルブル震える → 2.81秒で1回転 → 2.91秒で7が揃う（＝カットイン）→ +1.43秒で拳突き上げ（ライト）
@@ -1171,7 +1174,7 @@ function build(L){const {R,t,score,c,po}=L;let PM;
   const prize=pimg+(po.kind==="npsa"?`<div class="prize" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}${po.card}</span><b>${fmt(po.v)}pt</b></div><div style="font-size:11.5px;opacity:.85;margin-top:3px">SCORE ${fmt(score)} → ${fmt(po.v)}ptの${po.card}。カードを受け取るか、ptに交換するかを選べます</div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="closebtn" style="margin:0;background:#fff;color:#111" type="button" data-pick="ship">カードを受け取る</button><button class="closebtn" style="margin:0" type="button" data-pick="coin">${fmt(po.v)}pt に交換</button></div><div id="pickMsg" style="font-size:12px;margin-top:6px;text-align:center"></div>`:po.kind==="ptcard"?`<div class="rw" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}PTカード</span><b>${fmt(score)}PT</b></div><div style="font-size:11.5px;opacity:.85">ポイントで自動付与しました</div>`:po.kind==="coin"?`<div class="rw" style="font-size:15px"><span>ポイント</span><b>${fmt(score)}pt</b></div><div style="font-size:11.5px;opacity:.85">${fmt(STATE.psa.min)}未満のため、ポイントを自動で付与しました</div>`:
     po.kind==="ptonly"?`<div class="rw" style="font-size:15px"><span>ポイント</span><b>${fmt(score)}</b></div><div style="font-size:11.5px;opacity:.85">この価格帯の景品が在庫切れのため、ポイントで付与しました（発送不可）</div>`:
-    `${po.kind==="feat"?'<div style="text-align:center;color:#ffd36b;font-weight:900;letter-spacing:.1em;margin-top:4px">★ S賞 ★</div>':""}<div class="prize" style="font-size:15px"><span>${po.name}</span><b>${fmt(score)}PT</b></div>
+    `${po.kind==="feat"?`<div style="text-align:center;color:#ffd36b;font-weight:900;letter-spacing:.1em;margin-top:4px">★ ${po.rank}賞 ★</div>`:""}<div class="prize" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}${po.name}</span><b>${fmt(score)}PT</b></div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="closebtn" style="margin:0;background:#fff;color:#111" type="button" data-pick="ship">発送する</button><button class="closebtn" style="margin:0" type="button" data-pick="coin">ポイントにする（${fmt(score)}）</button></div><div id="pickMsg" style="font-size:12px;margin-top:6px;text-align:center"></div>`);
   plan={steps,total:0,fullTotal:c.rev&&c.rev.ok?c.rev.base:score,mul,lastTarget:steps.filter(x=>x.k==="win"&&x.clip!=="miss").pop().target,hud:()=>`SCORE ${fmt(plan.total)}`,
     idleText:`<b>レート ${fmt(R.r)}</b><br>SCORE ${fmt(score)}（${mulTxt(mul)}）<br>${SCN[c.si].n}・${c.games.length}ゲーム<br><span style="font-size:11px;opacity:.8">STARTで再生</span>`,
@@ -1186,9 +1189,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if
   if(b.dataset.pick==="ship"){if(po.kind==="feat"){po.prize.stock=Math.max(0,(po.prize.stock??1)-1);saveState()}renderStock();$("pickMsg").textContent=`${po.name} を発送します`}
   else{const v=po.kind==="npsa"?po.v:last.score;$("pickMsg").textContent=`${fmt(v)} コインを付与しました`;if(!last.t.demo)walSet(wal()+v)}
   if(last.h){last.h.recv=b.dataset.pick==="ship"?"発送":"ポイント"}saveState();$("res").querySelectorAll("[data-pick]").forEach(x=>x.disabled=true)});
-function renderStock(){const g=GACHAS[GK].g;const rows=g?RS.rates(g).flatMap(r=>g.rc[r].reg.map(p=>({r,p}))):[];const h=`<table class="t"><tr><th class="n">レート</th><th>ランク</th><th>登録景品</th><th class="n">交換pt</th><th class="n">個数</th><th class="n">キリ番</th></tr>${rows.map(({r,p})=>`<tr><td class="n">${fmt(r)}</td><td>${p.rank}</td><td>${p.card} ${p.cond}</td><td class="n">${fmt(p.pt)}</td><td class="n">${p.qty}</td><td class="n">${p.no?p.no+"番目":"—"}</td></tr>`).join("")}</table>`;
+function renderStock(){const g=GACHAS[GK].g;const rows=g?RS.rates(g).flatMap(r=>g.rc[r].reg.map(p=>({r,p}))):[];const h=`<table class="t"><tr><th class="n">レート</th><th>ランク</th><th>登録景品</th><th class="n">交換pt</th><th class="n">個数</th><th class="n">キリ番</th></tr>${rows.map(({r,p})=>`<tr><td class="n">${fmt(r)}</td><td>${RS.rankOf(g,r,p.pt)}</td><td>${p.card} ${p.cond}</td><td class="n">${fmt(p.pt)}</td><td class="n">${p.qty}</td><td class="n">${p.no?p.no+"番目":"—"}</td></tr>`).join("")}</table>`;
   if($("stockBox"))$("stockBox").innerHTML=h}
-renderStock();fillMulSel();window.__t={get RATES(){return RATES},TBL,getBox};
+renderStock();fillMulSel();window.__t={get RATES(){return RATES},TBL,getBox,itemsFor,doDraw,get g(){return GACHAS[GK].g},get last(){return last},set rate(v){rate=v},get rate(){return rate},get STATE(){return STATE}}; /* 確認用 */
 $("rateBtns").addEventListener("click",()=>setTimeout(fillMulSel,0));$("rateSel").addEventListener("change",()=>setTimeout(fillMulSel,0));
 /* =============== シナリオ表 =============== */
 $("scnTable").innerHTML=`<tr><th>#</th><th>シナリオ</th><th>ゲーム数</th><th>7の出方</th><th class="n">出やすさ</th></tr>`+[
@@ -1197,14 +1200,14 @@ $("scnTable").innerHTML=`<tr><th>#</th><th>シナリオ</th><th>ゲーム数</th
 const STAT={};let howRate=5000;
 // 目玉景品（そのレートのS賞・A賞の登録景品）を画像で。残り（在庫数）は表示設定のスイッチ次第（弁護士確認）
 function featList(r){const g=GACHAS[GK].g;if(!g||!g.rc[r])return[]; // v11：排出例＝このRUSHに登録した景品のうち、このレートで出うるSCORE帯のもの
-  const lo=r*0.3,hi=r*g.rc[r].max,ORD={S:0,A:1,B:2,C:3,D:4,E:5};
-  return (g.prizes||[]).filter(p=>p.name&&p.to>=lo&&p.from<=hi).slice().sort((a,b)=>(ORD[a.rank]??9)-(ORD[b.rank]??9)||b.to-a.to).map(p=>({p:{rank:p.rank,card:p.name,cond:"",pt:p.from,img:p.img,band:p.from===p.to?fmt(p.from)+"pt":fmt(p.from)+"〜"+fmt(p.to)+"pt"},left:p.stock==null?1:p.stock}))}
+  const lo=r*0.3,hi=r*g.rc[r].max;
+  return (g.prizes||[]).filter(p=>p.name&&p.to>=lo&&p.from<=hi).slice().sort((a,b)=>b.to-a.to).map(p=>({p:{rank:RS.rankOf(g,r,Math.min(p.to,hi)),card:p.name,cond:"",pt:p.from,img:p.img,band:p.from===p.to?fmt(p.from)+"pt":fmt(p.from)+"〜"+fmt(p.to)+"pt"},left:p.stock==null?1:p.stock}))}
 function featGrid(r,cols){const L=featList(r);if(!L.length)return`<div style="font-size:11.5px;opacity:.7">このレートの固有カードはありません（SCOREに応じた「何かのカード」が排出されます）</div>`;
   return`<div style="display:grid;grid-template-columns:repeat(${cols||3},1fr);gap:8px">${L.map(({p,left})=>`<div style="text-align:center;font-size:10.5px;line-height:1.35"><div style="position:relative"><img src="${RS.cardImg(p)}" alt="" style="width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:6px;display:block;border:1px solid rgba(255,255,255,.15)${STATE.showStock&&left===0?";filter:grayscale(1);opacity:.5":""}"><span style="position:absolute;left:4px;top:4px;background:${p.rank==="S"?"#d4a017":"#e0457b"};color:#fff;font-weight:900;font-size:10px;border-radius:4px;padding:0 5px">${p.rank}</span>${STATE.showStock?`<span style="position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;border-radius:4px;padding:0 5px">${left>0?"残り"+left:"終了"}</span>`:""}</div><div style="margin-top:3px;font-weight:700">${p.card}</div><div style="opacity:.8">${p.band||(p.cond+"・"+fmt(p.pt)+"pt")}</div></div>`).join("")}</div>`}
 function renderInfoP(){const el=$("infop");if(!el)return;const g=GACHAS[GK];
   el.innerHTML=`<div class="ipt"><button type="button" data-ip="0" class="${IPT===0?"on":""}">遊び方</button><button type="button" data-ip="1" class="${IPT===1?"on":""}">注意事項</button></div><div class="ipb">${IPT===0?`
    <div style="font-weight:800;margin-bottom:6px">排出カード（${fmt(rate)} coin）</div>${featGrid(rate,3)}
-   <div style="font-size:11.5px;line-height:1.75;margin-top:10px">① レートを選んでSTART → 必ずRUSH（最低1連）<br>② レバーを叩くたびに7が揃うたびに累計SCOREが増える<br>③ 7が揃わなかったゲームで終了<br>④ SCOREと同じptの景品 →「受け取る」か「ptに交換」</div>
+   <div style="font-size:11.5px;line-height:1.75;margin-top:10px">① レートを選んでSTART → 必ずRUSH（最低1連）<br>② レバーを叩いて7が揃うたびに累計SCOREが増える<br>③ 7が揃わなかったゲームで終了<br>④ SCOREと同じptの景品 →「受け取る」か「ptに交換」</div>
    <a href="#howto" data-jump="howto" style="display:block;margin-top:8px;color:#ffd36b;font-size:11.5px">詳しい遊び方・7の価値 →</a>`:`
    <div style="font-size:11px;line-height:1.7;opacity:.92"><b style="color:#ffd36b">${NOTICE}</b><br>・結果は購入した時点で決まります。演出・AUTO・スピードで結果は変わりません<br>・何かのカードの銘柄・状態は当社が選定します<br>・PTは当社が定める数値で、市場価格を示すものではありません</div>
    <a href="#howto" data-jump="howto" style="display:block;margin-top:8px;color:#ffd36b;font-size:11.5px">注意事項をすべて見る →</a>`}</div>`}
