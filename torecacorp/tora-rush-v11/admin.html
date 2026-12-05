@@ -122,7 +122,7 @@ function scoreGuide(g){const rs=RS.rates(g);if(!rs.length)return"";
 // 景品の表（オリパ編集②と、共通景品の「初期景品」で共用）。pf＝data属性の接頭辞
 function prizeTable(list,pf,g){
  return`<table><tr><th style="width:90px">ランク</th><th>カード名</th><th>SCORE帯（pt）<div class="hint" style="font-weight:400">この範囲のSCOREが当たると出る</div></th><th class="n">在庫<div class="hint" style="font-weight:400">空欄＝無制限</div></th>${g?'<th>出る口<div class="hint" style="font-weight:400">補完の口のうち、この帯に入る数</div></th>':""}<th></th></tr>
- ${list.map((q,i)=>{const bad=!(q.to>=q.from)?"上限は下限以上にしてください":!q.name?"カード名を入力":"";const rs=g?RS.rates(g).filter(r=>q.to>=r*0.3&&q.from<=r*g.rc[r].max):[];
+ ${list.map((q,i)=>{const bad=!(q.to>=q.from)?"上限は下限以上にしてください":!q.name?"カード名を入力":"";const rs=g?RS.rates(g).filter(r=>q.to>=r*0.1&&q.from<=r*g.rc[r].max):[];
   return`<tr><td><select class="s" data-${pf}="${i}" data-k="rank" style="min-width:0">${RK7.map(k=>`<option ${k===q.rank?"selected":""}>${k}</option>`).join("")}</select></td>
   <td><input class="s" value="${esc(q.name)}" placeholder="例：リザードン SAR PSA10" data-${pf}="${i}" data-k="name" style="width:250px"></td>
   <td><input class="s" type="number" min="0" value="${q.from}" data-${pf}="${i}" data-k="from" style="width:110px;min-width:0"> 〜 <input class="s" type="number" min="0" value="${q.to}" data-${pf}="${i}" data-k="to" style="width:110px;min-width:0">${bad?`<div class="hint" style="color:var(--red)">${bad}</div>`:""}</td>
@@ -137,7 +137,7 @@ const kOver=(g,q)=>q&&q.stock!=null&&Object.values(g.kiri||{}).flat().filter(z=>
 function kiriTable(g){const r=SEL,c=g.rc[r],rows=(g.kiri[r]||(g.kiri[r]=[])),U=r/10;const nos=rows.map(k=>k.no);
  if(!g.prizes.length)return`<div class="alert o">キリ番で出す景品がまだありません。<b>②で景品を登録</b>してから、ここで選んでください。</div>`;
  return`<div class="rtabs">${RS.rates(g).map(x=>`<button class="btn ${x===r?"":"gray"} sm" data-ksel="${x}">${fmt(x)}<span class="hint" style="color:inherit;opacity:.8"> ${(g.kiri[x]||[]).length}</span></button>`).join("")}</div>
- <p class="hint" style="margin:6px 0">レート ${fmt(r)}：口数 ${fmt(c.N)}／交換ptは ${fmt(U)}pt刻みで ${fmt(r*0.3)}〜${fmt(r*c.max)}pt（＝そのキリ番の口のSCOREになります）</p>
+ <p class="hint" style="margin:6px 0">レート ${fmt(r)}：口数 ${fmt(c.N)}／交換ptは ${fmt(U)}pt刻みで ${fmt(r*0.1)}〜${fmt(r*c.max)}pt（＝そのキリ番の口のSCOREになります）</p>
  <table><tr><th class="n">何番目</th><th>出す景品（②で登録した景品から選ぶ）</th><th class="n">交換pt</th><th>判定</th><th></th></tr>
  ${rows.map((k,i)=>{const q=g.prizes.find(x=>x.id===k.pid);const e=!q?"景品を選んでください":RS.regCheck(r,c,{pt:k.pt,qty:1,no:k.no})||(nos.filter(n=>n===k.no).length>1?"同じ番目が2つあります":"")||(kOver(g,q)?`在庫${q.stock}より多くキリ番に使っています`:"");
   return`<tr><td class="n"><input class="s" type="number" min="1" max="${c.N}" value="${k.no}" data-kf="${i}" data-k="no" style="width:90px;min-width:0"> 番目</td>
@@ -237,8 +237,8 @@ function bind(p,a){
   $("pzAdd").onclick=()=>{g.prizes.push(RS.mkP("A","",10000,10000,1));render()};
   $("pzInit").onclick=()=>{let n=0;S.init.forEach(q=>{if(!g.prizes.some(x=>x.name===q.name)){g.prizes.push({...RS.mkP(q.rank,q.name,q.from,q.to,q.stock),img:q.img});n++}});render();toast(n?`初期景品を${n}件足しました（保存で確定）`:"初期景品はすべて入っています")};
   document.querySelectorAll("[data-ksel]").forEach(x=>x.onclick=()=>{SEL=+x.dataset.ksel;render()});
-  if($("kAdd"))$("kAdd").onclick=()=>{const c=g.rc[SEL],U=SEL/10,q=g.prizes[0];const pt=Math.min(SEL*c.max,Math.max(SEL*0.3,Math.round(q.to/U)*U));const used=(g.kiri[SEL]||[]).map(k=>k.no);let no=Math.max(1,Math.round(c.N/2));while(used.includes(no)&&no<c.N)no++;(g.kiri[SEL]=g.kiri[SEL]||[]).push({no,pid:q.id,pt});render()};
-  document.querySelectorAll("[data-kf]").forEach(x=>x.onchange=()=>{const k=g.kiri[SEL][+x.dataset.kf],f=x.dataset.k;if(f==="pid"){k.pid=x.value;const q=g.prizes.find(z=>z.id===k.pid),c=g.rc[SEL],U=SEL/10;if(q)k.pt=Math.min(SEL*c.max,Math.max(SEL*0.3,Math.round(q.to/U)*U))}else k[f]=Math.max(0,Math.round(+x.value||0));render()});
+  if($("kAdd"))$("kAdd").onclick=()=>{const c=g.rc[SEL],U=SEL/10,q=g.prizes[0];const pt=Math.min(SEL*c.max,Math.max(SEL*0.1,Math.round(q.to/U)*U));const used=(g.kiri[SEL]||[]).map(k=>k.no);let no=Math.max(1,Math.round(c.N/2));while(used.includes(no)&&no<c.N)no++;(g.kiri[SEL]=g.kiri[SEL]||[]).push({no,pid:q.id,pt});render()};
+  document.querySelectorAll("[data-kf]").forEach(x=>x.onchange=()=>{const k=g.kiri[SEL][+x.dataset.kf],f=x.dataset.k;if(f==="pid"){k.pid=x.value;const q=g.prizes.find(z=>z.id===k.pid),c=g.rc[SEL],U=SEL/10;if(q)k.pt=Math.min(SEL*c.max,Math.max(SEL*0.1,Math.round(q.to/U)*U))}else k[f]=Math.max(0,Math.round(+x.value||0));render()});
   document.querySelectorAll("[data-kd]").forEach(x=>x.onclick=()=>{g.kiri[SEL].splice(+x.dataset.kd,1);render()});
   $("gSave").onclick=()=>{commit();save("保存しました",g);render()};}
  if(p==="base"){const T=S.psa.tiers;const fin=m=>{T.sort((a,b)=>a[0]-b[0]||((a[3]==null?Infinity:a[3])-(b[3]==null?Infinity:b[3])));S.psa.min=RS.tierMin(T);save(m);render()};

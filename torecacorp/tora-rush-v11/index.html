@@ -44,7 +44,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .top video.show{opacity:1;z-index:2}
 .top:has(video.show) video{opacity:1} /* 12/3：裏の映像も透明にせず、表の映像の下に重ねて描かせる。iPhoneは透明（opacity:0）の映像の絵を描かないため、表に出した瞬間に最初のコマで0.3秒止まっていた */
 .stage{background:#05030a}
-#gl{position:absolute;left:0;top:61.8%;width:100%;height:38.2%;display:block;background:transparent;z-index:2}
+#plasma{position:absolute;left:0;top:calc(100% - 38.2%*var(--RZ,1));width:100%;height:calc(38.2%*var(--RZ,1));z-index:3;pointer-events:none;mix-blend-mode:screen}
+#gl{position:absolute;left:0;top:calc(100% - 38.2%*var(--RZ,1));width:100%;height:calc(38.2%*var(--RZ,1));display:block;background:transparent;z-index:2}
 .hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;z-index:8;pointer-events:none;gap:6px}
 .hud b{font-size:13px}
 .hud button{pointer-events:auto;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);color:#fff;border-radius:4px;font:inherit;font-size:11px;padding:1px 9px;cursor:pointer}
@@ -133,6 +134,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .res{background:linear-gradient(rgba(41,38,47,.96),rgba(25,23,31,.96))!important;border-color:#d6ac7b!important}
 /* v10 */
 #vpu{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:8;opacity:0;pointer-events:none;mix-blend-mode:screen}#vpu.on{opacity:1}
+.stage{--RZ:1.42} /* 12/5：リール筐体を横幅いっぱいまで拡大（映像の大きさは変えず、筐体の上側が映像に少し重なる） */
 .stage.pu .top video{filter:brightness(0)} /* プチュンの間は上の映像側のプチュンを隠す（中央の1つだけ見せる）。リールは隠さず、光を上に重ねる */
 #vbg{display:none;position:absolute;left:-8%;top:-8%;width:116%;height:116%;filter:blur(14px) brightness(.55) saturate(1.2);z-index:0}
 .gname,.stage .pill{display:none!important}
@@ -151,8 +153,8 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .frame .stage{border-radius:0;aspect-ratio:auto;height:var(--SH,calc(var(--W)*16/9))}
  .frame .stage{--RH:min(calc(var(--W)*.6791),38%)}
  .frame .stage .top{height:calc(100% - var(--RH)*.9408)}
- .frame .stage #gl{top:auto;bottom:0;height:var(--RH)}
- .frame .stage .led{top:calc(100% - var(--RH)*.9555)}
+ .frame .stage #gl,.frame .stage #plasma{top:auto;bottom:0;height:calc(var(--RH)*var(--RZ,1))}
+ .frame .stage .led{top:calc(100% - var(--RH)*.9555*var(--RZ,1))}
  /* v10 スマホ：映像は高さに合わせて全体を表示（切らない）。左右の空きは同じ映像をぼかして背景に */
  .frame .stage .top video{object-fit:contain;z-index:1}
  .frame .stage .top video.show{z-index:2}
@@ -206,7 +208,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .puchun i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 18px 8px #7fb4ff,0 0 60px 20px rgba(80,140,255,.7);opacity:0}
 .puchun.on i{animation:pc 1.1s ease-out .2s forwards}
 @keyframes pc{0%{opacity:0;transform:scale(30,.08)}12%{opacity:1;transform:scale(14,.1)}30%{opacity:1;transform:scale(1)}55%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.2)}}
-.led{position:absolute;left:8%;right:8%;top:63.5%;height:7.5%;z-index:3;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,190,.95),rgba(255,150,40,.6) 40%,rgba(255,60,0,0) 72%);mix-blend-mode:screen;opacity:0}
+.led{position:absolute;left:calc(50% - 42%*var(--RZ,1));right:calc(50% - 42%*var(--RZ,1));top:calc(100% - 36.5%*var(--RZ,1));height:calc(7.5%*var(--RZ,1));z-index:3;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,190,.95),rgba(255,150,40,.6) 40%,rgba(255,60,0,0) 72%);mix-blend-mode:screen;opacity:0}
 .led.on{animation:led 1.6s steps(1,end)}
 @keyframes led{0%{opacity:1}6%{opacity:.15}12%{opacity:1}18%{opacity:.2}24%{opacity:1}30%{opacity:.25}36%{opacity:1}44%{opacity:.4}52%{opacity:1}64%{opacity:.6}76%{opacity:.9}100%{opacity:0}}
 .dim{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.42);opacity:0;transition:opacity .6s;pointer-events:none}.dim.on{opacity:1}
@@ -297,7 +299,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
     <button class="cb" type="button" id="spdBtn"><i id="spdX">&times;1</i><span>速度</span></button>
     <button class="cb wide" type="button" id="autoBtn"><i>&#8635;</i><span>オート</span></button>
    </div>
-   <div class="volpop" id="volPop"><button type="button" id="snd">ON</button><button type="button" id="vib" title="バイブ">バイブ ON</button><input type="range" id="volR" min="0" max="100" value="80" aria-label="音量"><span id="volPct">80%</span></div>
+   <div class="volpop" id="volPop"><button type="button" id="snd">ON</button><input type="range" id="volR" min="0" max="100" value="80" aria-label="音量"><span id="volPct">80%</span></div>
   </div>
   <div class="mpanel" aria-hidden="true"></div>
  </div>
@@ -322,7 +324,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <div class="stage" id="stage">
   <div class="plate" id="plate"><span class="pl">累計SCORE</span><span class="pv" id="plateVal">0</span></div>
   <div class="top"><canvas id="vbg" width="54" height="62" aria-hidden="true"></canvas><div class="lcdidle" id="lcdIdle"><video id="vidle" src="v/idle_loop.mp4" poster="art/attack_idle.jpg" loop muted playsinline autoplay preload="auto"></video></div><video id="vpu" src="v/puchun_full.mp4" muted playsinline webkit-playsinline preload="auto"></video><video id="va" playsinline webkit-playsinline muted preload="auto"></video><video id="vb" playsinline webkit-playsinline muted preload="auto"></video></div>
-  <canvas id="gl"></canvas><div class="led" id="led"></div><div class="puchun" id="puchun"><i></i></div>
+  <canvas id="gl"></canvas><canvas id="plasma"></canvas><div class="led" id="led"></div><div class="puchun" id="puchun"><i></i></div>
   <div class="pill"><i></i><span id="hud">読み込み中</span><b id="hudR" hidden></b></div>
   <div class="banner" id="banner"></div>
   <div class="dim" id="dim"></div><div class="callout" id="callout"></div><div class="revov" id="revov"></div>
@@ -342,7 +344,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <tr><td>引き方</td><td>レートを選んで<b>1回の購入＝1回の抽選</b>。そのレートのBOXから<b>倍率の口を1つ</b>引く。<b>SCORE＝倍率×レート</b>（内部で何連も引く仕組みはなくなった）</td></tr>
 <tr><td>BOX</td><td><b>レートごとに1つ</b>（全レート共有はしない）。全口をシャッフルして順に売る<b>固定BOX</b>。完売したら同じ表で即再販。最上位が出ても販売は止めない（止めると実際の還元率が100%を超え赤字）</td></tr>
 <tr><td>倍率の表</td><td>還元率97.5%（ハイトレさんの理論値97〜98%に合わせる）。レート帯で切り替え：<b>5万以下＝1,000口・最大×30／10万〜30万＝100口・最大×10／50万以上＝50口・最大×5</b>（区切りは案）</td></tr>
-<tr><td>RUSH</td><td>毎回RUSH。<b>最低3連</b>（一番下の口×0.3＝紫7シングル3回）、最大20ゲーム。最後は7が揃わないハズレで終了。7の合計は<b>倍率ちょうど</b>で、<b>上乗せは出ない</b>（倍率を0.1刻みにしたため）</td></tr>
+<tr><td>RUSH</td><td>毎回RUSH。<b>最低1連</b>（一番下の口×0.3＝紫7シングル3回）、最大20ゲーム。最後は7が揃わないハズレで終了。7の合計は<b>倍率ちょうど</b>で、<b>上乗せは出ない</b>（倍率を0.1刻みにしたため）</td></tr>
 <tr><td>7の額</td><td>レート×0.1（紫7S）／0.2（紫7W）／1（白7S）／2（白7W）で固定。7が揃うたびに獲得PTと累計SCOREを表示</td></tr>
 <tr><td>受け取り</td><td>① 隠しキリ番の番目を引いたら<b>目玉景品</b>（実物）：受け取り か ポイント（SCORE分） ② SCOREが下限（初期値1万）未満は<b>ポイントで自動付与</b> ③ それ以上は<b>何かのAR／SR／SAR／PSA</b>（ptの高さで種類を切り替え）：<b>SCOREと同じpt</b>（切り上げなし）。<b>カードを受け取る</b>か<b>そのptに交換</b>を選ぶ</td></tr>
 <tr><td>表示（B案）</td><td>還元率は<b>BOX全体の設計値</b>として表示し、注意書きで明記。<b>最大倍率と倍率の表は非公開</b>（入江さん 11/27）。BOXごとの残り口数・残り倍率・残り還元率は<b>出さない</b>。実績還元率は全レート合算・期間で公開。当たり速報（任意）</td></tr>
@@ -504,7 +506,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPr
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(24,1.5,10,3000);camera.position.set(0,2,345);camera.lookAt(0,2,0);
-function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const tf=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));camera.position.z=Math.max(196/camera.aspect/tf,146/tf);camera.updateProjectionMatrix()}
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const tf=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const RZ=parseFloat(getComputedStyle($("stage")).getPropertyValue("--RZ"))||1;const a0=camera.aspect*RZ;camera.position.z=Math.max(196/a0/tf,146/tf);camera.updateProjectionMatrix()}
 addEventListener("resize",resize);
 // スマホ：ヘッダー〜下の操作バーまでが1画面に収まるよう、筐体（9:16）の幅を画面の高さから決める
 function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(innerWidth>980||!document.body.classList.contains("playmode")){fitSP.done=false;["--SH","--SWD"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
@@ -611,6 +613,16 @@ function spinStopAll(targets,slowR){const t0=performance.now();reels.forEach((r,
   // 一定速で回り切ってから止まる：回る距離を「今の速さ×時間」に合わせて周回数を選ぶ
   let D=norm(tg-r.ang);const need=MAXW*dur/1000*0.9;while(D<need-Math.PI)D+=Math.PI*2;
   r.stop={a0:r.ang,D,t0,dur,full:true,pw:sl?3:2};r.state="stopping"})} // slowR：右だけ勢いが余って、揃う位置を少し通り過ぎてから止まる
+// 12/5：7が揃った瞬間にリールをチカチカ光らせる（リールの絵を明るくする→戻す、を繰り返す）
+let RFL=null;function reelFlash(){RFL=performance.now();needDraw=3}
+function flashTick(t){if(RFL==null)return false;const e=t-RFL;const on=e<720&&Math.floor(e/60)%2===0;reels.forEach(r=>r.mat.color.setScalar(on?2.6:1));if(e>=720){RFL=null;reels.forEach(r=>r.mat.color.setScalar(1))}return true}
+// 12/5：リールが回っている間、リールの窓に赤いプラズマ（稲妻）を走らせる
+const PWIN=[[.085,.34],[.38,.63],[.66,.925]],PY=[.36,.87];let PL=null,PLon=false,PLt=0,PLb=[];
+function plasmaTick(t,on){const c=$("plasma");if(!c)return;if(!PL){PL=c.getContext("2d")}const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const dpr=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+  if(!on){if(PLon){PL.clearRect(0,0,c.width,c.height);PLon=false}return}PLon=true;if(RM.matches){PL.clearRect(0,0,c.width,c.height);return}
+  const W=c.width,H=c.height,y0=PY[0]*H,y1=PY[1]*H;PL.globalCompositeOperation="destination-out";PL.fillStyle="rgba(0,0,0,.55)";PL.fillRect(0,0,W,H);PL.globalCompositeOperation="lighter";
+  if(t-PLt>45){PLt=t;PLb=[];reels.forEach((r,i)=>{if(!(r.state==="spin"||r.state==="accel"||(r.state==="stopping"&&r.w>MAXW*0.3)))return;const [a,b]=PWIN[i];const x0=a*W,x1=b*W;for(let k=0;k<2+(Math.random()<.5?1:0);k++){const pts=[];let x=x0+(x1-x0)*(0.1+0.8*Math.random());const n=9;for(let j=0;j<=n;j++){x+=(Math.random()-.5)*(x1-x0)*0.28;x=Math.max(x0,Math.min(x1,x));pts.push([x,y0+(y1-y0)*j/n])}PLb.push(pts)}})}
+  PLb.forEach(pts=>{[[10*dpr,"rgba(255,20,20,.35)"],[3*dpr,"rgba(255,70,60,.9)"],[1.2*dpr,"rgba(255,230,220,.95)"]].forEach(([lw,col])=>{PL.lineWidth=lw;PL.strokeStyle=col;PL.lineJoin="round";PL.beginPath();pts.forEach((p,j)=>j?PL.lineTo(p[0],p[1]):PL.moveTo(p[0],p[1]));PL.stroke()})});PL.globalCompositeOperation="source-over"}
 let lastT=performance.now(),needDraw=3,idleN=0;
 function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
   if(ready){reels.forEach((r,i)=>{
@@ -622,7 +634,7 @@ function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
     if(r.home){const p=Math.min(1,(t-r.home.t0)/320);const to=r.home.to||0;let d=((to-r.home.a0)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;r.ang=r.home.a0+d*(1-Math.pow(1-p,3));if(p>=1){r.ang=to;r.home=null}}
     r.g.rotation.x=r.ang;
     const fast=r.state==="spin"||(r.state==="accel"&&r.w>MAXW*0.5)||(r.state==="stopping"&&!r.stop.slam&&r.w>MAXW*0.55);const m=fast?r.tex.blur:r.tex.reel;if(r.mat.map!==m){r.mat.map=m;r.mat.needsUpdate=true}});
-    const busy=!!lightSeq||reels.some(r=>r.state!=="stopped"||r.home);if(lightSeq)lightSeq(t);timeline();
+    const spinning=reels.some(r=>r.state==="spin"||r.state==="accel"||(r.state==="stopping"&&r.w>MAXW*0.3));plasmaTick(t,spinning&&running);const fl=flashTick(t);const busy=!!lightSeq||fl||reels.some(r=>r.state!=="stopped"||r.home);if(lightSeq)lightSeq(t);timeline();
     if(busy||needDraw>0||(++idleN%20===0)){renderer.render(scene,camera);needDraw=busy?3:needDraw-1}} // 動きがない時は3D描画を休む（スマホの負荷を下げる）
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
@@ -635,7 +647,7 @@ const RCLIPS=[...RCLIPS0,"bgm_loop"];
 function loadSpd(sp){if(!AC||sp>=4)return;[1.5,2].forEach(x=>{if(x!==sp)RCLIPS0.forEach(n=>{delete buf[n+"@"+x]})}); // 使っていない倍率の音声は捨てる（スマホのメモリ対策）
   if(sp===1)return;[...audNeed].filter(n=>RCLIPS0.includes(n)).forEach(n=>loadAud(n+"@"+sp))} // 倍速用の音声は、その速度が選ばれた時に、このプレイで使う分だけ読み込む
 // 12/5：音はそのプレイで使う分だけ読み込む（iPhoneのメモリ対策。全部読むと音だけで約125MB使っていた）。旧い個別効果音（今の演出では未使用）は読み込まない
-const AUD_BASE=["bgm_loop","r_intro","r_miss"];let audNeed=new Set(AUD_BASE);const audBusy={};
+const AUD_BASE=["bgm_loop","bgm_idle","r_intro","r_miss"];let audNeed=new Set(AUD_BASE);const audBusy={};
 function loadAud(n){if(!AC||buf[n]||audBusy[n])return;audBusy[n]=1;fetch(`se/${n}.mp3?v=1205a`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{const base=n.split("@")[0];if(!audNeed.has(base))return;if(n.includes("@")&&+n.split("@")[1]!==SPD)return;buf[n]=b;if(n==="bgm_loop")buf.bgm=b;try{if(running&&clipName===base&&!clipFit&&n===base+"@"+SPD)clipAudio(clipName,els[cur].currentTime-PR(els[cur]))}catch(_){}}).catch(()=>{}).finally(()=>{audBusy[n]=0})}
 function needAudio(list){audNeed=new Set([...AUD_BASE,...list]);RCLIPS0.forEach(n=>{if(!audNeed.has(n)){delete buf[n];delete buf[n+"@1.5"];delete buf[n+"@2"]}});audNeed.forEach(loadAud);loadSpd(SPD)}
 let AC=null,buf={},live={},soundOn=true;
@@ -651,7 +663,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=perf
 addEventListener("pageshow",()=>{if(!document.hidden)resumeAll()});addEventListener("focus",()=>{if(!document.hidden)resumeAll()});
 function audioUnlock(){audioInit();try{if(AC&&AC.state!=="running")AC.resume()}catch(_){}}
 // v10 待機画面のBGM（入江さん 12/1）：ブラウザは操作前の自動再生を止めるので、画面内の最初のタップから待機BGMを鳴らす。プチュン（演出開始）で一度止め、OPで演出用BGMに
-let idleBgm=false;function idleBgmStart(){if(running||idleBgm||!soundOn)return;audioUnlock();idleBgm=true;const go=()=>{if(buf.bgm){if(!running&&idleBgm)bgm(true)}else setTimeout(go,300)};go()}
+let idleBgm=false;function idleBgmStart(){if(running||idleBgm||!soundOn)return;audioUnlock();idleBgm=true;const go=()=>{if(buf.bgm_idle){if(!running&&idleBgm)bgm(true,false,true)}else setTimeout(go,300)};go()} // 12/5：待機画面（レート選択）はスタート画面BGMに差し替え
 document.addEventListener("pointerdown",e=>{if(e.target.closest("#game")&&document.body.classList.contains("playmode"))idleBgmStart()},{passive:true});
 const SE_CORE=["puchun","v_miseteyaru","punch","reellock_t1","reellock_t2","s777","devilrush","v_attack"];
 const seReady=()=>!AC||["r_intro","bgm_loop"].every(n=>buf[n]);
@@ -667,7 +679,7 @@ function mergeWait(steps){let p=null;steps.forEach(s=>{if(s.autoOnly)return;if(s
 function goNext(st){if(!st||st._nx||st!==step)return;st._nx=true;next()}
 const AU=st=>{const n=st&&st.ref?(st.au||st.f):null;return n&&RCLIPS0.includes(n)?n:null}; // その場面で鳴らす音声の名前（映像と名前が違う時は au）
 let pend=null,clipSrc=null,clipName=null,clipT0=0,clipFixT=0,clipFixN=0,clipFit=true;
-function clipAudio(n,pos,keepFix){try{if(clipSrc){const o=clipSrc,g=o._g;o.onended=null;clipSrc=null;if(g&&n&&!keepFix){const t=AC.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+0.35);o.stop(t+0.4)}else o.stop()}}catch(_){} /* 12/3：前の場面の音の余韻（虹のRUSHなど）は、次の音が始まる時に0.35秒で消す（途中でブツッと切らない） */clipName=n;if(!keepFix)clipFixN=0;if(!n||!soundOn||!AC||SPD>=4)return;pos=Math.max(0,pos||0);
+let TAILS=[];function clipAudio(n,pos,keepFix){try{if(!n){TAILS.forEach(o=>{try{o.stop()}catch(_){}});TAILS=[]}if(clipSrc){const o=clipSrc,g=o._g;o.onended=null;clipSrc=null;if(g&&n&&!keepFix){TAILS.push(o);o.onended=()=>{TAILS=TAILS.filter(x=>x!==o)}}else o.stop()}}catch(_){} /* 12/5：前の場面の音（白7ダブルの音など）は、次の場面が始まっても最後まで鳴らす（途中で消さない） */ /* 12/3：前の場面の音の余韻（虹のRUSHなど）は、次の音が始まる時に0.35秒で消す（途中でブツッと切らない） */clipName=n;if(!keepFix)clipFixN=0;if(!n||!soundOn||!AC||SPD>=4)return;pos=Math.max(0,pos||0);
   // 倍速：音程を変えずに速くした音声（@倍率）を使う。まだ読み込めていない間は等倍の音をそのまま鳴らす（高い声にはしない）
   const k=SPD===1?n:n+"@"+SPD;const fit=SPD===1||!!buf[k];const b=fit?buf[k]:buf[n];if(!b)return;const off=fit?pos/SPD:pos;if(off>=b.duration)return;
   const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=b;s._g=gn;s.connect(gn).connect(master());s.start(0,off);clipT0=AC.currentTime-pos/SPD;clipFit=fit;clipSrc=s;s.onended=()=>{if(clipSrc===s)clipSrc=null}}
@@ -685,12 +697,12 @@ function sfx(n,vol=1){if(!soundOn||!AC||!buf[n]||SPD>=4)return;if(SPD>=4){if(FAS
 function stopSfx(n){(live[n]||[]).forEach(s=>{try{s.stop()}catch(_){}});live[n]=[]}
 function stopAll(){Object.keys(live).forEach(stopSfx)}
 let bgmWant=false;
-function bgm(on,loud){bgmWant=on;stopSfx("bgm");/* 読み込み前なら、読み込み完了時に鳴らす */if(!on||!soundOn||SPD>=4||!AC||!buf.bgm)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=loud?1.0:.38; /* 押せ待ち：参考動画の中のBGMと同じ大きさ（実測 約-20dB＝このファイルの等倍） */s.buffer=buf.bgm;s.loop=true;s.connect(g).connect(master());s.start(0,loud?(bgmPos%buf.bgm.duration):0);bgmT0=AC.currentTime-(loud?bgmPos:0);live.bgm=[s]} // loud＝押せ待ち用：動画の音（BGM込み）と同じくらいの大きさで、前回の続きから流す
+function bgm(on,loud,idl){bgmWant=on;stopSfx("bgm");/* 読み込み前なら、読み込み完了時に鳴らす */const B=idl?buf.bgm_idle:buf.bgm;if(!on||!soundOn||SPD>=4||!AC||!B)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=idl?.38:loud?1.0:.38; /* 押せ待ち：参考動画の中のBGMと同じ大きさ（実測 約-20dB＝このファイルの等倍） */s.buffer=B;s.loop=true;s.connect(g).connect(master());s.start(0,loud?(bgmPos%B.duration):0);bgmT0=AC.currentTime-(loud?bgmPos:0);live.bgm=[s]} // loud＝押せ待ち用：動画の音（BGM込み）と同じくらいの大きさで、前回の続きから流す
 let bgmPos=0,bgmT0=0;
 /* =============== player =============== */
 const CLIP={miss:{f:"miss",flash:1.65,miss:true},green:{f:"win_green",flash:1.70},red:{f:"win_red",flash:1.60},gold:{f:"win_gold",flash:1.70},rainbow:{f:"win_rainbow",flash:1.70}}; // 本番映像 No.09（11/22受領）から切り出し
 const COLN={green:"緑",red:"赤",gold:"金",rainbow:"虹"};
-let VIB=true;try{VIB=localStorage.getItem("toraRush.vib")!=="0"}catch(_){}
+const VIB=false; // 12/5：バイブは不要（設定ごと削除）
 function puchunFull(){const v=$("vpu"),st=$("stage");if(!v)return;try{st.appendChild(v);{const sr=st.getBoundingClientRect(),tr=document.querySelector("#stage .top").getBoundingClientRect();const w=Math.min(sr.width,tr.height*540/616),tp=tr.top-sr.top;v.style.cssText=`left:${(sr.width-w)/2}px;top:${tp}px;width:${w}px;height:${tr.height}px;right:auto;bottom:auto`} /* 12/3：光の中心は「リールより上の映像エリア」の真ん中 */ /* 12/3：光は映像と筐体の幅の中だけ（左右の柄の部分やSCORE枠にはみ出さない） */v.currentTime=0;v.playbackRate=SPD;const off=()=>{v.classList.remove("on");st.classList.remove("pu")};v.classList.add("on");st.classList.add("pu");v.play().catch(off);v.onended=off;setTimeout(off,1200/SPD)}catch(_){}} /* プチュンは筐体エリア全体（リールの上も）に重ねて、画面の中央で光らせる */
 const els=[$("va"),$("vb")];
 /* 12/5：押せ待ちは前の映像の続きに入れたので、先読みは不要 */
@@ -791,7 +803,7 @@ function runEv(e){if(!ready)return;switch(e.fn){
   case "snap":reels.forEach((r,i)=>quick(r,e.ang[i],100,false));break;        // 1回転して7が揃う
   case "slide":reels.forEach((r,i)=>quick(r,SLIDE[i],130,true));break;        // 7が全滑りして下に抜け、コインで停止
   case "stopAll":spinStopAll(e.ang);break;
-  case "flicker":flicker();break;
+  case "flicker":flicker();if(step&&!step._rfl&&((step.k==="win"&&step.clip!=="miss")||/^r_intro/.test(step.f||""))){step._rfl=true;reelFlash()}break;
   case "blink":{const t0=performance.now();lightSeq=t=>{const el=(t-t0);if(el>2000||!running){setLight("bright");lightSeq=null;return}setLight(Math.floor(el/400)%2?"dark":"bright")}}break;
   case "dark":setLight("dark");$("dim").classList.add("on");reels.forEach(r=>{if(r.state==="shakeB"){r.state="stopped";r.ang=r.base}});break;
   case "undark":$("dim").classList.remove("on");setLight("on");break}}
@@ -866,14 +878,14 @@ function tap(){if(running&&!JUMP&&step&&step.hold&&step.waiting&&!step.pushed){s
 $("oshi").addEventListener("pointerdown",e=>{e.preventDefault();if(running){tap();return}
   if(!ready)return;if(!plan||plan.played){$("drawBtn").click();if(!plan||!plan.steps)return}$("startBtn").click()});
 // v10：スキップボタンは廃止（一撃でTOTALまで飛ばせる）
-$("vib").textContent=VIB?"バイブ ON":"バイブ OFF";$("vib").classList.toggle("off",!VIB);$("vib").addEventListener("click",()=>{VIB=!VIB;try{localStorage.setItem("toraRush.vib",VIB?"1":"0")}catch(_){}$("vib").textContent=VIB?"バイブ ON":"バイブ OFF";$("vib").classList.toggle("off",!VIB);if(VIB)try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}});
+
 $("snd").addEventListener("click",()=>{soundOn=!soundOn;if(!soundOn){clipAudio(null);bgmLoop("mute")}else if(running){bgmLoop("unmute")}if(!soundOn)stopAll();else{audioUnlock();if(!running){idleBgm=false;idleBgmStart()}}$("snd").textContent=soundOn?"ON":"OFF";$("snd").classList.toggle("off",!soundOn);$("volBtn").classList.toggle("on",$("volPop").classList.contains("on"))});
 /* AUTO・一撃・スピード・音量 */
 $("volR").addEventListener("input",e=>{VOL=+e.target.value/100;if(MASTER)MASTER.gain.value=VOL;els.forEach(x=>x.volume=VOL);$("volPct").textContent=e.target.value+"%"});
 $("volBtn").addEventListener("click",()=>{const on=!$("volPop").classList.contains("on");$("volPop").classList.toggle("on",on);$("volBtn").classList.toggle("on",on)});
 
 $("autoBtn").addEventListener("click",()=>{AUTO=!AUTO;$("autoBtn").classList.toggle("on",AUTO);if(running&&step&&step.k==="wait")setWait(!AUTO)});
-$("spdBtn").addEventListener("click",()=>{const was4=SPD>=4;SPD=SPD===1?1.5:SPD===1.5?2:SPD===2?4:1; /* 12/3：×4は残すが無音にする（音が速すぎて本来の体験から離れるため。効果音・ボイス・BGMとも鳴らさない） */loadSpd(SPD);if(SPD>=4){stopAll();clipAudio(null);bgmLoop("mute")}else if(was4&&running){bgmLoop("unmute")}else if(was4&&!running){idleBgm=false;idleBgmStart()}if(SPD>=4){["v_miseteyaru","v_attack","v_result","v_tempai","v_madamada","devilrush","jingle","rainbow05"].forEach(stopSfx)}$("spdX").textContent="×"+SPD;$("spdBtn").classList.toggle("on",SPD>1);els.forEach(e=>e.playbackRate=SPD);try{if(SPD<4&&(clipSrc||was4)&&step&&step.k!=="wait"&&AU(step)&&(els[cur].classList.contains("show")||step._started))clipAudio(AU(step),els[cur].currentTime-PR(els[cur]))}catch(_){}});
+$("spdBtn").addEventListener("click",()=>{const was4=SPD>=4;SPD=SPD===1?1.5:SPD===1.5?2:1; /* 12/5：×4は廃止（×1→×1.5→×2→×1） */loadSpd(SPD);if(SPD>=4){stopAll();clipAudio(null);bgmLoop("mute")}else if(was4&&running){bgmLoop("unmute")}else if(was4&&!running){idleBgm=false;idleBgmStart()}if(SPD>=4){["v_miseteyaru","v_attack","v_result","v_tempai","v_madamada","devilrush","jingle","rainbow05"].forEach(stopSfx)}$("spdX").textContent="×"+SPD;$("spdBtn").classList.toggle("on",SPD>1);els.forEach(e=>e.playbackRate=SPD);try{if(SPD<4&&(clipSrc||was4)&&step&&step.k!=="wait"&&AU(step)&&(els[cur].classList.contains("show")||step._started))clipAudio(AU(step),els[cur].currentTime-PR(els[cur]))}catch(_){}});
 function ichigeki(){if(!running||!plan||JUMP)return;clipAudio(null);const ti=seq.findIndex(x=>x.l==="TOTAL");if(ti<0||idx>=ti)return;
   els.forEach(e=>e.pause());reels.forEach(r=>{r.state="stopped";r.w=0;r.ang=(plan.lastTarget||HOME)[reels.indexOf(r)];r.g.rotation.x=r.ang;r.mat.map=r.tex.reel});
   stopSfx("reellock_t1");stopSfx("reellock_t2");sfx("s777");flicker();plan.total=plan.fullTotal||0;clearFly();setPlate(plan.total);
@@ -957,7 +969,7 @@ function compose(u,V,si){
   if(Math.random()*100<(STATE.revFake??0))c.rev={type:Math.random()<.5?"push":"tensei",ok:false,lv:pickLv(false),base:c.score};
   return c}
 function compose0(u,V,si){
-  const sc=SCN[si];const gmin=Math.max(3,Math.ceil(u/20)),gmax=Math.min(20,u); // 最低3連（×0.3＝紫7シングル3回）・最大20ゲーム
+  const sc=SCN[si];const gmin=Math.max(1,Math.ceil(u/20)),gmax=Math.min(20,u); // 12/5：最低1連（×0.1＝紫7シングル1回）・最大20ゲーム
   let G=sc.g[0]+Math.floor(Math.random()*(sc.g[1]-sc.g[0]+1));G=Math.min(Math.max(G,gmin),gmax);
   if(gmin>sc.g[1])G=Math.min(gmax,gmin+2+Math.floor(Math.random()*4)); // 倍率が大きいときは長めにして7の種類を混ぜる
   if(!REACH[G][u]){let best=null;for(let d=1;d<=20&&best==null;d++){for(const g of [G+d,G-d])if(g>=gmin&&g<=gmax&&REACH[g][u]){best=g;break}}G=best==null?gmax:best}
@@ -1088,7 +1100,7 @@ function featGrid(r,cols){const L=featList(r);if(!L.length)return`<div style="fo
 function renderInfoP(){const el=$("infop");if(!el)return;const g=GACHAS[GK];
   el.innerHTML=`<div class="ipt"><button type="button" data-ip="0" class="${IPT===0?"on":""}">遊び方</button><button type="button" data-ip="1" class="${IPT===1?"on":""}">注意事項</button></div><div class="ipb">${IPT===0?`
    <div style="font-weight:800;margin-bottom:6px">排出カード（${fmt(rate)} coin）</div>${featGrid(rate,3)}
-   <div style="font-size:11.5px;line-height:1.75;margin-top:10px">① レートを選んでSTART → 必ずRUSH（最低3連）<br>② 押せ！で7が揃うたびに累計SCOREが増える<br>③ 7が揃わなかったゲームで終了<br>④ SCOREと同じptの景品 →「受け取る」か「ptに交換」</div>
+   <div style="font-size:11.5px;line-height:1.75;margin-top:10px">① レートを選んでSTART → 必ずRUSH（最低1連）<br>② 押せ！で7が揃うたびに累計SCOREが増える<br>③ 7が揃わなかったゲームで終了<br>④ SCOREと同じptの景品 →「受け取る」か「ptに交換」</div>
    <a href="#howto" data-jump="howto" style="display:block;margin-top:8px;color:#ffd36b;font-size:11.5px">詳しい遊び方・7の価値 →</a>`:`
    <div style="font-size:11px;line-height:1.7;opacity:.92"><b style="color:#ffd36b">${NOTICE}</b><br>・結果は購入した時点で決まります。演出・AUTO・スピードで結果は変わりません<br>・何かのカードの銘柄・状態は当社が選定します<br>・PTは当社が定める数値で、市場価格を示すものではありません</div>
    <a href="#howto" data-jump="howto" style="display:block;margin-top:8px;color:#ffd36b;font-size:11.5px">注意事項をすべて見る →</a>`}</div>`}
@@ -1101,7 +1113,7 @@ const NOTICE=STATE.notice||"表示している還元率は、BOX全体（1周分
 function renderHow(){if(!RATES.find(x=>x.r===howRate))howRate=RATES[0].r;const V=VALS[howRate],st=STAT[howRate]||{},R=RATES.find(x=>x.r===howRate),k=R.t,ts=tStat(k),rows=TBL[k].rows;
   $("howCard").innerHTML=`<div style="text-align:center;font-weight:900;font-size:17px;letter-spacing:.05em">${GACHAS[GK].name} の遊び方</div>${GACHAS[GK].charge?`<div style="text-align:center;font-size:11.5px;color:#ffd36b;margin-top:4px">チャージ限定：チャージでもらえる挑戦枠で遊べます（購入は0コイン）</div>`:""}
   <p style="font-size:12px;opacity:.85;margin:6px 0 10px">レートを選んで1回引くと、BOXから倍率の口を1つ引きます。<b>SCORE＝倍率×レート</b>。SCOREまで7が連鎖し、7が揃うたびに獲得PTと累計SCOREが増えていきます。</p>
-  <div style="background:#1b1530;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;margin-bottom:10px"><b style="color:#ffd36b">ゲームのルール</b><br>① レートを選んでSTART → 必ずRUSHスタート<br>② 押せ！でリールが止まり、7が揃うと7の価値ぶんPTを獲得（累計SCOREに加算）<br>③ 7が揃い続ける限りRUSH継続（最低3連）<br>④ 7が揃わなかったゲームでRUSH終了 → TOTAL表示<br>⑤ SCOREと同じPTの景品を獲得 →「発送」か「ポイント」を選ぶ<br><span style="opacity:.85">※SCOREは購入時に決まっています。演出の速さや操作で結果は変わりません</span></div>
+  <div style="background:#1b1530;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;margin-bottom:10px"><b style="color:#ffd36b">ゲームのルール</b><br>① レートを選んでSTART → 必ずRUSHスタート<br>② 押せ！でリールが止まり、7が揃うと7の価値ぶんPTを獲得（累計SCOREに加算）<br>③ 7が揃い続ける限りRUSH継続（最低1連）<br>④ 7が揃わなかったゲームでRUSH終了 → TOTAL表示<br>⑤ SCOREと同じPTの景品を獲得 →「発送」か「ポイント」を選ぶ<br><span style="opacity:.85">※SCOREは購入時に決まっています。演出の速さや操作で結果は変わりません</span></div>
   <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px">${RATES.map(x=>`<button type="button" data-hr="${x.r}" style="flex:1 0 18%;border:1px solid ${x.r===howRate?"#ffd36b":"#4a3f66"};background:${x.r===howRate?"#ffd36b":"transparent"};color:${x.r===howRate?"#111":"#fff"};border-radius:6px;padding:4px;font:inherit;font-size:11.5px;cursor:pointer">${man(x.r)}</button>`).join("")}</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 12px;text-align:center">
    <div style="background:#1b1530;border-radius:8px;padding:6px"><div style="font-size:10.5px;opacity:.8">還元率（設計値）</div><div style="font-size:19px;font-weight:900;color:#ffd36b">${(ts.ret*100).toFixed(1)}%</div></div>
@@ -1110,7 +1122,7 @@ function renderHow(){if(!RATES.find(x=>x.r===howRate))howRate=RATES[0].r;const V
   ${["wW","wS","pW","pS"].map(k=>`<div class="rw" style="display:flex;justify-content:space-between;border-bottom:1px solid #2d2442;padding:4px 0"><span><span class="chip k-${k}">${SYM[k].n}</span> <span style="font-size:10.5px;opacity:.7">（レート×${{wW:2,wS:1,pW:0.2,pS:0.1}[k]}）</span></span><b>${fmt(V[k])} PT</b></div>`).join("")}
 
   <div style="font-weight:800;margin:12px 0 2px">排出カード（レート ${fmt(R.r)}）</div><div style="font-size:11px;opacity:.75;margin-bottom:6px">このレートで排出される固有カードの例です。このほか、SCOREに応じたptの「何かのカード」が排出されます</div>${featGrid(R.r,3)}
-  <div style="font-size:12px;line-height:1.8;margin-top:10px">・1回引くと必ずRUSH（最低3連）。<b>7が揃わなかったゲームで終了</b>します<br>・${STATE.psa.min>0?`SCOREが<b>${fmt(STATE.psa.min)}未満ならポイント</b>で自動付与。それ以上は `:""}<b>SCOREと同じpt</b>（例：SCORE 225,000 → 225,000pt）の<b>${STATE.psa.tiers.filter(t=>t[1]).map(t=>t[1]).join("／")}</b>（ptの高さで種類が変わります。同じ価値の固定カードの場合もあります）になり、<b>カードを受け取る</b>か<b>そのptに交換</b>かを選べます。固有カードが当たった場合はそのカードを受け取るかptかを選べます<br>・<b>AUTO</b>：押せ！を自動で押します　<b>一撃</b>：残りのゲームを飛ばしてTOTALへ　<b>スピード</b>：×1／×1.5／×2／×4（×4はボイスなし）</div>
+  <div style="font-size:12px;line-height:1.8;margin-top:10px">・1回引くと必ずRUSH（最低1連）。<b>7が揃わなかったゲームで終了</b>します<br>・${STATE.psa.min>0?`SCOREが<b>${fmt(STATE.psa.min)}未満ならポイント</b>で自動付与。それ以上は `:""}<b>SCOREと同じpt</b>（例：SCORE 225,000 → 225,000pt）の<b>${STATE.psa.tiers.filter(t=>t[1]).map(t=>t[1]).join("／")}</b>（ptの高さで種類が変わります。同じ価値の固定カードの場合もあります）になり、<b>カードを受け取る</b>か<b>そのptに交換</b>かを選べます。固有カードが当たった場合はそのカードを受け取るかptかを選べます<br>・<b>AUTO</b>：押せ！を自動で押します　<b>一撃</b>：残りのゲームを飛ばしてTOTALへ　<b>スピード</b>：×1／×1.5／×2／×4（×4はボイスなし）</div>
   <div style="font-weight:800;margin:12px 0 4px">ご注意</div>
   <ul style="font-size:11px;opacity:.9;margin:0;padding-left:16px;line-height:1.7">
   <li><b style="color:#ffd36b">${NOTICE}</b></li>
@@ -1163,7 +1175,7 @@ const WBS=[
 ["F-3","演出","演出の組み立て（シナリオ）","倍率を7（紫7S=1・紫7W=2・白7S=10・白7W=20）の並びにぴったり分解。最低3・最大20ゲーム、シナリオの出やすさに沿う。最後はハズレ1ゲーム。結果をサーバーで保存してAPIで返す","1.5〜2"],
 ["F-4","払い出し","PSA景品の割り当てと発送／ポイント","キリ番の景品→SCORE帯の登録景品→補完カード→汎用の「何かのカード」の順で、必ず景品を割り当てる。リザルトで発送かポイントを選び、既存の発送・ポイントの流れにつなぐ","2〜2.5"],
 ["F-5","管理画面","RUSH設定（オリパ編集）","演出タイプ・ガチャ種別、販売するレートのチェック、シナリオの出やすさ","1〜1.5"],
-["F-6","管理画面","倍率の表・レート帯（全体設定）","倍率×口数のテンプレート編集、レート帯の区切り、保存時の自動チェック（還元率・白7率・最低3連・最大×30・0.1刻み）。変更は次の周から反映","1.5〜2"],
+["F-6","管理画面","倍率の表・レート帯（全体設定）","倍率×口数のテンプレート編集、レート帯の区切り、保存時の自動チェック（還元率・白7率・最低1連・最大×30・0.1刻み）。変更は次の周から反映","1.5〜2"],
 ["F-7","管理画面","BOXモニター","レートごとの周・売れた口・この周の還元率・最上位の残り・最大持ち出し、完売した周の履歴（運営のみ）","1〜1.5"],
 ["F-15","管理画面","目玉景品（ガチャごと）","目玉の実物景品（名前・画像・PT・在庫）の登録、出る組み合わせ（レート×倍率）の表示、SCOREが同じPTのとき優先払い出し・弾切れでマスタへ、遊び方への在庫つき表示","1〜1.5"],
 ["F-8","管理画面","PSA景品マスタ（全体設定）","価格帯ごとのPSA景品・代替景品の在庫と通知のしきい値。在庫が少ないときの通知","1.5〜2"],
@@ -1199,7 +1211,7 @@ ${url}
 ■ 概要
 ・RUSH専用ガチャ。レート（500〜1,000,000の15段階）を選んで1回引く → そのレートのBOXから倍率の口を1つ → SCORE＝倍率×レート
 ・BOXはレートごとの固定BOX（全口シャッフル・完売で即再販）。還元率97.5%、レート帯で表を切替（1,000口×30／100口×10／50口×5）
-・7だけでSCOREぴったりまで連鎖（上乗せなし・最低3連）、7が揃わないゲームで終了
+・7だけでSCOREぴったりまで連鎖（上乗せなし・最低1連）、7が揃わないゲームで終了
 ・景品はSCOREと同じPTの景品を1個（ガチャごとの目玉景品を優先、弾切れならPSA景品マスタ）。発送かポイントを選ぶ。在庫切れは代替景品→ポイントのみ
 ・表示はBOX全体の設計値（残り状況は出さない）、実績還元率は全レート合算で公開
 ・AUTO・一撃・スピード、課金チャージ限定RUSH（挑戦枠）

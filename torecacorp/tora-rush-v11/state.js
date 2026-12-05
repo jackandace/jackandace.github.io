@@ -8,8 +8,8 @@ const ALLR=[500,1000,2000,3000,5000,10000,20000,30000,50000,100000,200000,300000
 const LS="toraRush.v11";
 const NOTICE="表示している還元率は、BOX全体（1周分）の設計値です。BOXはレートごとに用意し、販売開始時に全口をシャッフルしています。販売中のBOXでは上位の景品がすでに排出されている場合があります。一部の景品は、キリ番（決まった順番）で排出されます。完売したレートは、再販まで購入できません。";
 const STYLES={"マイルド":{cap:50,txt:"補完は×5まで。当たりが平らで荒れにくい"},"通常":{cap:100,txt:"補完は×10まで"},"荒め":{cap:200,txt:"補完は×20まで（通常と極の間）"},"極":{cap:9999,txt:"補完も最大倍率まで使う。ハズレ寄りが増え、上が厚い"}};
-const TIERU=[3,5,10,20,30,50,100,200,300,500,1000]; // 補完に使う倍率（単位：×0.1）
-const UMIN=3; // 最低3連 → レート×0.3
+const TIERU=[1,2,3,5,10,20,30,50,100,200,300,500,1000]; // 補完に使う倍率（単位：×0.1）
+const UMIN=1; // 12/5：最低1連 → レート×0.1（最低保証10%。ゆうぽんさん・入江さん）
 // 乱数（シード付き：シャッフルし直す＝シードを変える）
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // レートごとの初期値
@@ -40,11 +40,11 @@ function pickPrize(g,score,take,st){const held=kiriHeld(st,g);for(const p of (g.
 // 平均継続数（目安）：各口の倍率から、シナリオごとのゲーム数の範囲（プレイ画面と同じ）で見積もる
 const SCNG=[[8,12],[6,10],[5,8],[8,12],[4,6],[4,7],[6,10],[5,8],[6,10],[3,5],[4,10],[4,10]];
 function avgGames(st,g,r){const x=gen(g,r);const w=(st.scnw||[]).map((v,i)=>SCNG[i]?v:0);const sw=w.reduce((a,b)=>a+b,0)||1;let tot=0;
-  x.items.forEach(it=>{const u=it.u,gmin=Math.max(3,Math.ceil(u/20)),gmax=Math.min(20,u);let e=0;SCNG.forEach((gr,i)=>{if(!w[i])return;let m;if(gmin>gr[1])m=Math.min(gmax,gmin+4.5);else{let s=0,n=0;for(let k=gr[0];k<=gr[1];k++){s+=Math.min(Math.max(k,gmin),gmax);n++}m=s/n}e+=w[i]*m});tot+=e/sw});
+  x.items.forEach(it=>{const u=it.u,gmin=Math.max(1,Math.ceil(u/20)),gmax=Math.min(20,u);let e=0;SCNG.forEach((gr,i)=>{if(!w[i])return;let m;if(gmin>gr[1])m=Math.min(gmax,gmin+4.5);else{let s=0,n=0;for(let k=gr[0];k<=gr[1];k++){s+=Math.min(Math.max(k,gmin),gmax);n++}m=s/n}e+=w[i]*m});tot+=e/sw});
   return x.items.length?tot/x.items.length:0}
 // 登録景品のチェック（A案：刻み・範囲）
 function regCheck(r,c,p){const U=r/10;if(!(p.pt>0))return"交換ptを入力";if(Math.abs(p.pt/U-Math.round(p.pt/U))>1e-9)return`${fmt(U)}pt刻みにしてください（SCOREはレート×0.1刻み）`;
-  const u=Math.round(p.pt/U);if(u<UMIN)return`最小 ${fmt(r*0.3)}pt（最低3連のため）`;if(u>c.max*10)return`最大倍率×${c.max}（${fmt(r*c.max)}pt）を超えています`;
+  const u=Math.round(p.pt/U);if(u<UMIN)return`最小 ${fmt(r*0.1)}pt（最低1連のため）`;if(u>c.max*10)return`最大倍率×${c.max}（${fmt(r*c.max)}pt）を超えています`;
   if(p.no&&(p.no<1||p.no>c.N))return`キリ番は1〜${fmt(c.N)}`;if(p.no&&p.qty!==1)return"キリ番の景品は個数1";return""}
 const fmt=v=>Math.round(v).toLocaleString();
 // 生成：登録景品＋補完（何かのカード）で、希望還元率に合わせた口の並び（倍率単位×0.1）を作る
