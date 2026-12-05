@@ -49,8 +49,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @keyframes reyeF{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(3.2);opacity:1}100%{transform:translate(-50%,-50%) scale(.95);opacity:1}} /* 12/5：虎の赤目チャンスアップ（素材が無いので、映像の虎の目の位置に赤い光を重ねる） */
 .top:has(video.show) video{opacity:1} /* 12/3：裏の映像も透明にせず、表の映像の下に重ねて描かせる。iPhoneは透明（opacity:0）の映像の絵を描かないため、表に出した瞬間に最初のコマで0.3秒止まっていた */
 .stage{background:#05030a}
-#plasma{position:absolute;left:0;top:calc(100% - 38.2%);width:100%;height:calc(38.2%*var(--RZ,1));z-index:3;pointer-events:none;mix-blend-mode:screen}
-#gl{position:absolute;left:0;top:calc(100% - 38.2%);width:100%;height:calc(38.2%*var(--RZ,1));display:block;background:transparent;z-index:2}
+#plasma{position:absolute;left:0;top:calc(100% - 38.2% - var(--RY,0%));width:100%;height:calc(38.2%*var(--RZ,1));z-index:3;pointer-events:none;mix-blend-mode:screen}
+#gl{position:absolute;left:0;top:calc(100% - 38.2% - var(--RY,0%));width:100%;height:calc(38.2%*var(--RZ,1));display:block;background:transparent;z-index:2}
 .hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;z-index:8;pointer-events:none;gap:6px}
 .hud b{font-size:13px}
 .hud button{pointer-events:auto;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);color:#fff;border-radius:4px;font:inherit;font-size:11px;padding:1px 9px;cursor:pointer}
@@ -143,7 +143,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .res{background:linear-gradient(rgba(41,38,47,.96),rgba(25,23,31,.96))!important;border-color:#d6ac7b!important}
 /* v10 */
 #vpu{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:8;opacity:0;pointer-events:none;mix-blend-mode:screen}#vpu.on{opacity:1}
-.stage{--RZ:1.07} /* 12/5再調整：完成映像に合わせてリール窓が横幅ほぼいっぱいになる大きさ。筐体の上端は元の位置（映像の下端）に固定したまま拡大し、はみ出すのは左右と下側だけにする（映像の文字・7を隠さない）。リールの窓は3つとも全部見える大きさ */
+.stage{--RZ:1.3;--RY:3.2%} /* 12/5再々調整（じぇいさん指示）：リール窓の両端が映像の横幅いっぱいになる大きさ。筐体の両サイドは切れてよい。--RY＝下段が見切れないように筐体全体を少し上げる量。以下旧メモ：完成映像に合わせてリール窓が横幅ほぼいっぱいになる大きさ。筐体の上端は元の位置（映像の下端）に固定したまま拡大し、はみ出すのは左右と下側だけにする（映像の文字・7を隠さない）。リールの窓は3つとも全部見える大きさ */
 .stage.pu .top video{filter:brightness(0)} /* プチュンの間は上の映像側のプチュンを隠す（中央の1つだけ見せる）。リールは隠さず、光を上に重ねる */
 #vbg{display:none;position:absolute;left:-8%;top:-8%;width:116%;height:116%;filter:blur(14px) brightness(.55) saturate(1.2);z-index:0}
 .gname,.stage .pill{display:none!important}
@@ -163,8 +163,8 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .frame .stage{--RH:min(calc(var(--W)*.6791),38%)}
  .frame .stage .top{height:calc(100% - var(--RH)*.9408)}
  .frame .stage #fxlow,.frame .stage #wflash{top:calc(100% - var(--RH)*.9408)}
- .frame .stage #gl,.frame .stage #plasma{top:calc(100% - var(--RH));bottom:auto;height:calc(var(--RH)*var(--RZ,1))}
- .frame .stage .led{top:calc(100% - var(--RH) + var(--RH)*.0445*var(--RZ,1))}
+ .frame .stage #gl,.frame .stage #plasma{top:calc(100% - var(--RH) - var(--RY,0%));bottom:auto;height:calc(var(--RH)*var(--RZ,1))}
+ .frame .stage .led{top:calc(100% - var(--RH) - var(--RY,0%) + var(--RH)*.0445*var(--RZ,1))}
  /* v10 スマホ：映像は高さに合わせて全体を表示（切らない）。左右の空きは同じ映像をぼかして背景に */
  .frame .stage .top video{object-fit:contain;z-index:1}
  .frame .stage .top video.show{z-index:2}
@@ -219,7 +219,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .puchun i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 18px 8px #7fb4ff,0 0 60px 20px rgba(80,140,255,.7);opacity:0}
 .puchun.on i{animation:pc 1.1s ease-out .2s forwards}
 @keyframes pc{0%{opacity:0;transform:scale(30,.08)}12%{opacity:1;transform:scale(14,.1)}30%{opacity:1;transform:scale(1)}55%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.2)}}
-.led{position:absolute;left:calc(50% - var(--VW,100%)*.42*var(--RZ,1));width:calc(var(--VW,100%)*.84*var(--RZ,1));top:calc(100% - 38.2% + 1.7%*var(--RZ,1));height:calc(7.5%*var(--RZ,1));z-index:3;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,190,.95),rgba(255,150,40,.6) 40%,rgba(255,60,0,0) 72%);mix-blend-mode:screen;opacity:0}
+.led{position:absolute;left:calc(50% - var(--VW,100%)*.42*var(--RZ,1));width:calc(var(--VW,100%)*.84*var(--RZ,1));top:calc(100% - 38.2% - var(--RY,0%) + 1.7%*var(--RZ,1));height:calc(7.5%*var(--RZ,1));z-index:3;pointer-events:none;border-radius:40%;background:radial-gradient(ellipse at 50% 55%,rgba(255,240,190,.95),rgba(255,150,40,.6) 40%,rgba(255,60,0,0) 72%);mix-blend-mode:screen;opacity:0}
 .led.on{animation:led 1.6s steps(1,end)}
 @keyframes led{0%{opacity:1}6%{opacity:.15}12%{opacity:1}18%{opacity:.2}24%{opacity:1}30%{opacity:.25}36%{opacity:1}44%{opacity:.4}52%{opacity:1}64%{opacity:.6}76%{opacity:.9}100%{opacity:0}}
 .dim{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.42);opacity:0;transition:opacity .6s;pointer-events:none}.dim.on{opacity:1}
