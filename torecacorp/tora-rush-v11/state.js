@@ -34,7 +34,9 @@ function mkGacha(id,charge,init){const rc={};(charge?[5000]:ALLR).forEach(r=>{rc
   if(!charge&&prizes[0]&&rc[10000])g.kiri[10000]=[{no:700,pid:prizes[0].id,pt:300000}];
   return syncKiri(g)}
 // 当たったSCOREに合う景品（上から順・在庫あり）。take=true なら在庫を1つ減らす（pt交換でも戻さない）
-function pickPrize(g,score,take){for(const p of (g.prizes||[])){if(p.name&&score>=p.from&&score<=p.to&&(p.stock==null||p.stock>0)){if(take&&p.stock!=null)p.stock--;return p}}return null}
+// 12/5：キリ番でまだ出ていない分の在庫は取っておく（通常の口で先に出し切って、キリ番の時に在庫が無い、を防ぐ）
+function kiriHeld(st,g){const h={};Object.entries((st&&st.boxes)||{}).forEach(([k,b])=>{if(k.split(":")[0]!==String(g.id)||b.status==="soldout"||!b.meta)return;for(let i=b.pos||0;i<b.meta.length;i++){const m=b.meta[i];if(m>=0&&b.regs&&b.regs[m]&&b.regs[m].pid)h[b.regs[m].pid]=(h[b.regs[m].pid]||0)+1}});return h}
+function pickPrize(g,score,take,st){const held=kiriHeld(st,g);for(const p of (g.prizes||[])){if(p.name&&score>=p.from&&score<=p.to&&(p.stock==null||p.stock-(held[p.id]||0)>0)){if(take&&p.stock!=null)p.stock--;return p}}return null}
 // 平均継続数（目安）：各口の倍率から、シナリオごとのゲーム数の範囲（プレイ画面と同じ）で見積もる
 const SCNG=[[8,12],[6,10],[5,8],[8,12],[4,6],[4,7],[6,10],[5,8],[6,10],[3,5],[4,10],[4,10]];
 function avgGames(st,g,r){const x=gen(g,r);const w=(st.scnw||[]).map((v,i)=>SCNG[i]?v:0);const sw=w.reduce((a,b)=>a+b,0)||1;let tot=0;
@@ -117,5 +119,5 @@ const status=(s,g,r)=>{const b=(s.boxes||{})[g.id+":"+r];return !b?"before":b.st
 function cardImg(p){if(p&&p.img)return p.img;const col={S:"#d4a017",A:"#e0457b",B:"#3b82f6",C:"#10b981",D:"#8b5cf6"}[p&&p.rank]||"#64748b";const nm=String(p&&p.card||"").replace(/[<&>"]/g,"");
   const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='150' height='210' viewBox='0 0 150 210'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${col}'/><stop offset='1' stop-color='#1e1b2e'/></linearGradient></defs><rect x='3' y='3' width='144' height='204' rx='10' fill='url(#g)' stroke='#fff' stroke-opacity='.5' stroke-width='2'/><rect x='14' y='30' width='122' height='110' rx='6' fill='#fff' fill-opacity='.15'/><text x='75' y='92' font-size='34' text-anchor='middle' fill='#fff' fill-opacity='.8' font-family='sans-serif' font-weight='900'>${p&&p.rank||""}</text><text x='75' y='22' font-size='11' text-anchor='middle' fill='#fff' font-family='sans-serif' font-weight='700'>${(p&&p.cond)||""}</text><text x='75' y='165' font-size='12' text-anchor='middle' fill='#fff' font-family='sans-serif' font-weight='700'>${nm.slice(0,11)}</text><text x='75' y='182' font-size='12' text-anchor='middle' fill='#fff' font-family='sans-serif' font-weight='700'>${nm.slice(11,22)}</text><text x='75' y='200' font-size='9' text-anchor='middle' fill='#fff' fill-opacity='.7' font-family='sans-serif'>仮の画像</text></svg>`;
   return"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
-window.RS={cardImg,newBox,tick,resale,status,defBase,ALLR,LS,NOTICE,STYLES,defState,load,save,reset,mkGacha,defRate,gen,regCheck,rates,allRet,allScores,psaFor,psaName,tierMin,rng,tierCands,pickFiller,tierOf,normPsa,defInit,syncKiri,pickPrize,avgGames,mkP};
+window.RS={kiriHeld,cardImg,newBox,tick,resale,status,defBase,ALLR,LS,NOTICE,STYLES,defState,load,save,reset,mkGacha,defRate,gen,regCheck,rates,allRet,allScores,psaFor,psaName,tierMin,rng,tierCands,pickFiller,tierOf,normPsa,defInit,syncKiri,pickPrize,avgGames,mkP};
 })();

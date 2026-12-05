@@ -79,7 +79,7 @@ const pct=x=>(x*100).toFixed(1)+"%";
 const nm=v=>RS.psaName(S,v);
 // レートごとの状態（生成結果つき）
 function rstat(g,r){const c=g.rc[r],x=RS.gen(g,r),bad=c.reg.map(p=>RS.regCheck(r,c,p)).filter(Boolean);
-  const ok=!x.err.length&&!bad.length&&Math.abs(x.ret*100-c.tgt)<=0.5&&c.tgt<=102;return{c,x,bad,ok}}
+  const ok=!x.err.length&&!bad.length&&Math.abs(x.ret*100-c.tgt)<=0.5;return{c,x,bad,ok}}
 /* ---------- オリパ一覧 ---------- */
 function pList(){return`<div class="bc">オリパ<span>/</span>一覧</div><div class="row" style="justify-content:space-between"><h1 style="margin:0">オリパ一覧</h1><div><button class="btn blue" id="newRush">＋ 新規作成</button> <button class="btn blue">表示順の変更</button></div></div>
 <table style="margin-top:10px"><tr><th>ID</th><th>ヘッダー画像</th><th>名前</th><th>演出タイプ</th><th>消費タイプ</th><th class="n">販売レート</th><th class="n">全レート完売時の還元率</th><th>景品</th><th>キリ番</th><th>公開/非公開</th><th></th></tr>
@@ -91,9 +91,15 @@ let EDIT=null,SEL=10000;const RK7=["S","A","B","C","D","E","その他"];
 const esc=x=>String(x==null?"":x).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 const stTxt=(g,r)=>{const b=S.boxes[g.id+":"+r];if(!b)return'<span class="hint">販売前</span>';if(b.status==="soldout")return`<span class="badge o">完売</span> <button class="btn sm" data-rs="${r}">再販する</button>`;return`<span class="badge g">販売中</span> <span class="hint">第${b.round}周 ${fmt(b.pos)}/${fmt(b.items.length)}</span>`};
 const dt=t=>new Date(t).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+// 12/5：最大倍率のプリセット（レート帯ごとの最大倍率と、補完の荒さ）。押すと販売中の全レートに一括反映、そのあと個別に変更可
+const PRESETS=[{k:"マイルド",st:"マイルド",m:[10,5,3],txt:"当たりが平らで荒れにくい"},{k:"普通",st:null,m:[30,10,5],txt:"初期設定"},{k:"粗め",st:"荒め",m:[50,20,10],txt:"ハズレ寄りが増え、上が厚い"},{k:"極み",st:"極",m:[100,30,20],txt:"一撃の夢を最大に"}];
+const pBand=r=>r<=50000?0:r<=300000?1:2;
+const pStyle=(P,r)=>P.st||(r>=500000?"極":"通常");
+function curPreset(g){const rs=RS.rates(g);if(!rs.length)return null;const P=PRESETS.find(P=>rs.every(r=>g.rc[r].max===P.m[pBand(r)]&&(g.rc[r].style||g.style)===pStyle(P,r)));return P?P.k:null}
+function presetBar(g){const cp=curPreset(g);return`<div class="row" style="margin:4px 0 10px;gap:6px"><b style="font-size:13px">最大倍率のプリセット</b>${PRESETS.map(P=>`<button class="btn ${cp===P.k?"blue":"gray"} sm" data-pre="${P.k}" title="${P.txt}">${P.k}<span style="font-weight:400;opacity:.8"> ×${P.m.join("/×")}</span></button>`).join("")}<span class="hint">${cp?`今は「${cp}」：${PRESETS.find(P=>P.k===cp).txt}`:"今は個別設定"}。倍率は 〜5万／10万〜30万／50万〜 のレート順。押したあと、表で個別に変えられます</span></div>`}
 function rateTable(g){const rs=ALLR.filter(r=>g.rc[r]);let s=0,p=0;
  const rows=rs.map(r=>{const st=rstat(g,r),c=st.c;if(c.on){s+=c.N*r;p+=st.x.tot*r/10}
-  const ng=[...st.x.err,...st.bad.map(b=>"キリ番："+b),c.tgt>102?"還元率は102%まで":"",Math.abs(st.x.ret*100-c.tgt)>0.5&&!st.x.err.length?"還元率を合わせられません（口数か最大倍率を見直す）":""].filter(Boolean)[0]||"";
+  const ng=[...st.x.err,...st.bad.map(b=>"キリ番："+b),Math.abs(st.x.ret*100-c.tgt)>0.5&&!st.x.err.length?"還元率を合わせられません（口数か最大倍率を見直す）":""].filter(Boolean)[0]||"";
   return`<tr ${c.on?"":'style="opacity:.45"'}><td><input type="checkbox" data-on="${r}" ${c.on?"checked":""}></td><td class="n"><b>${fmt(r)}</b></td>
   <td class="n"><input class="s" type="number" min="1" value="${c.N}" data-rf="${r}" data-k="N" style="width:84px;min-width:0"></td>
   <td class="n">×<input class="s" type="number" min="1" value="${c.max}" data-rf="${r}" data-k="max" style="width:56px;min-width:0"><div class="hint">最大 ${man(r*c.max)}pt</div></td>
@@ -102,26 +108,38 @@ function rateTable(g){const rs=ALLR.filter(r=>g.rc[r]);let s=0,p=0;
   <td>${st.ok?'<span class="ok">OK</span>':`<span class="ng">NG</span><div class="hint" style="color:var(--red)">${ng}</div>`}</td><td>${stTxt(g,r)}</td></tr>`}).join("");
  return`<table class="rt"><tr><th>販売</th><th class="n">レート</th><th class="n">口数</th><th class="n">最大倍率</th><th class="n">還元率</th><th class="n">できあがりの還元率</th><th class="n">平均継続数<div class="hint" style="font-weight:400">目安</div></th><th>判定</th><th>販売状況</th></tr>${rows}
  <tr class="tot"><td colspan="5"><b>全レートを1周ずつ完売した場合</b> <span class="hint">売上 ${man(s)}・払い出し ${man(p)}</span></td><td class="n"><b style="font-size:16px">${pct(s?p/s:0)}</b></td><td colspan="3"></td></tr></table>`}
+// 12/5：補完の口（キリ番以外）のSCOREの分布。景品登録の目安に使う
+const slotScores=(g,r)=>RS.gen(g,r).items.filter(x=>x.t==="f").map(x=>Math.round(x.u*r/10));
+function slotsIn(g,a,b){return RS.rates(g).map(r=>({r,n:slotScores(g,r).filter(v=>v>=a&&v<=b).length})).filter(x=>x.n)}
+const GB=[{k:"S",t:"最大倍率の口",f:(v,r,mx)=>v>=r*mx},{k:"A",t:"×10以上",f:(v,r,mx)=>v<r*mx&&v>=r*10},{k:"B",t:"×3〜×10",f:(v,r)=>v<r*10&&v>=r*3},{k:"C",t:"×1〜×3",f:(v,r)=>v<r*3&&v>=r}];
+function scoreGuide(g){const rs=RS.rates(g);if(!rs.length)return"";
+ const cell=(vs)=>{if(!vs.length)return'<td class="hint">—</td>';const a=Math.min(...vs),b=Math.max(...vs);return`<td>${a===b?man(a):man(a)+"〜"+man(b)}pt <span class="hint">${vs.length}口</span></td>`};
+ return`<details class="note-box" style="margin:0 0 10px" ${g.prizes.length<=3?"open":""}><summary style="cursor:pointer;font-weight:700">景品のSCORE帯の目安（今のレート設定で、どのSCOREの口がいくつあるか）</summary>
+ <ul style="margin:6px 0;padding-left:18px"><li><b>S（目玉）</b>は、各レートの<b>最大倍率の口</b>のSCOREに合わせると、そのレートで数口しか出ない目玉になります</li><li><b>A・B</b>はレートをまたいで同じSCOREの口があるので、在庫は「出る口」の数を目安に</li><li>×1未満（レート以下）の口は数が多いので、景品を登録せず<b>補完カード</b>に任せるのがおすすめ</li></ul>
+ <table class="mini"><tr><th class="n">レート</th>${GB.map(x=>`<th>${x.k}：${x.t}</th>`).join("")}<th class="hint">×1未満</th></tr>
+ ${rs.map(r=>{const vs=slotScores(g,r),mx=g.rc[r].max;return`<tr><td class="n"><b>${fmt(r)}</b></td>${GB.map(x=>cell(vs.filter(v=>x.f(v,r,mx)))).join("")}<td class="hint">${vs.filter(v=>v<r).length}口</td></tr>`}).join("")}</table>
+ <p class="hint" style="margin:6px 0 0">キリ番の口はここに含めていません（③で指定した景品が出ます）。</p></details>`}
 // 景品の表（オリパ編集②と、共通景品の「初期景品」で共用）。pf＝data属性の接頭辞
 function prizeTable(list,pf,g){
- return`<table><tr><th style="width:90px">ランク</th><th>カード名</th><th>SCORE帯（pt）<div class="hint" style="font-weight:400">この範囲のSCOREが当たると出る</div></th><th class="n">在庫<div class="hint" style="font-weight:400">空欄＝無制限</div></th>${g?"<th>出るレート</th>":""}<th></th></tr>
+ return`<table><tr><th style="width:90px">ランク</th><th>カード名</th><th>SCORE帯（pt）<div class="hint" style="font-weight:400">この範囲のSCOREが当たると出る</div></th><th class="n">在庫<div class="hint" style="font-weight:400">空欄＝無制限</div></th>${g?'<th>出る口<div class="hint" style="font-weight:400">補完の口のうち、この帯に入る数</div></th>':""}<th></th></tr>
  ${list.map((q,i)=>{const bad=!(q.to>=q.from)?"上限は下限以上にしてください":!q.name?"カード名を入力":"";const rs=g?RS.rates(g).filter(r=>q.to>=r*0.3&&q.from<=r*g.rc[r].max):[];
   return`<tr><td><select class="s" data-${pf}="${i}" data-k="rank" style="min-width:0">${RK7.map(k=>`<option ${k===q.rank?"selected":""}>${k}</option>`).join("")}</select></td>
   <td><input class="s" value="${esc(q.name)}" placeholder="例：リザードン SAR PSA10" data-${pf}="${i}" data-k="name" style="width:250px"></td>
   <td><input class="s" type="number" min="0" value="${q.from}" data-${pf}="${i}" data-k="from" style="width:110px;min-width:0"> 〜 <input class="s" type="number" min="0" value="${q.to}" data-${pf}="${i}" data-k="to" style="width:110px;min-width:0">${bad?`<div class="hint" style="color:var(--red)">${bad}</div>`:""}</td>
   <td class="n"><input class="s" type="number" min="0" value="${q.stock==null?"":q.stock}" placeholder="無制限" data-${pf}="${i}" data-k="stock" style="width:80px;min-width:0${q.stock===0?";border-color:#b42318":""}">${q.stock===0?'<div class="hint" style="color:var(--red)">在庫切れ</div>':""}</td>
-  ${g?`<td class="hint">${rs.length?(rs.length>4?man(rs[0])+"〜"+man(rs[rs.length-1])+"（"+rs.length+"レート）":rs.map(man).join("・")):'<span style="color:var(--red)">どのレートでも出ません</span>'}</td>`:""}
+  ${g?(()=>{const n=slotsIn(g,q.from,q.to);const tot=n.reduce((a,x)=>a+x.n,0);if(!tot)return`<td class="hint"><span style="color:var(--red)">当たる口がありません</span><div>SCORE帯を目安の表に合わせてください</div></td>`;const lab=n.length>3?man(n[0].r)+"〜"+man(n[n.length-1].r)+"（"+n.length+"レート）":n.map(x=>man(x.r)+" "+x.n+"口").join("・");return`<td class="hint"><b style="color:var(--tx)">計${fmt(tot)}口</b>　${lab}${q.stock!=null&&q.stock>tot?`<div style="color:var(--ora)">在庫${q.stock}は出る口より多い</div>`:""}</td>`})():""}
   <td><button class="btn gray sm" data-${pf}d="${i}">削除</button></td></tr>`}).join("")}
  ${list.length?"":`<tr><td colspan="${g?6:5}" class="hint">まだ景品がありません</td></tr>`}</table>`}
 function bindPrize(list,pf,after){
  document.querySelectorAll(`[data-${pf}]`).forEach(x=>x.onchange=()=>{const q=list[+x.getAttribute("data-"+pf)],k=x.dataset.k;if(k==="rank")q.rank=x.value;else if(k==="name")q.name=x.value.trim();else if(k==="stock")q.stock=x.value===""?null:Math.max(0,Math.round(+x.value));else q[k]=Math.max(0,Math.round(+x.value||0));after()});
  document.querySelectorAll(`[data-${pf}d]`).forEach(x=>x.onclick=()=>{const q=list.splice(+x.getAttribute("data-"+pf+"d"),1)[0];after(q)})}
+const kOver=(g,q)=>q&&q.stock!=null&&Object.values(g.kiri||{}).flat().filter(z=>z.pid===q.id).length>q.stock;
 function kiriTable(g){const r=SEL,c=g.rc[r],rows=(g.kiri[r]||(g.kiri[r]=[])),U=r/10;const nos=rows.map(k=>k.no);
  if(!g.prizes.length)return`<div class="alert o">キリ番で出す景品がまだありません。<b>②で景品を登録</b>してから、ここで選んでください。</div>`;
  return`<div class="rtabs">${RS.rates(g).map(x=>`<button class="btn ${x===r?"":"gray"} sm" data-ksel="${x}">${fmt(x)}<span class="hint" style="color:inherit;opacity:.8"> ${(g.kiri[x]||[]).length}</span></button>`).join("")}</div>
  <p class="hint" style="margin:6px 0">レート ${fmt(r)}：口数 ${fmt(c.N)}／交換ptは ${fmt(U)}pt刻みで ${fmt(r*0.3)}〜${fmt(r*c.max)}pt（＝そのキリ番の口のSCOREになります）</p>
  <table><tr><th class="n">何番目</th><th>出す景品（②で登録した景品から選ぶ）</th><th class="n">交換pt</th><th>判定</th><th></th></tr>
- ${rows.map((k,i)=>{const q=g.prizes.find(x=>x.id===k.pid);const e=!q?"景品を選んでください":RS.regCheck(r,c,{pt:k.pt,qty:1,no:k.no})||(nos.filter(n=>n===k.no).length>1?"同じ番目が2つあります":"");
+ ${rows.map((k,i)=>{const q=g.prizes.find(x=>x.id===k.pid);const e=!q?"景品を選んでください":RS.regCheck(r,c,{pt:k.pt,qty:1,no:k.no})||(nos.filter(n=>n===k.no).length>1?"同じ番目が2つあります":"")||(kOver(g,q)?`在庫${q.stock}より多くキリ番に使っています`:"");
   return`<tr><td class="n"><input class="s" type="number" min="1" max="${c.N}" value="${k.no}" data-kf="${i}" data-k="no" style="width:90px;min-width:0"> 番目</td>
   <td><select class="s" data-kf="${i}" data-k="pid" style="min-width:260px">${g.prizes.map(x=>`<option value="${x.id}" ${x.id===k.pid?"selected":""}>${esc(x.rank)}　${esc(x.name||"（名前なし）")}</option>`).join("")}</select></td>
   <td class="n"><input class="s" type="number" step="${U}" value="${k.pt}" data-kf="${i}" data-k="pt" style="width:120px;min-width:0"></td>
@@ -130,15 +148,15 @@ function kiriTable(g){const r=SEL,c=g.rc[r],rows=(g.kiri[r]||(g.kiri[r]=[])),U=r
  <tr><td colspan="5"><button class="btn sm" id="kAdd">キリ番を追加</button></td></tr></table>`}
 function pEdit(id){const g0=G(id)||S.gachas[0];if(!EDIT||String(EDIT.id)!==String(g0.id)){EDIT=JSON.parse(JSON.stringify(g0));EDIT.prizes=EDIT.prizes||[];EDIT.kiri=EDIT.kiri||{};SEL=EDIT.rc[10000]?10000:RS.rates(EDIT)[0]||+Object.keys(EDIT.rc)[0]}const g=EDIT;if(!g.rc[SEL]||!g.rc[SEL].on)SEL=RS.rates(g)[0]||+Object.keys(g.rc)[0];
  RS.syncKiri(g);const dup=RS.rates(g).some(r=>{const n=(g.kiri[r]||[]).map(k=>k.no);return new Set(n).size!==n.length});
- const pbad=g.prizes.some(q=>!q.name||!(q.to>=q.from));const allOk=RS.rates(g).every(r=>rstat(g,r).ok)&&RS.rates(g).length>0&&!dup&&!pbad;
+ const pbad=g.prizes.some(q=>!q.name||!(q.to>=q.from)||kOver(g,q));const allOk=RS.rates(g).every(r=>rstat(g,r).ok)&&RS.rates(g).length>0&&!dup&&!pbad;
 return`<div class="bc">オリパ<span>/</span>一覧<span>/</span>編集</div><h1><a class="bk" href="#list" style="text-decoration:none">←</a>オリパ編集 <span class="hint" style="font-weight:400">ID ${g.id}</span></h1>
 <p class="desc">上から順に ① → ② → ③ を埋めて保存します。③のキリ番は使わなければ空のままで構いません。</p>
 <div class="row" style="gap:18px;align-items:flex-end"><div><label class="l" style="margin-top:0">オリパ名</label><input id="gName" value="${esc(g.name)}" style="width:320px"></div>
 <div><label class="l" style="margin-top:0">消費タイプ</label><select id="gCharge"><option value="0" ${g.charge?"":"selected"}>ポイント</option><option value="1" ${g.charge?"selected":""}>課金額消費（チャージ限定）</option></select></div>
 <div><label class="l" style="margin-top:0">公開</label><span class="sw ${g.pub!==false?"on":""}" id="gPub"></span></div></div>
-${NEWB("① レート設定（口数・最大倍率・還元率）",`<p class="desc" style="margin:0 0 6px">入力するのは <b>口数・最大倍率・還元率</b> の3つだけです。中身（倍率の並び）は自動で作られ、できあがりの還元率と平均継続数がその場で出ます。BOXは販売・再販のたびにシャッフルされます。</p>${rateTable(g)}`)}
+${NEWB("① レート設定（口数・最大倍率・還元率）",`${presetBar(g)}<p class="desc" style="margin:0 0 6px">入力するのは <b>口数・最大倍率・還元率</b> の3つだけです。中身（倍率の並び）は自動で作られ、できあがりの還元率と平均継続数がその場で出ます。BOXは販売・再販のたびにシャッフルされます。</p>${rateTable(g)}`)}
 ${NEWB("② 景品（このRUSHで出すカード）",`<p class="desc" style="margin:0 0 6px">当たったSCOREがこの帯に入ると、<b>上の行から順に、在庫のある景品を優先して</b>出します。在庫がなくなる／どの帯にも合わない時は、共通景品の<b>補完カード</b>（何かのR／AR／SAR／PSA など）が出ます。ここの景品はプレイ画面の<b>排出カード一覧</b>に表示されます。</p>
- ${prizeTable(g.prizes,"pz",g)}<div class="row" style="margin-top:6px"><button class="btn sm" id="pzAdd">景品を追加</button><button class="btn blue sm" id="pzInit">初期景品を読み込む</button><span class="hint">（共通景品の「初期景品」のうち、まだ入っていないものを足します）</span></div>`)}
+ ${scoreGuide(g)}${prizeTable(g.prizes,"pz",g)}<div class="row" style="margin-top:6px"><button class="btn sm" id="pzAdd">景品を追加</button><button class="btn blue sm" id="pzInit">初期景品を読み込む</button><span class="hint">（共通景品の「初期景品」のうち、まだ入っていないものを足します）</span></div>`)}
 ${NEWB("③ キリ番（決まった順番で必ず出す）",`<p class="desc" style="margin:0 0 6px">「このレートの何番目に、どの景品を出すか」を決めます。景品は②で登録したものから選びます（ない場合は②に戻って追加）。見た目はほかの景品と同じで、出る位置だけが決まっています。選んだ景品の在庫からキリ番の分を1つ使います。</p>${kiriTable(g)}`)}
 <div class="row" style="margin-top:22px"><button class="btn" id="gSave" ${allOk?"":"disabled"}>保存</button>${playBtn(g,0,SEL)}<span class="hint">${allOk?"保存すると設定を確定。販売中のBOXはそのままで、次の再販から反映（販売前のレートは最初の購入から）":"NGの項目があるので保存できません（赤字の所を直すか、そのレートの販売を外してください）"}</span></div>`}
 /* ---------- 共通景品（補完カード・初期景品） ---------- */
@@ -148,7 +166,7 @@ return`<div class="bc">虎拳ATTACK<span>/</span>共通景品</div><h1>共通景
 ${NEWB("① 補完カード（在庫なし・必ず出る）",`<p class="desc" style="margin:0 0 6px">RUSHごとの景品に当てはまらなかった時に出す景品を、SCOREの高さごとに1つずつ決めます。安い帯は「何かのR／AR／SAR／パック」、高い帯は「何かのPSA」のように入れます。上限を空にすると「それ以上すべて」。</p>
  <table style="max-width:760px"><tr><th>SCORE帯（pt）</th><th>出す景品</th><th></th></tr>${T.map((t,i)=>`<tr><td><input class="s" type="number" min="0" value="${t[0]}" data-tf="${i}" data-k="0" style="width:110px;min-width:0"> 〜 <input class="s" type="number" min="0" value="${t[3]==null?"":t[3]}" placeholder="上限なし" data-tf="${i}" data-k="3" style="width:110px;min-width:0"></td><td><input class="s" value="${esc(((t[2]||[])[0]||{}).name||t[1]||"")}" placeholder="例：何かのPSA" data-tf="${i}" data-k="n" style="width:260px"></td><td><button class="btn gray sm" data-tdel="${i}">削除</button></td></tr>`).join("")}
  <tr><td colspan="3"><button class="btn sm" id="tAdd">帯を追加</button></td></tr></table>
- <div class="alert ${none.length?"o":"g"}" style="margin-top:8px">${none.length?`帯にすき間があります：SCORE ${none.slice(0,10).map(fmt).join("・")}${none.length>10?" ほか":""} は、どの帯にも入らないためポイントだけの付与になります。帯の範囲を直してください。`:`すき間なし：今のRUSHで出るSCORE ${vals.length}種類は、すべていずれかの補完カードに入っています。`}</div>`)}
+ <div class="alert ${none.length?"o":"g"}" style="margin-top:8px">${none.length?`帯にすき間があります：SCORE ${none.slice(0,10).map(fmt).join("・")}${none.length>10?" ほか":""} は、どの帯にも入らないため汎用の「何かのカード」で出ます。帯の範囲を直してください。`:`すき間なし：今のRUSHで出るSCORE ${vals.length}種類は、すべていずれかの補完カードに入っています。`}</div>`)}
 ${NEWB("② 初期景品（新しいRUSHを作ると入ってくる景品）",`<p class="desc" style="margin:0 0 6px">RUSHを新規作成すると、ここの景品が入った状態で始まります。作成後はRUSHごとに追加・差し替え・削除できます（ここを変えても、作成済みのRUSHの景品は変わりません）。</p>
  ${prizeTable(S.init,"in",null)}<div class="row" style="margin-top:6px"><button class="btn sm" id="inAdd">初期景品を追加</button></div>`)}`}
 /* ---------- 日別収支（12/2 追加②） ---------- */
@@ -211,6 +229,7 @@ function bind(p,a){
   $("gCharge").onchange=e=>{g.charge=e.target.value==="1";render()};
   $("gPub").onclick=()=>{g.pub=!(g.pub!==false);$("gPub").classList.toggle("on",g.pub)};
   document.querySelectorAll("[data-on]").forEach(x=>x.onchange=()=>{g.rc[+x.dataset.on].on=x.checked;render()});
+  document.querySelectorAll("[data-pre]").forEach(x=>x.onclick=()=>{const P=PRESETS.find(z=>z.k===x.dataset.pre);Object.keys(g.rc).forEach(r=>{const c=g.rc[r];c.max=P.m[pBand(+r)];c.style=pStyle(P,+r)});render();toast(`最大倍率を「${P.k}」にしました（保存で確定）`)});
   document.querySelectorAll("[data-rf]").forEach(x=>x.onchange=()=>{const cc=g.rc[+x.dataset.rf],k=x.dataset.k;if(k==="tgt")cc.tgt=Math.round((+x.value||0)*10)/10;else cc[k]=Math.max(1,Math.round(+x.value||0));render()});
   const commit=()=>{RS.syncKiri(g);const i=S.gachas.findIndex(x=>String(x.id)===String(g.id));S.gachas[i]=JSON.parse(JSON.stringify(g))};
   document.querySelectorAll("[data-rs]").forEach(x=>x.onclick=()=>{const r=+x.dataset.rs;commit();RS.resale(S,S.gachas.find(z=>String(z.id)===String(g.id)),r);save(`${fmt(r)}レートを再販しました（新しいBOX・第${S.boxes[g.id+":"+r].round}周）`,g);render()});

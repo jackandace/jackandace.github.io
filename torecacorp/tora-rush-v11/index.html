@@ -966,19 +966,19 @@ function compose0(u,V,si){
     for(const k of ["pS","pW","wS","wW"]){const v=U7[k];if(v<=R&&REACH[left][R-v]){any[k]=1;ok[k]=w[k]||0}}
     const k=wpick(ok)||wpick(any);games.push({k,v:V[k],up:0,p});R-=U7[k]}
   return{games,si,score:Math.round(u*V.pS)}}
-// 払い出し：1万未満はポイント自動付与。1万以上はSCOREと同じPTのPSA景品 → 在庫がなければ代替景品 → それもなければポイントのみ
+// 払い出し：キリ番の景品 → 登録景品（SCORE帯・在庫） → 補完カード → それもなければ汎用の「何かのカード」（必ず景品を出す）
 function payout(score,t){
   // 登録景品の口 → その実物カード（発送かポイント）／補完の口 → SCOREと同じptの何かのカード（発送か、同じptに交換）
   const G0=GACHAS[GK].g,take=!(t&&t.demo);
   // v11：① キリ番の口 → その景品（景品の在庫も1つ減らす）
   if(t&&t.prize){const p=t.prize;if(take&&p.pid&&G0){const q=(G0.prizes||[]).find(x=>x.id===p.pid);if(q&&q.stock>0){q.stock--;saveState()}}return{kind:"feat",name:(p.card+" "+(p.cond||"")).trim(),rank:p.rank,prize:p}}
   // ② このRUSHに登録した景品のうち、SCORE帯が合って在庫のあるもの（上から順）。pt交換を選ばれても在庫は戻さない
-  {const pz=G0&&RS.pickPrize(G0,score,take);if(pz){if(take)saveState();return{kind:"npsa",rank:pz.rank,v:score,card:pz.name,name:`${pz.name}（${fmt(score)}pt）`}}}
+  {const pz=G0&&RS.pickPrize(G0,score,take,STATE);if(pz){if(take)saveState();return{kind:"npsa",rank:pz.rank,v:score,card:pz.name,name:`${pz.name}（${fmt(score)}pt）`}}}
   // ③ なければ補完カード（何かのR／AR／SAR／PSA）
-  if(score<(STATE.psa.min||0))return{kind:"coin",rank:"",name:"ポイント"};
-  const v=RS.psaFor(STATE,score);if(!v)return{kind:"ptonly",rank:"",name:"ポイント"};
-  // v10 追加①：固定カード → 帯の候補（優先順・在庫あり）の順。全部在庫切れなら「ポイントのみ」に落とす
-  const pk=RS.pickFiller(STATE,v,!(t&&t.demo));if(!pk){return{kind:"ptonly",rank:"",name:"ポイント",v}}
+  // 12/5：補完カードの帯にすき間があっても、在庫切れでも、必ず何かのカードを出す（ポイントだけの付与にはしない）
+  const v=score,GEN=()=>{const nm=STATE.psa.name||"何かのカード";return{kind:"npsa",rank:"",v,card:nm,name:`${nm}（${fmt(v)}pt）`}};
+  // v10 追加①：固定カード → 帯の候補（優先順・在庫あり）の順。全部在庫切れなら汎用の「何かのカード」
+  const pk=RS.pickFiller(STATE,v,!(t&&t.demo));if(!pk)return GEN();
   if(!(t&&t.demo))saveState();
   const nm=pk.name;return{kind:"npsa",rank:"",v,card:nm,name:`${nm}（${fmt(v)}pt）`}}
 /* =============== プロトの操作 =============== */
@@ -1161,7 +1161,7 @@ const WBS=[
 ["F-1","抽選","倍率BOXの抽選","1回の購入で、そのレートのBOXの次の口（倍率）を1つ取る。SCORE＝倍率×レート。同時購入の排他制御（同じ口を二重に売らない）","1.5〜2"],
 ["F-2","抽選","BOX生成・周回管理","レートごとにBOXを自動生成（全口シャッフル）、完売で同じ表から次の周を即生成。周ごとの売上・払い出し・最大持ち出しを記録","1.5〜2"],
 ["F-3","演出","演出の組み立て（シナリオ）","倍率を7（紫7S=1・紫7W=2・白7S=10・白7W=20）の並びにぴったり分解。最低3・最大20ゲーム、シナリオの出やすさに沿う。最後はハズレ1ゲーム。結果をサーバーで保存してAPIで返す","1.5〜2"],
-["F-4","払い出し","PSA景品の割り当てと発送／ポイント","SCORE→価格帯のPSA景品→代替景品→ポイントのみ（発送不可）、1万未満はポイント自動付与。リザルトで発送かポイントを選び、既存の発送・ポイントの流れにつなぐ","2〜2.5"],
+["F-4","払い出し","PSA景品の割り当てと発送／ポイント","キリ番の景品→SCORE帯の登録景品→補完カード→汎用の「何かのカード」の順で、必ず景品を割り当てる。リザルトで発送かポイントを選び、既存の発送・ポイントの流れにつなぐ","2〜2.5"],
 ["F-5","管理画面","RUSH設定（オリパ編集）","演出タイプ・ガチャ種別、販売するレートのチェック、シナリオの出やすさ","1〜1.5"],
 ["F-6","管理画面","倍率の表・レート帯（全体設定）","倍率×口数のテンプレート編集、レート帯の区切り、保存時の自動チェック（還元率・白7率・最低3連・最大×30・0.1刻み）。変更は次の周から反映","1.5〜2"],
 ["F-7","管理画面","BOXモニター","レートごとの周・売れた口・この周の還元率・最上位の残り・最大持ち出し、完売した周の履歴（運営のみ）","1〜1.5"],
