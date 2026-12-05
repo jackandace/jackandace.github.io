@@ -648,7 +648,7 @@ function loadSpd(sp){if(!AC||sp>=4)return;[1.5,2].forEach(x=>{if(x!==sp)RCLIPS0.
   if(sp===1)return;[...audNeed].filter(n=>RCLIPS0.includes(n)).forEach(n=>loadAud(n+"@"+sp))} // 倍速用の音声は、その速度が選ばれた時に、このプレイで使う分だけ読み込む
 // 12/5：音はそのプレイで使う分だけ読み込む（iPhoneのメモリ対策。全部読むと音だけで約125MB使っていた）。旧い個別効果音（今の演出では未使用）は読み込まない
 const AUD_BASE=["bgm_loop","bgm_idle","r_intro","r_miss"];let audNeed=new Set(AUD_BASE);const audBusy={};
-function loadAud(n){if(!AC||buf[n]||audBusy[n])return;audBusy[n]=1;fetch(`se/${n}.mp3?v=1205b`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{const base=n.split("@")[0];if(!audNeed.has(base))return;if(n.includes("@")&&+n.split("@")[1]!==SPD)return;buf[n]=b;if(n==="bgm_loop")buf.bgm=b;try{if(running&&clipName===base&&!clipFit&&n===base+"@"+SPD)clipAudio(clipName,els[cur].currentTime-PR(els[cur]))}catch(_){}}).catch(()=>{}).finally(()=>{audBusy[n]=0})}
+function loadAud(n){if(!AC||buf[n]||audBusy[n])return;audBusy[n]=1;fetch(`se/${n}.mp3?v=1205c`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{const base=n.split("@")[0];if(!audNeed.has(base))return;if(n.includes("@")&&+n.split("@")[1]!==SPD)return;buf[n]=b;if(n==="bgm_loop")buf.bgm=b;try{if(running&&clipName===base&&!clipFit&&n===base+"@"+SPD)clipAudio(clipName,els[cur].currentTime-PR(els[cur]))}catch(_){}}).catch(()=>{}).finally(()=>{audBusy[n]=0})}
 function needAudio(list){audNeed=new Set([...AUD_BASE,...list]);RCLIPS0.forEach(n=>{if(!audNeed.has(n)){delete buf[n];delete buf[n+"@1.5"];delete buf[n+"@2"]}});audNeed.forEach(loadAud);loadSpd(SPD)}
 let AC=null,buf={},live={},soundOn=true;
 // 音はページを開いた時点で全部読み込む（STARTを押してから読み込むと、最初のプチュンなどが間に合わず鳴らなかった）
@@ -673,7 +673,7 @@ let MASTER=null,VOL=.8;function master(){if(!MASTER&&AC){MASTER=AC.createGain();
 const FAST_SKIP=/^v_|^devilrush$|^jingle$|^rainbow05$|^voltageup$|^tempai$/;
 const WARM=0.9;const PRE=0.25;const PREOF={r_wait1:1.2167,r_wait1B:1.2167};const PR=el=>(el&&el._p0)||PRE; /* 12/3：押せ待ちの映像だけ頭の同じコマを1.2秒にした。前の映像が終わる1秒前から普通の速さで裏で再生しておき、iPhoneでも切り替えの瞬間に絵が動いている状態にする */ // 各映像の頭に同じコマを0.25秒入れてある（助走）。次の映像を隠したまま先に再生し始め、助走が終わった瞬間に表示を切り替える＝iPhoneでも切替で止まらない
 // 12/5：押せ待ちを、前の映像（OP・当たり・復活）の続きに入れた映像（<名前>_w／_wB）にした。RUSH落下 → 押せ待ちの所で別の映像に切り替えないので、LINEブラウザ等で裏の映像の先行再生が効かなくても止まらない
-const WN={r_intro:425,r_game_green:241,r_game_red:272,r_game_gold:247,r_game_rainbow:248,r_gameT_green:241,r_gameT_red:272,r_gameT_gold:247,r_gameT_rainbow:247,r_revive_r:380}; // 元の映像のコマ数（30fps）。この後ろに押せ待ちが続く
+const WN={r_intro:425,r_game_green:241,r_game_red:242,r_game_gold:239,r_game_rainbow:240,r_gameT_green:241,r_gameT_red:242,r_gameT_gold:239,r_gameT_rainbow:239,r_revive_r:380}; // 元の映像のコマ数（30fps）。この後ろに押せ待ちが続く
 const WLOOP=1.2667; // 押せ待ちの部分の頭から、繰り返しの始まりまで（秒）。12/5：コマ飛び対策で、文字が落ち着いた後ろ側だけを繰り返し、映像の最後0.5秒を繰り返しの頭へクロスフェードさせて継ぎ目を無くした（頭にキーフレームあり）
 const WSKIP=WLOOP-0.305; // オートで押すのは従来どおり押せ待ちに入って0.3秒の所
 function mergeWait(steps){let p=null;steps.forEach(s=>{if(s.autoOnly)return;if(s.k==="wait"&&p&&/^r_wait1B?$/.test(s.f||"")&&WN[p.f]){const B=s.f.endsWith("B");p.au=p.au||p.f;p.waitAt=WN[p.f]/30-PRE;p.f=p.f+(B?"_wB":"_w");s.merged=true;s.loopAbs=p.waitAt+WLOOP;s.f=null}p=s})}
@@ -721,7 +721,7 @@ function banner(t){const b=$("banner");if(t){b.textContent=t;b.classList.add("on
 // 12/2 深夜：裏で先読みした映像が先へ進んでしまっていた時（iPhoneで発生。映像だけ1〜3秒先から始まり、音とズレた）のために、必ず頭まで巻き戻し、巻き戻しが終わってから表に出す
 function rewind(el){el._fN=0;if(el.currentTime>0.02){el._seek=true;const done=()=>{el._seek=false;el.removeEventListener("seeked",done)};el.addEventListener("seeked",done);try{el.currentTime=0}catch(_){el._seek=false}setTimeout(()=>{el._seek=false},600)}}
 function watchFrames(el){if(el._rvfc||!el.requestVideoFrameCallback)return;el._rvfc=true;el._fT=0;const f=(now,md)=>{if(md.mediaTime>=PR(el)-0.03&&md.mediaTime>el._fT+0.001)el._fN=(el._fN||0)+1;el._fT=md.mediaTime;el.requestVideoFrameCallback(f)};el.requestVideoFrameCallback(f)}
-function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"||seq[i].autoOnly))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="chall"||(seq[i].k==="wait"&&!seq[i].loopFrom);el.src=`v/${seq[i].f}.mp4?v=1205b`;el._p0=PREOF[seq[i].f]||PRE;el.muted=true;el._live=false;el._pre=false;el._seek=false;el._stale=false;el._fT=0;el._fN=0;watchFrames(el);el._primeT=performance.now();el.load();const pr=el.play();if(pr&&pr.then)pr.then(()=>{if(!el._live){el.pause()}}).catch(()=>{})} // 先に一瞬再生して止めておく（iPhoneは再生しないと読み込まないため）
+function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"||seq[i].autoOnly))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="chall"||(seq[i].k==="wait"&&!seq[i].loopFrom);el.src=`v/${seq[i].f}.mp4?v=1205c`;el._p0=PREOF[seq[i].f]||PRE;el.muted=true;el._live=false;el._pre=false;el._seek=false;el._stale=false;el._fT=0;el._fN=0;watchFrames(el);el._primeT=performance.now();el.load();const pr=el.play();if(pr&&pr.then)pr.then(()=>{if(!el._live){el.pause()}}).catch(()=>{})} // 先に一瞬再生して止めておく（iPhoneは再生しないと読み込まないため）
 function renderPlan(){const box=$("plan-"+activeTab);if(!box)return;box.innerHTML=(seq.length?seq:[]).map((s,i)=>s.l?`<span class="${i===idx?"cur":""}">${s.l}</span>`:"").join("")}
 function startAt(i){loadSpd(SPD);$("dim").classList.remove("on");$("puchun").classList.remove("on"); /* 12/2：プチュンはゆうぽんさんの映像（v/freeze.mp4）に差し替え。CSSの仮演出は使わない */idx=i;step=seq[i];renderPlan();
   $("hud").textContent=step.l||"";setWait(step.k==="wait"&&!AUTO);banner(step.k==="wait"&&step.banner?step.banner:"");
@@ -1048,7 +1048,7 @@ function build(L){const {R,t,score,c,po}=L;let PM;
   const steps=[];const mul0=t.u/10;
   {const tg=pickWin("pS").ang;steps.push({k:"play",f:"r_intro",l:"プチュン → OP（Go to the TORAMI BATTLE → 虎拳ATTACK）",ref:true,ev:[
     {t:0.0,fn:"ldark"},{t:4.67,fn:"spin"},{t:5.98,fn:"stop",i:0,ang:tg,dur:.15},{t:8.05,fn:"stop",i:1,ang:tg,dur:.15},{t:11.02,fn:"stop",i:2,ang:tg,dur:.15},{t:11.17,fn:"flicker"},{t:11.7,fn:"bgmOn"},{t:11.8,fn:"blink"}]})}
-  const revP=(STATE.reviveP??10);const GAME={green:["r_game_green",2.91,1.43],red:["r_game_red",2.91,2.43],gold:["r_game_gold",2.87,1.697],rainbow:["r_game_rainbow",2.90,1.697]}; // [映像, 7揃いカットインの時刻, カットインからRUSH落下（拳）までの秒数]。12/4：紫7ダブル・白7シングル・白7ダブルは専用の7揃いカットイン（ゆうぽんさん12/4納品）に差し替え。カットインの長さが違うのでRUSH落下の時刻も違う
+  const revP=(STATE.reviveP??10);const GAME={green:["r_game_green",2.91,1.43],red:["r_game_red",2.91,1.43],gold:["r_game_gold",2.87,1.43],rainbow:["r_game_rainbow",2.90,1.43]}; // 12/5：新しい7揃いカットイン（紫7ダブル・白7シングル・白7ダブル）は余韻の途中を切って、紫7シングルと同じ1.43秒にそろえた（映像・音とも）。 [映像, 7揃いカットインの時刻, カットインからRUSH落下（拳）までの秒数]。12/4：紫7ダブル・白7シングル・白7ダブルは専用の7揃いカットイン（ゆうぽんさん12/4納品）に差し替え。カットインの長さが違うのでRUSH落下の時刻も違う
   c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);
     const revive=i>0&&s.clip==="red"&&Math.random()*100<revP; // 全滑り → 暗転 → TOTAL表示 →「まだまだ」→ 7が揃って継続（参考動画 22.2〜34.6秒をそのまま）
     // 12/3 チャンスアップ（ゆうぽんさん）：継続するゲームだけ、文字違和感（「7が揃ってコンボが決まる！」）と リール音違和感（ロック音が別の音）をそれぞれ設定した確率で出す。ハズレの回には出ない
