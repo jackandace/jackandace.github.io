@@ -102,6 +102,8 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .lcdidle{position:absolute;inset:0;z-index:3;background:#0b0712 url(art/attack_idle.jpg) center/cover no-repeat;transition:opacity .25s}
 .lcdidle video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}
 .stage.idle .top{height:100%!important}
+#fxlow{position:absolute;left:0;right:0;top:64.06%;bottom:0;z-index:4;pointer-events:none;mix-blend-mode:screen;overflow:hidden}#fxlow video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#wflash{position:absolute;left:0;right:0;top:calc(100% - 38.2%);bottom:0;z-index:5;pointer-events:none;background:#fff;opacity:0}#wflash.on{animation:wfl .38s ease-out 1}@keyframes wfl{0%{opacity:.9}35%{opacity:.75}100%{opacity:0}} /* 7揃い・RUSH落下の瞬間に筐体を白く飛ばす（完成映像どおり） */.stage.idle #fxlow{display:none} /* 12/5：完成映像と同じく、映像の下側（炎・稲妻・光）を筐体の上にスクリーン合成で重ねる（vX＝元素材の下側 1080×688 を縮小した映像。本編と同じ尺・同じ加工） */
 .stage.idle .lcdidle{z-index:1}
 .lcdidle.off{opacity:0;pointer-events:none}
 .lcdidle video{opacity:1!important}
@@ -139,7 +141,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .res{background:linear-gradient(rgba(41,38,47,.96),rgba(25,23,31,.96))!important;border-color:#d6ac7b!important}
 /* v10 */
 #vpu{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:8;opacity:0;pointer-events:none;mix-blend-mode:screen}#vpu.on{opacity:1}
-.stage{--RZ:1.1} /* 12/5改：筐体の上端は元の位置（映像の下端）に固定したまま拡大し、はみ出すのは左右と下側だけにする（映像の文字・7を隠さない）。リールの窓は3つとも全部見える大きさ */
+.stage{--RZ:1.25} /* 12/5再調整：完成映像に合わせてリール窓が横幅ほぼいっぱいになる大きさ。筐体の上端は元の位置（映像の下端）に固定したまま拡大し、はみ出すのは左右と下側だけにする（映像の文字・7を隠さない）。リールの窓は3つとも全部見える大きさ */
 .stage.pu .top video{filter:brightness(0)} /* プチュンの間は上の映像側のプチュンを隠す（中央の1つだけ見せる）。リールは隠さず、光を上に重ねる */
 #vbg{display:none;position:absolute;left:-8%;top:-8%;width:116%;height:116%;filter:blur(14px) brightness(.55) saturate(1.2);z-index:0}
 .gname,.stage .pill{display:none!important}
@@ -158,6 +160,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .frame .stage{border-radius:0;aspect-ratio:auto;height:var(--SH,calc(var(--W)*16/9))}
  .frame .stage{--RH:min(calc(var(--W)*.6791),38%)}
  .frame .stage .top{height:calc(100% - var(--RH)*.9408)}
+ .frame .stage #fxlow,.frame .stage #wflash{top:calc(100% - var(--RH)*.9408)}
  .frame .stage #gl,.frame .stage #plasma{top:calc(100% - var(--RH));bottom:auto;height:calc(var(--RH)*var(--RZ,1))}
  .frame .stage .led{top:calc(100% - var(--RH) + var(--RH)*.0445*var(--RZ,1))}
  /* v10 スマホ：映像は高さに合わせて全体を表示（切らない）。左右の空きは同じ映像をぼかして背景に */
@@ -329,7 +332,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <div class="stage" id="stage">
   <div class="plate" id="plate"><span class="pl">累計SCORE</span><span class="pv" id="plateVal">0</span></div>
   <div class="top"><div id="reye"></div><canvas id="vbg" width="54" height="62" aria-hidden="true"></canvas><div class="lcdidle" id="lcdIdle"><video id="vidle" src="vM/idle_loop.mp4" poster="art/attack_idle.jpg" loop muted playsinline autoplay preload="auto"></video></div><video id="vpu" src="vM/puchun_full.mp4" muted playsinline webkit-playsinline preload="auto"></video><video id="va" playsinline webkit-playsinline muted preload="auto"></video><video id="vb" playsinline webkit-playsinline muted preload="auto"></video></div>
-  <canvas id="gl"></canvas><canvas id="plasma"></canvas><div class="led" id="led"></div><div class="puchun" id="puchun"><i></i></div>
+  <canvas id="gl"></canvas><div id="wflash" aria-hidden="true"></div><div id="fxlow" aria-hidden="true"><video id="xa" muted playsinline webkit-playsinline preload="auto"></video><video id="xb" muted playsinline webkit-playsinline preload="auto"></video></div><canvas id="plasma"></canvas><div class="led" id="led"></div><div class="puchun" id="puchun"><i></i></div>
   <div class="pill"><i></i><span id="hud">読み込み中</span><b id="hudR" hidden></b></div>
   <div class="banner" id="banner"></div>
   <div class="dim" id="dim"></div><div class="callout" id="callout"></div><div class="revov" id="revov"></div>
@@ -647,7 +650,7 @@ function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
     if(r.home){const p=Math.min(1,(t-r.home.t0)/320);const to=r.home.to||0;let d=((to-r.home.a0)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;r.ang=r.home.a0+d*(1-Math.pow(1-p,3));if(p>=1){r.ang=to;r.home=null}}
     r.g.rotation.x=r.ang;
     const fast=r.state==="spin"||(r.state==="accel"&&r.w>MAXW*0.5)||(r.state==="stopping"&&!r.stop.slam&&r.w>MAXW*0.55);const m=fast?r.tex.blur:r.tex.reel;if(r.mat.map!==m){r.mat.map=m;r.mat.needsUpdate=true}});
-    const spinning=reels.some(r=>r.state==="spin"||r.state==="accel"||(r.state==="stopping"&&r.w>MAXW*0.3));plasmaTick(t,PLASMA&&spinning&&running);if($("reye").className)placeEye();const fl=flashTick(t);const busy=!!lightSeq||fl||reels.some(r=>r.state!=="stopped"||r.home);if(lightSeq)lightSeq(t);timeline();
+    const spinning=reels.some(r=>r.state==="spin"||r.state==="accel"||(r.state==="stopping"&&r.w>MAXW*0.3));plasmaTick(t,PLASMA&&spinning&&running);if(FXLOW)try{fxSync()}catch(_){}if($("reye").className)placeEye();const fl=flashTick(t);const busy=!!lightSeq||fl||reels.some(r=>r.state!=="stopped"||r.home);if(lightSeq)lightSeq(t);timeline();
     if(busy||needDraw>0||(++idleN%20===0)){renderer.render(scene,camera);needDraw=busy?3:needDraw-1}} // 動きがない時は3D描画を休む（スマホの負荷を下げる）
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
@@ -718,7 +721,14 @@ const CLIP={miss:{f:"miss",flash:1.65,miss:true},green:{f:"win_green",flash:1.70
 const COLN={green:"緑",red:"赤",gold:"金",rainbow:"虹"};
 const VIB=false; // 12/5：バイブは不要（設定ごと削除）
 function puchunFull(){const v=$("vpu"),st=$("stage");if(!v)return;try{st.appendChild(v);{const sr=st.getBoundingClientRect(),tr=document.querySelector("#stage .top").getBoundingClientRect();const w=Math.min(sr.width,tr.height*540/616),tp=tr.top-sr.top;v.style.cssText=`left:${(sr.width-w)/2}px;top:${tp}px;width:${w}px;height:${tr.height}px;right:auto;bottom:auto`} /* 12/3：光の中心は「リールより上の映像エリア」の真ん中 */ /* 12/3：光は映像と筐体の幅の中だけ（左右の柄の部分やSCORE枠にはみ出さない） */v.currentTime=0;v.playbackRate=SPD;const off=()=>{v.classList.remove("on");st.classList.remove("pu")};v.classList.add("on");st.classList.add("pu");v.play().catch(off);v.onended=off;setTimeout(off,1200/SPD)}catch(_){}} /* プチュンは筐体エリア全体（リールの上も）に重ねて、画面の中央で光らせる */
-const els=[$("va"),$("vb")];
+const els=[$("va"),$("vb")];const XS=[$("xa"),$("xb")];const FXLOW=false; /* 試した結果、映像の下側は脚や炎がそのまま乗ってしまい完成映像と違うため使わない（筐体に乗るエフェクトはゆうぽんさんに別素材を依頼） */ /* 12/5：完成映像に合わせ、映像の下側（炎・稲妻）を筐体に重ねるのは「煽り」の場面だけ。煽りの頭（文字が叩きつけられる所）で強く出して0.9秒で弱め、7揃いのカットイン以降は消す */
+const FXG={green:2.91,red:2.91,gold:2.87,rainbow:2.90};
+function fxLevel(v){const n=((v.getAttribute("src")||"").split("/").pop()||"").split(".")[0];const ft=v.currentTime;let base=n.replace(/_wB?$/,""),w0=null,h1=null;
+  if(/^r_wait1/.test(n))w0=37/30;else if(/_wB?$/.test(n)&&WN[base]!=null)w0=WN[base]/30;
+  const m=base.match(/^r_gameT?_(green|red|gold|rainbow)$/);if(m)h1=FXG[m[1]]+PRE;if(base==="r_miss_r")h1=3.05+PRE;
+  const HOLD=.3;if(w0!=null&&ft>=w0){const e=ft-w0;return e<.12?.95*e/.12:e<.9?.95-(.95-HOLD)*(e-.12)/.78:HOLD}
+  if(h1!=null&&ft<h1)return HOLD;return 0}
+function fxSync(){for(let k=0;k<2;k++){const v=els[k],x=XS[k];if(!x||!x.getAttribute("src"))continue;const lv=fxLevel(v);const sh=v.classList.contains("show")&&running&&lv>0;x.style.opacity=sh?lv:0;x.classList.toggle("show",sh);if(!sh){if(!x.paused)x.pause();continue}if(x.playbackRate!==v.playbackRate)x.playbackRate=v.playbackRate;if(v.paused){if(!x.paused)x.pause()}else if(x.paused)x.play().catch(()=>{});if(!x.seeking&&x.readyState>0&&Math.abs(x.currentTime-v.currentTime)>(v.paused?0.04:0.12))x.currentTime=v.currentTime}} // 下側エフェクト映像を本編に合わせる
 /* 12/5：押せ待ちは前の映像の続きに入れたので、先読みは不要 */
 let SPD=1,AUTO=false,JUMP=false;let cur=0,seq=[],idx=-1,running=false,step=null,plan=null,activeTab="play";
 
@@ -734,7 +744,7 @@ function banner(t){const b=$("banner");if(t){b.textContent=t;b.classList.add("on
 // 12/2 深夜：裏で先読みした映像が先へ進んでしまっていた時（iPhoneで発生。映像だけ1〜3秒先から始まり、音とズレた）のために、必ず頭まで巻き戻し、巻き戻しが終わってから表に出す
 function rewind(el){el._fN=0;if(el.currentTime>0.02){el._seek=true;const done=()=>{el._seek=false;el.removeEventListener("seeked",done)};el.addEventListener("seeked",done);try{el.currentTime=0}catch(_){el._seek=false}setTimeout(()=>{el._seek=false},600)}}
 function watchFrames(el){if(el._rvfc||!el.requestVideoFrameCallback)return;el._rvfc=true;el._fT=0;const f=(now,md)=>{if(md.mediaTime>=PR(el)-0.03&&md.mediaTime>el._fT+0.001)el._fN=(el._fN||0)+1;el._fT=md.mediaTime;el.requestVideoFrameCallback(f)};el.requestVideoFrameCallback(f)}
-function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"||seq[i].autoOnly))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="chall"||(seq[i].k==="wait"&&!seq[i].loopFrom);el.src=`${QDIR}/${seq[i].f}.mp4?v=1205d`;el._p0=PREOF[seq[i].f]||PRE;el.muted=true;el._live=false;el._pre=false;el._seek=false;el._stale=false;el._fT=0;el._fN=0;watchFrames(el);el._primeT=performance.now();el.load();const pr=el.play();if(pr&&pr.then)pr.then(()=>{if(!el._live){el.pause()}}).catch(()=>{})} // 先に一瞬再生して止めておく（iPhoneは再生しないと読み込まないため）
+function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"||seq[i].autoOnly))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="chall"||(seq[i].k==="wait"&&!seq[i].loopFrom);el.src=`${QDIR}/${seq[i].f}.mp4?v=1205d`;{const x=FXLOW&&XS[els.indexOf(el)];if(x){x.src=`vX/${seq[i].f}.mp4?v=1205d`;try{x.load()}catch(_){}}}el._p0=PREOF[seq[i].f]||PRE;el.muted=true;el._live=false;el._pre=false;el._seek=false;el._stale=false;el._fT=0;el._fN=0;watchFrames(el);el._primeT=performance.now();el.load();const pr=el.play();if(pr&&pr.then)pr.then(()=>{if(!el._live){el.pause()}}).catch(()=>{})} // 先に一瞬再生して止めておく（iPhoneは再生しないと読み込まないため）
 function renderPlan(){const box=$("plan-"+activeTab);if(!box)return;box.innerHTML=(seq.length?seq:[]).map((s,i)=>s.l?`<span class="${i===idx?"cur":""}">${s.l}</span>`:"").join("")}
 function startAt(i){loadSpd(SPD);$("dim").classList.remove("on");$("puchun").classList.remove("on"); /* 12/2：プチュンはゆうぽんさんの映像（v/freeze.mp4）に差し替え。CSSの仮演出は使わない */idx=i;step=seq[i];renderPlan();
   $("hud").textContent=step.l||"";setWait(step.k==="wait"&&!AUTO);banner(step.k==="wait"&&step.banner?step.banner:"");
@@ -818,7 +828,7 @@ function runEv(e){if(!ready)return;switch(e.fn){
   case "slide":reels.forEach((r,i)=>quick(r,SLIDE[i],130,true));break;        // 7が全滑りして下に抜け、コインで停止
   case "stopAll":spinStopAll(e.ang);break;
   case "reyeOn":reye(true);break;case "reyeOff":reye(false);break;
-  case "flicker":flicker();if(step&&!step._rfl&&((step.k==="win"&&step.clip!=="miss")||/^r_intro/.test(step.f||""))){step._rfl=true;reelFlash()}break;
+  case "flicker":flicker();if(step&&step.k==="win"&&step.clip!=="miss"){const w=$("wflash");w.classList.remove("on");void w.offsetWidth;w.classList.add("on")}if(step&&!step._rfl&&((step.k==="win"&&step.clip!=="miss")||/^r_intro/.test(step.f||""))){step._rfl=true;reelFlash()}break;
   case "blink":{const t0=performance.now();lightSeq=t=>{const el=(t-t0);if(el>2000||!running){setLight("bright");lightSeq=null;return}setLight(Math.floor(el/400)%2?"dark":"bright")}}break;
   case "dark":setLight("dark");$("dim").classList.add("on");reels.forEach(r=>{if(r.state==="shakeB"){r.state="stopped";r.ang=r.base}});break;
   case "undark":$("dim").classList.remove("on");setLight("on");break}}
