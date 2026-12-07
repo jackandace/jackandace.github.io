@@ -50,8 +50,22 @@ td{font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);vertical-
 input[type=checkbox]{width:auto;min-width:0;height:auto;transform:scale(1.2)}.rt td,.rt th{padding:5px 7px;font-size:12.5px}.rt tr.selr td{background:#faf5ff}.rt tr.tot td{background:#f7fafc;border-top:2px solid #cbd5e0}.rk h3{font-size:17px;color:#4a5568;margin:14px 0 4px}.comp td,.comp th{padding:5px 8px;font-size:12.5px}.sbar{display:inline-block;width:70px;height:7px;background:#edf2f7;border-radius:4px;vertical-align:middle}.sbar i{display:block;height:100%;background:#805ad5;border-radius:4px}
 .rtabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .thumb{width:54px;height:34px;border-radius:3px;background:linear-gradient(135deg,#bee3f8,#e9d8fd);display:inline-block}
+.navb{display:none;border:0;background:none;font-size:20px;line-height:1;width:44px;height:39px;cursor:pointer;color:var(--tx)}
+/* 12/7 U15：スマホでもPCと同じ項目・並びで見えるようにする（入江さん「PCとスマホで表記が全然違う」）。今まではスマホでも左メニューが半分を占め、表の右側の列が切れて見えなかった。
+   スマホではメニューを☰にしまい、本文を全幅に。表は列を減らさず、横にスクロールして全部の列を見る */
+@media (max-width:760px){
+ .navb{display:block}.logo{width:auto;padding-left:0}.top .user{display:none}
+ .side{transform:translateX(-100%);transition:transform .2s;z-index:7;width:240px;box-shadow:4px 0 16px rgba(0,0,0,.12)}body.navon .side{transform:none}
+ body.navon:after{content:"";position:fixed;inset:39px 0 0 0;background:rgba(0,0,0,.25);z-index:6}
+ main{margin-left:0;padding:8px}.panel{padding:10px 8px 40px}
+ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}table th,table td{white-space:nowrap}
+ .new{outline-offset:4px;margin-top:26px}.new>.tag{white-space:nowrap;top:-20px}
+ .rates{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .legend{left:8px;right:8px;max-width:none;bottom:8px}
+ .row>input,.row>select{max-width:100%}
+}
 </style></head><body>
-<div class="top"><div class="logo"><i></i>tora-oripa console</div><div class="user">test@torecacorp.jp</div></div>
+<div class="top"><button class="navb" id="navb" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="side">&#9776;</button><div class="logo"><i></i>tora-oripa console</div><div class="user">test@torecacorp.jp</div></div>
 <nav class="side" id="side">
  <div class="grp">オリパ <span>⌃</span></div>
  <a class="sub" data-p="list">一覧</a><a class="sub">カテゴリー</a>
@@ -61,6 +75,7 @@ input[type=checkbox]{width:auto;min-width:0;height:auto;transform:scale(1.2)}.rt
  <a>友達招待報酬</a><a>ユーザーランク</a><a>クーポン</a><a>アフィリコード</a><a>メンテナンスモード</a><a>設定</a>
 </nav>
 <main><div class="panel" id="pg"></div></main>
+<script>/* 12/7 U15：スマホのメニュー開閉 */(()=>{const b=document.getElementById("navb"),sd=document.getElementById("side");const set=on=>{document.body.classList.toggle("navon",on);b.setAttribute("aria-expanded",on?"true":"false")};b.addEventListener("click",()=>set(!document.body.classList.contains("navon")));sd.addEventListener("click",e=>{if(e.target.closest("a"))set(false)});document.addEventListener("click",e=>{if(document.body.classList.contains("navon")&&!e.target.closest("#side")&&!e.target.closest("#navb"))set(false)});document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)})})()</script>
 <div class="legend" id="lg"><a onclick="this.parentNode.style.display='none'" style="float:right;cursor:pointer;color:#718096;margin-left:6px">✕</a><b>v11：管理画面を簡単にした版</b>です。オリパ編集は ①レート設定 → ②景品 → ③キリ番 の3ステップ。<br>ここで作った・変えたRUSHは「プロトで遊ぶ」でそのまま遊べます（設定とBOXはこのブラウザに保存）。<a href="front.html" target="_blank">フロント（オリパ一覧）</a>／<a href="/torecacorp/tora-rush-v10/admin.html" target="_blank">前の管理画面（v10）</a></div>
 <style>.toast{position:fixed;top:48px;left:50%;transform:translateX(-50%);background:#2f855a;color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;z-index:20;box-shadow:0 4px 12px rgba(0,0,0,.15)}.toast a{color:#fff;text-decoration:underline;margin-left:8px}.btn.pur{background:#805ad5}</style>
 <script src="state.js"></script>
