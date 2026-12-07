@@ -809,10 +809,10 @@ let TAILS=[];function clipAudio(n,pos,keepFix){try{if(!n){TAILS.forEach(o=>{try{
 // BGM（Bonus Battle Loop）：虎拳ATTACKのロゴから流し始め、押せ待ち・各ゲームを通して止めない。ハズレの暗転で止める
 let bgmL=null,bgmLPos=0,bgmLT0=0,bgmLSt="off"; // bgmLSt＝本来の状態（on／pause／off）。消音中は音だけ止めて状態は保つ
 /* 12/7 U6：RUSH中のBGMをメニューで選べる（1 虎拳アタック／2 虎拳アタック 8bit／3 ブラスロック）。
-   U7：最終倍率×20以上の回は1/2でボーカル版を強制再生（設定不可）。テスト用にメニューからボーカル版も選べる。
+   U7：最終倍率×20以上の回は1/2でボーカル版を強制再生（設定不可）。12/7 じぇい：ボーカル版はテスト用ではなく、普通の4曲目として選べる。
    曲データが届いていない（se/に無い）間は、今の曲（bgm_loop）で鳴らす */
 /* 12/7 20:43 曲データ受領。今まで流していた bgm_loop は「虎拳ATTACK.wav」と同じ曲だったので 1 に使う */
-const BGMS=[["bgm_loop","1 虎拳アタック"],["bgm_8bit","2 虎拳アタック 8bit"],["bgm_brass","3 ブラスロック"],["bgm_vocal","ボーカル版（テスト用）"]];
+const BGMS=[["bgm_loop","1 虎拳アタック"],["bgm_8bit","2 虎拳アタック 8bit"],["bgm_brass","3 ブラスロック"],["bgm_vocal","4 虎拳アタック ボーカル版"]];
 const BGMMISS=new Set();let BGMK="bgm_loop";try{const k=localStorage.getItem("toraRush.bgm");if(BGMS.some(b=>b[0]===k))BGMK=k}catch(_){}
 const bgmKey=()=>(plan&&plan.vocal)?"bgm_vocal":BGMK;
 function bgmBuf(){const k=bgmKey();if(!buf[k]&&!BGMMISS.has(k))loadAud(k);return buf[k]||buf.bgm_loop}
