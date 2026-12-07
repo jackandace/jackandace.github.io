@@ -142,7 +142,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .cb:disabled{opacity:.38;cursor:default}
 .volpop{display:none;align-items:center;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid rgba(214,172,123,.4)}.volpop.on{display:flex}
 .volpop button{min-width:48px;min-height:34px;border-radius:6px;border:1px solid #d6ac7b;background:#3a3443;color:#ffe2a9;font:800 12px/1 inherit;cursor:pointer}.volpop button.off{color:#aaa;border-color:#666}
-.volpop select{flex:1 0 100%;min-height:34px;border-radius:6px;border:1px solid #d6ac7b;background:#3a3443;color:#ffe2a9;font:700 12px/1.2 inherit;padding:0 6px}
+.volpop select{flex:1 0 100%;width:100%;min-width:0;box-sizing:border-box;min-height:34px;border-radius:6px;border:1px solid #d6ac7b;background:#3a3443;color:#ffe2a9;font:700 12px/1.2 inherit;padding:0 6px}
 .volpop input{flex:1;accent-color:#d6ac7b;min-width:60px}.volpop span{font:700 12px/1 ui-monospace,Menlo,monospace;color:#ffe2a9;min-width:36px;text-align:right}
 .mpanel{display:none}
 .fly{position:fixed;left:0;top:0;z-index:60;pointer-events:none;text-align:center;transform-origin:50% 50%;will-change:transform,opacity}
@@ -809,7 +809,7 @@ const BGMMISS=new Set();let BGMK="bgm_tk";try{const k=localStorage.getItem("tora
 const bgmKey=()=>(plan&&plan.vocal)?"bgm_vocal":BGMK;
 function bgmBuf(){const k=bgmKey();if(!buf[k]&&!BGMMISS.has(k))loadAud(k);return buf[k]||buf.bgm_loop}
 BGMS.forEach(b=>audNeed.add(b[0]));
-function bgmSelPaint(){const e=document.getElementById("bgmSel");if(!e)return;e.innerHTML=BGMS.map(([k,n])=>`<option value="${k}" ${k===BGMK?"selected":""}>BGM ${n}${k!=="bgm_loop"&&!buf[k]?"（曲データ待ち・今の曲で再生）":""}</option>`).join("")}
+function bgmSelPaint(){const e=document.getElementById("bgmSel");if(!e)return;e.innerHTML=BGMS.map(([k,n])=>`<option value="${k}" ${k===BGMK?"selected":""}>BGM ${n}${k!=="bgm_loop"&&!buf[k]?"（曲待ち）":""}</option>`).join("")}
 bgmSelPaint();setInterval(()=>{const k=bgmKey();if(AC&&!buf[k]&&!BGMMISS.has(k))loadAud(k)},1500);
 function bgmLoop(cmd){try{const stop=()=>{if(bgmL){bgmLPos=AC.currentTime-bgmLT0;try{bgmL.stop()}catch(_){}bgmL=null}};
   const play=()=>{const B=bgmBuf();if(bgmL||!soundOn||SPD>=4||!AC||!B)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.0;s.buffer=B;s.loop=true;s.connect(g).connect(master());s.start(0,bgmLPos%B.duration);bgmLT0=AC.currentTime-bgmLPos;bgmL=s};
