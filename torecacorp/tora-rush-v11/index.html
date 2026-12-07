@@ -197,8 +197,9 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
  .rsel .rbt:active{background:rgba(214,172,123,.3)}.rsel .rbt:disabled{color:#5d5866;cursor:default;background:rgba(255,255,255,.03)}
  .rsel .rv{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px 2px}
  .rsel .r1{display:flex;gap:6px;font-size:10px;font-weight:800;color:#cfc8d8;white-space:nowrap}
- .rsel .r2{margin-top:3px;white-space:nowrap}.rsel .r2 b{font:900 clamp(15px,4.6vw,19px)/1 "Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}.rsel .r2 small{font-size:10px;font-weight:700;margin-left:3px}
+ .rsel .r2{margin-top:3px;white-space:nowrap;max-width:100%}.rsel .r2 b{font:900 clamp(15px,4.6vw,19px)/1 "Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}.rsel .r2 small{font-size:10px;font-weight:700;margin-left:3px}
  .rsel.dis .rv{opacity:.6}
+ @media (max-width:380px){.rsel .rbt{width:34px}}
  .oshi{grid-column:1;grid-row:2;z-index:1;width:clamp(150px,44vw,186px);margin:8px 0 0 10px;min-height:56px;height:auto}
  .oshi .en{font-size:22px}.oshi .jp{font-size:22px}.oshi small{font-size:9.5px;margin-top:2px}
  .waku{grid-column:1/-1;grid-row:3;z-index:1;margin:8px 10px 0}
@@ -668,7 +669,13 @@ function fade3x3(mat){mat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.r
 const QL={H:["vH","高"],M:["vM","中"],L:["v","低"]};let Q="M";try{Q=localStorage.getItem("toraRush.q")||"M";if(!QL[Q])Q="M"}catch(_){}let QDIR=QL[Q][0];
 function setQ(q){Q=q;QDIR=QL[q][0];try{localStorage.setItem("toraRush.q",q)}catch(_){}const b=document.getElementById("qBtn");if(b)b.textContent="画質 "+QL[q][1];["vidle","vpu"].forEach(id=>{const v=document.getElementById(id);if(!v)return;const f=v.getAttribute("src").split("/").pop();if(!v.getAttribute("src").startsWith(QDIR+"/")){v.src=QDIR+"/"+f;if(id==="vidle")v.play().catch(()=>{})}})}
 document.getElementById("qBtn").addEventListener("click",()=>setQ(Q==="H"?"M":Q==="M"?"L":"H"));setQ(Q);
-document.getElementById("bgmSel").addEventListener("change",e=>{BGMK=e.target.value;try{localStorage.setItem("toraRush.bgm",BGMK)}catch(_){}bgmBuf();if(running&&bgmLSt==="on"&&!(plan&&plan.vocal)){bgmLoop("off");bgmLoop("on")}});
+/* 12/7 じぇい「切り替えても即時で変わらない」：曲を読み込み終わるのを待ってすぐ切り替える。RUSH中は鳴っているBGMをその場で差し替え、
+   待機画面（タイトルBGM中）は選んだ曲を12秒だけ試聴して、タイトルBGMに戻す */
+let bgmPrevT=0;
+document.getElementById("bgmSel").addEventListener("change",e=>{BGMK=e.target.value;try{localStorage.setItem("toraRush.bgm",BGMK)}catch(_){}audioUnlock();const k=BGMK;
+  const pick=()=>{if(k!==BGMK||!soundOn)return;if(running){if(plan&&plan.vocal)return;if(bgmLSt==="on"){bgmLoop("off");bgmLoop("on")}if(bgmWant&&!bgmIdlOn&&live.bgm&&live.bgm.length)bgm(true,bgmLoudLast)}
+    else{clearTimeout(bgmPrevT);bgmPrev=Date.now()+12000;idleBgm=false;bgm(true,true,false);bgmPrevT=setTimeout(()=>{bgmPrev=0;if(!running){stopSfx("bgm");idleBgm=false;idleBgmStart()}},12000)}};
+  const w=(n=0)=>{if(buf[k])pick();else if(!BGMMISS.has(k)&&n<100){loadAud(k);setTimeout(()=>w(n+1),150)}};w()});
 /* 12/7 U11：筐体エフェクト（Aori_effect.mov）。iPhoneのSafariは透過動画を再生できないので、色（上半分）と透過（下半分）を縦に並べたmp4をWebGLで合成する。完成映像（1080×1920）と同じく、映像の上端から筐体の下端までにかぶせる */
 const FXA={v:null,gl:null,tex:null,on:false};
 function fxAoriInit(){if(FXA.gl!==null)return!!FXA.gl;const c=$("fxAori");let gl=null;try{gl=c.getContext("webgl",{premultipliedAlpha:false,alpha:true})}catch(_){}FXA.gl=gl||false;if(!gl)return false;
@@ -755,7 +762,7 @@ function loadSpd(sp){if(!AC||sp>=4)return;[1.5,2].forEach(x=>{if(x!==sp)RCLIPS0.
   if(sp===1)return;[...audNeed].filter(n=>RCLIPS0.includes(n)).forEach(n=>loadAud(n+"@"+sp))} // 倍速用の音声は、その速度が選ばれた時に、このプレイで使う分だけ読み込む
 // 12/5：音はそのプレイで使う分だけ読み込む（iPhoneのメモリ対策。全部読むと音だけで約125MB使っていた）。旧い個別効果音（今の演出では未使用）は読み込まない
 const AUD_BASE=["bgm_loop","bgm_idle","r_intro","r_miss"];let audNeed=new Set(AUD_BASE);const audBusy={};
-function loadAud(n){if(!AC||buf[n]||audBusy[n])return;audBusy[n]=1;fetch(`se/${n}.mp3?v=1207b`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{const base=n.split("@")[0];if(!audNeed.has(base))return;if(n.includes("@")&&+n.split("@")[1]!==SPD)return;buf[n]=b;if(n==="bgm_loop")buf.bgm=b;if(/^bgm_(8bit|brass|vocal)$/.test(n))bgmSelPaint();try{if(running&&clipName===base&&!clipFit&&n===base+"@"+SPD)clipAudio(clipName,els[cur].currentTime-PR(els[cur]))}catch(_){}}).catch(()=>{if(/^bgm_(8bit|brass|vocal)$/.test(n)){BGMMISS.add(n);bgmSelPaint()}}).finally(()=>{audBusy[n]=0})}
+function loadAud(n){if(!AC||buf[n]||audBusy[n])return;audBusy[n]=1;fetch(`se/${n}.mp3?v=1207b`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{const base=n.split("@")[0];if(!audNeed.has(base)&&!base.startsWith("bgm_"))return; /* BGMはプレイごとの読み込みリストに関係なく残す */if(n.includes("@")&&+n.split("@")[1]!==SPD)return;buf[n]=b;if(n==="bgm_loop")buf.bgm=b;if(/^bgm_(8bit|brass|vocal)$/.test(n))bgmSelPaint();try{if(running&&clipName===base&&!clipFit&&n===base+"@"+SPD)clipAudio(clipName,els[cur].currentTime-PR(els[cur]))}catch(_){}}).catch(()=>{if(/^bgm_(8bit|brass|vocal)$/.test(n)){BGMMISS.add(n);bgmSelPaint()}}).finally(()=>{audBusy[n]=0})}
 function needAudio(list){audNeed=new Set([...AUD_BASE,...list]);RCLIPS0.forEach(n=>{if(!audNeed.has(n)){delete buf[n];delete buf[n+"@1.5"];delete buf[n+"@2"]}});audNeed.forEach(loadAud);loadSpd(SPD)}
 let AC=null,buf={},live={},soundOn=true;
 // 音はページを開いた時点で全部読み込む（STARTを押してから読み込むと、最初のプチュンなどが間に合わず鳴らなかった）
@@ -824,7 +831,7 @@ function sfx(n,vol=1){if(!soundOn||!AC||!buf[n]||SPD>=4)return;if(SPD>=4){if(FAS
 function stopSfx(n){(live[n]||[]).forEach(s=>{try{s.stop()}catch(_){}});live[n]=[]}
 function stopAll(){Object.keys(live).forEach(stopSfx)}
 let bgmWant=false;
-let bgmIdlOn=false;const idlePlaying=()=>bgmIdlOn&&!!(live.bgm&&live.bgm.length);function bgm(on,loud,idl){bgmWant=on;bgmIdlOn=false;stopSfx("bgm");/* 読み込み前なら、読み込み完了時に鳴らす */const B=idl?buf.bgm_idle:buf.bgm;if(!on||!soundOn||SPD>=4||!AC||!B)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=idl?.38:loud?1.0:.38; /* 押せ待ち：参考動画の中のBGMと同じ大きさ（実測 約-20dB＝このファイルの等倍） */s.buffer=B;s.loop=true;s.connect(g).connect(master());s.start(0,loud?(bgmPos%B.duration):0);bgmT0=AC.currentTime-(loud?bgmPos:0);live.bgm=[s];bgmIdlOn=!!idl} // loud＝押せ待ち用：動画の音（BGM込み）と同じくらいの大きさで、前回の続きから流す
+let bgmIdlOn=false,bgmPrev=0,bgmLoudLast=false;const idlePlaying=()=>(bgmIdlOn||Date.now()<bgmPrev)&&!!(live.bgm&&live.bgm.length);function bgm(on,loud,idl){bgmWant=on;bgmIdlOn=false;bgmLoudLast=!!loud;stopSfx("bgm");/* 読み込み前なら、読み込み完了時に鳴らす */const B=idl?buf.bgm_idle:bgmBuf(); /* 12/7：押せ待ちのBGMも選んだ曲にする */if(!on||!soundOn||SPD>=4||!AC||!B)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=idl?.38:loud?1.0:.38; /* 押せ待ち：参考動画の中のBGMと同じ大きさ（実測 約-20dB＝このファイルの等倍） */s.buffer=B;s.loop=true;s.connect(g).connect(master());s.start(0,loud?(bgmPos%B.duration):0);bgmT0=AC.currentTime-(loud?bgmPos:0);live.bgm=[s];bgmIdlOn=!!idl} // loud＝押せ待ち用：動画の音（BGM込み）と同じくらいの大きさで、前回の続きから流す
 let bgmPos=0,bgmT0=0;
 /* =============== player =============== */
 const CLIP={miss:{f:"miss",flash:1.65,miss:true},green:{f:"win_green",flash:1.70},red:{f:"win_red",flash:1.60},gold:{f:"win_gold",flash:1.70},rainbow:{f:"win_rainbow",flash:1.70}}; // 本番映像 No.09（11/22受領）から切り出し
@@ -1172,7 +1179,10 @@ function renderRates(){if(!RATES.find(x=>x.r===rate))rate=(RATES[0]||{r:5000}).r
   $("rateBtns").innerHTML=RATES.map(x=>{const L=rateLabel(x);return`<button class="rrow" type="button" data-r="${x.r}"><span class="rd"></span><span class="am">${L.amt}<small>${L.unit}</small></span><span class="ct">${L.cnt}</span></button>`}).join("");
   $("rateSel").innerHTML=RATES.map(x=>{const L=rateLabel(x);return`<option value="${x.r}">${L.amt} coin${L.cnt?`（${L.cnt}）`:""}</option>`}).join("")}
 renderRates();
-function paintRate(){$("rateBtns").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",+b.dataset.r===rate);b.disabled=running});
+/* 12/7 じぇい「レートの桁が大きいとはみ出す」：金額が枠に収まるまで文字を小さくする（100万で7桁＋coin） */
+function fitRate(){const rv=document.querySelector("#rsel .rv"),r2=document.querySelector("#rsel .r2"),b=$("rsAmt");if(!rv||!r2||!b)return;b.style.fontSize="";const W=rv.clientWidth-6;if(!W)return;let f=parseFloat(getComputedStyle(b).fontSize)||19;for(let i=0;i<12&&r2.scrollWidth>W&&f>10;i++){f-=1;b.style.fontSize=f+"px"}}
+addEventListener("resize",()=>requestAnimationFrame(fitRate));
+function paintRate(){requestAnimationFrame(fitRate);$("rateBtns").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",+b.dataset.r===rate);b.disabled=running});
   const x=RATES.find(v=>v.r===rate)||RATES[0],L=rateLabel(x);$("rsLab").textContent=L.lab;$("rsCnt").textContent=L.cnt;$("rsAmt").textContent=L.amt;$("rateSel").value=String(x.r);$("rateSel").disabled=running;$("rsel").classList.toggle("dis",running);{const i=RATES.findIndex(v=>v.r===x.r);$("rDn").disabled=running||i<=0;$("rUp").disabled=running||i>=RATES.length-1}
   $("rnote").innerHTML=`還元率 ${(tStat(x.t).ret*100).toFixed(1)}%<br><span>BOX全体の設計値です</span>`;try{renderInfoP()}catch(_){}}
 function setRate(r){if(running||r===rate)return;rate=r;try{sessionStorage.setItem(RKEY(),String(r))}catch(_){}paintRate();plan=null;$("drawOut").textContent="レートを変えました。";idle();fillMulSel()}
