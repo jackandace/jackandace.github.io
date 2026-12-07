@@ -1,0 +1,377 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【TORA】虎拳ATTACK v11 リニューアル仕様（v10→v11の変更点）</title><style>body{font:15px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#1d1d1f;max-width:960px;margin:0 auto;padding:32px 20px 80px;background:#fff}
+h1{font-size:24px;border-bottom:3px solid #b31b1b;padding-bottom:8px}h2{font-size:19px;margin-top:40px;border-left:6px solid #b31b1b;padding-left:10px}h3{font-size:16px;margin-top:26px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}th,td{border:1px solid #d8d8dc;padding:6px 8px;vertical-align:top;text-align:left}th{background:#f4f1ee}
+code{background:#f3f3f5;padding:1px 5px;border-radius:4px;font-size:12.5px}a{color:#0b57d0;word-break:break-all}hr{border:0;border-top:1px solid #e3e3e6;margin:30px 0}
+li{margin:3px 0}li.todo{list-style:none;margin-left:-18px}
+@media print{body{padding:0;font-size:12.5px}h2{break-after:avoid}table,tr{break-inside:avoid}}</style></head><body><h1>【TORA】虎拳ATTACK v11 リニューアル仕様（v10 → v11 の変更点）</h1>
+<p>2026-12-07 作成　／　前回の依頼：KAN-811（v10・12/1）　／　依頼先：睦宮さん</p>
+<h2>0. この依頼について</h2>
+<ul>
+<li>KAN-811（v10）でstgに作っていただいたRUSHを、<strong>v11の仕様に作り替える</strong>依頼です。</li>
+<li>12/1〜12/7にLINEで大量の指摘があり、<strong>管理画面の作り・抽選の細かいルール・フロントのUI・演出・素材が、かなり変わっています</strong>。本書は「v10から何が変わったか」だけをまとめたものです。v10の要件定義書のうち、本書に書いていない部分はそのまま有効です。</li>
+<li><strong>完成の基準は、これまでと同じく「v11プロトと同じ動き・同じ結果」</strong>です。迷ったらプロトの動きを正としてください。</li>
+<li><strong>最後に細かなUI修正が残っています</strong>（ヘッダー・累計SCORE枠・フォント・ロゴなど。入江さんから一覧が出る予定）。それとは別に、ボタンの効果音とリール画像（新しい配列）が素材待ちです。どれも見た目と素材の差し替えなので、<strong>ロジックと画面の骨組みを先に進めて</strong>、届き次第差し替える形でお願いします（6章）。</li>
+</ul>
+<h3>確認先</h3>
+<table>
+<thead>
+<tr>
+<th>何</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>プロト（プレイ画面）</td>
+<td><a href="https://jackandace.github.io/torecacorp/tora-rush-v11/index.html#play">https://jackandace.github.io/torecacorp/tora-rush-v11/index.html#play</a></td>
+</tr>
+<tr>
+<td>フロント（一覧 → 確認 → プレイ）</td>
+<td><a href="https://jackandace.github.io/torecacorp/tora-rush-v11/front.html">https://jackandace.github.io/torecacorp/tora-rush-v11/front.html</a></td>
+</tr>
+<tr>
+<td>管理画面モック（v11 簡単版）</td>
+<td><a href="https://jackandace.github.io/torecacorp/tora-rush-v11/admin.html">https://jackandace.github.io/torecacorp/tora-rush-v11/admin.html</a></td>
+</tr>
+<tr>
+<td>本書（Web版）</td>
+<td><a href="https://jackandace.github.io/torecacorp/tora-rush-v11/renewal.html">https://jackandace.github.io/torecacorp/tora-rush-v11/renewal.html</a></td>
+</tr>
+<tr>
+<td>変更前後の画面一覧（LINE指摘ごとの前・後の画面）</td>
+<td><a href="https://claude.ai/artifact/FkT6p7jGBFGmSgvhb2E3zx">https://claude.ai/artifact/FkT6p7jGBFGmSgvhb2E3zx</a></td>
+</tr>
+<tr>
+<td>v10の要件定義書（変わっていない部分はこちら）</td>
+<td><a href="https://jackandace.github.io/torecacorp/tora-rush-v10/req.html">https://jackandace.github.io/torecacorp/tora-rush-v10/req.html</a></td>
+</tr>
+</tbody>
+</table>
+<p>※ URLの末尾に <code>?cu=100</code> を付けると、チャンスアップが必ず出ます（確認用）。</p>
+<hr />
+<h2>1. 大きく変わった点（まずここだけ）</h2>
+<ol>
+<li><strong>管理画面を「簡単版」に作り直した</strong>：レート別のS〜D賞登録 → <strong>①レート設定 ②景品（SCORE帯） ③キリ番 ④S賞の確認</strong> の4ステップに。景品はSCORE帯（from〜to）と在庫で持ち、レートをまたいで使い回す。</li>
+<li><strong>ランクは景品ではなく「当たった口」で決める</strong>：S＝そのレートの最大倍率の口、A＝最大の1/2以上、B＝1/5以上、C＝×1以上、D＝×1未満（口がある段だけ詰めて振る）。<strong>演出の色（TOTAL映像・リザルト・おりゃぁ復活）もこのランクで決める</strong>（S虹／A金／B赤／C・D緑）。</li>
+<li><strong>最低保証は1連</strong>（v10は3連）。さらに<strong>管理画面①でRUSHごとに選べる</strong>（レート×0.1〜×1.0）。</li>
+<li><strong>払い出しは「必ず何かの景品」</strong>：ポイントだけの付与はしない。帯のすき間・在庫切れは汎用の「何かのカード」。</li>
+<li><strong>操作部・メニューを作り直した</strong>：左にレバー（START／レバーを叩け！）、右にレート、下段に高速⚡とオート↻（文字なし）。ガイド・商品一覧・音量・画質・BGMは右上☰メニュー。PCもスマホと同じ縦長UI。STARTに購入確認を追加。</li>
+<li><strong>演出の追加</strong>：チャンスアップ（虎の赤目・白7テンパイ）、おりゃぁ復活（緑・赤・金）、筐体エフェクト、7揃いのフラッシュ、画質3段階、BGM選択（デフォルト＋4曲）とボーカル版。</li>
+<li><strong>一撃ボタン・4倍速・バイブ・フリーズ演出（どっくん）は削除</strong>。</li>
+</ol>
+<hr />
+<h2>2. 管理画面（v11 簡単版）</h2>
+<p>プロト：admin.html（画面）／state.js（生成・払い出しのロジック）</p>
+<h3>2-1. メニュー構成</h3>
+<table>
+<thead>
+<tr>
+<th>メニュー</th>
+<th>中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>オリパ一覧</td>
+<td>RUSHオリパの一覧・新規作成（新規作成時は共通景品の「初期景品」が入る）</td>
+</tr>
+<tr>
+<td>オリパ編集</td>
+<td>①レート設定 ②景品 ③キリ番 ④S賞の確認 → 保存</td>
+</tr>
+<tr>
+<td>共通景品</td>
+<td>①補完カード（SCORE帯ごと） ②初期景品（<strong>レート別 S〜D</strong>）</td>
+</tr>
+<tr>
+<td>BOXモニター</td>
+<td>レートごとのBOXの残り・周回、日別収支（JST 0時締め・CSV）</td>
+</tr>
+<tr>
+<td>当選履歴</td>
+<td>抽選と受け取り（発送／pt交換）の履歴</td>
+</tr>
+<tr>
+<td>シナリオ</td>
+<td>7の出方10種の出やすさ、チャンスアップ・復活の割合</td>
+</tr>
+<tr>
+<td>表示設定</td>
+<td>注意書きの文言、目玉景品の在庫表示スイッチ（初期：表示しない・弁護士確認待ち）</td>
+</tr>
+</tbody>
+</table>
+<h3>2-2. オリパ編集 ① レート設定</h3>
+<ul>
+<li>入力するのは <strong>口数・最大倍率・還元率</strong> の3つだけ。中身（倍率の並び）は自動で作る。できあがりの還元率と平均連チャン数（目安）をその場で表示。</li>
+<li><strong>最大倍率のプリセット</strong>（ボタンで全レートに一括反映 → その後レートごとに変更可）：マイルド ×10/×5/×3、<strong>普通 ×30/×10/×5（初期）</strong>、粗め ×50/×20/×10、極み ×100/×30/×20（〜5万／10万〜30万／50万〜のレート帯ごと）。</li>
+<li><strong>最低保証</strong>（新規・12/7）：RUSHごとに レート×0.1（初期・最低1連）／×0.2／×0.3／×0.5／×1.0 から選ぶ。どのレートも、これより低い口は作らない。景品・キリ番のptがこれ未満だとNG。プロト：<code>state.js</code> の <code>um()</code>・<code>gen()</code>・<code>regCheck()</code>。</li>
+<li><strong>全レート一括</strong>（新規・12/7）：還元率・口数・最大倍率を、販売中の全レートに同じ値で入れるボタン。運営は還元率を全レート固定で考えているため。入れた後もレートごとに変更できる。</li>
+<li><strong>還元率の上限は設けない</strong>（v10プロトにあった102%上限は撤去）。</li>
+<li>販売ON/OFF・再販・再販予約は v10 と同じ。</li>
+</ul>
+<h3>2-3. オリパ編集 ② 景品（このRUSHで出すカード）</h3>
+<ul>
+<li>景品は <strong>カード名・SCORE帯（from〜to pt）・在庫（空欄＝無制限）・画像</strong> で持つ。当たったSCOREが帯に入ると、<strong>上の行から順に、在庫のある景品を優先</strong>して出す。</li>
+<li>共通景品の「初期景品（レート別 S〜D）」から入った景品は、<strong>そのレート専用</strong>（<code>p.r</code>＝レート）。そのレートでしか出ない。SCORE帯はそのRUSHの最大倍率・最低保証から自動で決まり、最大倍率を変えると帯もついてくる（帯を手で直したら固定）。</li>
+<li>画面には「SCOREの目安」表（どのSCOREの口がいくつあるか）と、各景品の「出る口」の数を表示。</li>
+<li>「初期景品を読み込む」ボタン：共通景品の初期景品のうち、まだ入っていないものを足す。</li>
+</ul>
+<h3>2-4. ③ キリ番 ／ ④ S賞の確認</h3>
+<ul>
+<li>キリ番はレートごとに「何番目・どの景品（②から選ぶ）・交換pt」。見た目は他の景品と同じで、出る位置だけが決まっている。</li>
+<li><strong>キリ番に使う景品の在庫は、キリ番が出るまで通常の口では出さない（取り置き）</strong>。プロト：<code>kiriHeld()</code>。</li>
+<li>④で各レートのS賞（最大倍率の口で出る景品）を、販売前に一覧で確認できる。</li>
+</ul>
+<h3>2-5. 共通景品</h3>
+<ul>
+<li>① 補完カード：SCORE帯ごとに「何かのR／AR／SR／SAR／PSA」など。帯ごとに複数候補（優先順・在庫）。帯のすき間があると警告を出す。</li>
+<li>② <strong>初期景品（レート別 S〜D）</strong>（12/7 変更）：レートのタブを切り替えて、S〜D賞ごとにカード名・在庫を登録。RUSHを新規作成すると、そのレート専用の景品として②に入る。プロト：<code>state.js</code> の <code>defInitR()</code>・<code>fromInitR()</code>・<code>rankBand()</code>。</li>
+<li><strong>補完カード（何かのR／AR など）は、本番ではいつものガチャと同じカードDBに登録して参照</strong>してください（12/7 じぇい決定）。</li>
+</ul>
+<h3>2-6. 払い出しのルール（必須条件・12/5 確定）</h3>
+<ol>
+<li>SCOREに対応した登録景品が出る（レート専用の景品は、そのレートの時だけ）</li>
+<li>キリ番は指定した位置で出る</li>
+<li>対象のSCOREでは、登録景品が補完カードより優先</li>
+<li>それ以外は必ず何かの景品で補完する（ポイントだけの付与にしない。帯のすき間・在庫切れは汎用の「何かのカード」）</li>
+</ol>
+<ul>
+<li>景品の価値＝SCOREとみなし、還元率は口のSCOREの配分で合わせる。</li>
+<li>pt交換を選ばれても在庫は戻さない（完売まで進行）。</li>
+</ul>
+<hr />
+<h2>3. 抽選・ゲームのルール（v10からの変更）</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>v10</th>
+<th>v11</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最低保証</td>
+<td>最低3連（レート×0.3）</td>
+<td><strong>最低1連（レート×0.1）が初期値。RUSHごとに×0.1〜×1.0から選べる</strong></td>
+</tr>
+<tr>
+<td>最大ゲーム数</td>
+<td>20ゲーム</td>
+<td><strong>60ゲーム</strong>（プロト <code>GMAX=60</code>）。最大倍率×100でも7の並びが作れるように</td>
+</tr>
+<tr>
+<td>ランク（S〜D）</td>
+<td>景品に固定ランク</td>
+<td><strong>当たった口で決める</strong>（2章・<code>slotRank()</code>・<code>rankMap()</code>）。画面の表記・リザルト・演出の色がすべてこれに従う</td>
+</tr>
+<tr>
+<td>演出の色</td>
+<td>倍率の固定値（×10虹・×5金・×2赤）</td>
+<td><strong>ランクで決める：S虹・A金・B赤・C/D緑</strong>（12/7 入江さん指摘。例：100万レート最大×5で500万はS＝虹）</td>
+</tr>
+<tr>
+<td>継続率の表記</td>
+<td>平均継続率</td>
+<td><strong>「平均連チャン数（10万回シミュレーション）」に変更</strong>。継続率は出さない（12/7 ゆうぽん案で一旦）。BOXの口を口数の重みで10万回引いて平均を出す（プロト <code>sim100k()</code>）</td>
+</tr>
+<tr>
+<td>一撃</td>
+<td>あり</td>
+<td><strong>削除</strong></td>
+</tr>
+<tr>
+<td>速度</td>
+<td>×1／×1.5／×2／×4</td>
+<td><strong>×1／×1.5／×2</strong>（4倍速は削除）</td>
+</tr>
+<tr>
+<td>バイブ</td>
+<td>ON/OFF</td>
+<td><strong>削除</strong>（iPhoneのブラウザ非対応のため）</td>
+</tr>
+<tr>
+<td>ダブル前のフリーズ</td>
+<td>25%</td>
+<td><strong>使わない</strong>（0固定）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>睦宮さんのstgで決めていただいた「最大倍率×31まで」について</strong>：v11は最大60ゲームにしたので、プリセットの粗め（×50）・極み（×100）まで作れます。上限をどうするか、実装の都合とあわせてご相談させてください。</li>
+<li>チャンスアップ（演出のみ。結果には影響しない）<ul>
+<li>最終倍率×3〜5未満：虎の赤目（25%）／×5〜10未満：白7テンパイ＋ボイス「見せてやる、虎拳の神髄を」（25%）／×10以上：両方（25%）。紫7テンパイは常に「よくやった！」。</li>
+<li>継続時のリール音違和感10%・文字違和感10%（管理画面のシナリオで変更可）。</li>
+<li>発生割合25%は今はプロトの固定値（<code>STATE.cuP</code>）。条件は入江さん案（最大倍率の50〜100%）との比較が判断待ち（J1）なので、<strong>値と条件は設定で変えられる作り</strong>にしてください。</li>
+</ul>
+</li>
+<li>復活（演出のみ）：2ゲーム目以降、復活10%（管理画面）。そのうち<strong>まだまだぁ！復活が25%（<code>STATE.revMadaP</code>・仮）、残りはおりゃぁ～！復活</strong>。おりゃぁ復活の色は、直前までのSCOREのランク（S・Aは金、Bは赤、C・Dは緑。虹の復活映像は無い）。</li>
+</ul>
+<hr />
+<h2>4. フロント（プレイ画面）</h2>
+<h3>4-1. 画面・操作</h3>
+<ul>
+<li><strong>PCもスマホと同じUI</strong>（PCは中央に縦長で表示、左右は背景）。</li>
+<li>操作部：<strong>左にレバー</strong>（待機中「START 抽選する」／2連目以降の押せ待ち「レバーを叩け！」）、<strong>右にレート</strong>（−／＋）、下段の左に<strong>高速⚡</strong>（×1→×1.5→×2）、右に<strong>オート↻</strong>。高速とオートは<strong>文字なし・マークだけ</strong>。</li>
+<li><strong>右上の☰メニュー</strong>：ガイド・遊び方／商品一覧／音量・画質・BGM。</li>
+<li><strong>STARTを押した時に購入確認</strong>（新規）：「虎拳ATTACK を購入しますか？」＋購入レート＋保有→購入後の残高。「やめる」「購入して START」。コイン不足・完売・挑戦枠なしの時はその旨を出す。Escと背景タップで閉じる。</li>
+<li>レート金額は、桁が多い時（100万など）は枠に収まるよう文字を自動で小さくする。</li>
+<li>2連目以降の押せ待ちは、映像（「7を揃えてコンボを決めろ！」のシーン）のまま。<strong>「レバーを叩け！」はボタンの表記だけ</strong>で、映像の上に文字は重ねない（12/7 決定）。</li>
+<li>7が揃わず終わる回は、レバーを叩いてもリールが回らず暗転して終わる。</li>
+<li>リザルト：SCORE・7の内訳・<strong>獲得景品のカード</strong>（S〜D賞の表記）・「カードを受け取る」「ptに交換」・「もう一度見る」「閉じる」。背景色はランクの色。</li>
+<li>遊び方：還元率（設計値）と<strong>平均連チャン数（10万回シミュレーション）</strong>、7の価値、排出カード、注意書き。</li>
+<li>商品一覧：レートごとに S〜D の段で、出る景品を表示（キリ番・在庫切れ・取り置きの扱いは払い出しと同じ）。</li>
+</ul>
+<h3>4-2. 背景</h3>
+<ul>
+<li><strong>スマホ</strong>：左右の余白を、届いた静止画（<code>art/bg_sp.jpg</code>・漆黒鋼の虎爪痕）で埋める。映像のサイズは変えない。</li>
+<li><strong>PC</strong>：今は仮の柄背景のまま（PC用の背景画像は作らない＝スマホだけ実装、12/7 決定）。</li>
+</ul>
+<h3>4-3. 音（BGM）</h3>
+<ul>
+<li><strong>BGMは「デフォルト＋4曲」の5種類から選ぶ</strong>（☰メニュー・端末に保存）<ul>
+<li>デフォルト（何も選んでいない時）：待機画面＝待機BGM（<code>bgm_idle</code>）、RUSH中＝1 虎拳アタック（<code>bgm_loop</code>）</li>
+<li>1 虎拳アタック（<code>bgm_loop</code>）／2 虎拳アタック 8bit（<code>bgm_8bit</code>）／3 ブラスロック（<code>bgm_brass</code>）／4 虎拳アタック ボーカル版（<code>bgm_vocal</code>）</li>
+<li>1〜4を選ぶと、<strong>待機画面でもRUSH中でもその曲を流し続ける</strong>。選んだらその場で切り替わる。</li>
+</ul>
+</li>
+<li><strong>ボーカル版の強制再生</strong>：最終倍率×20以上の回は、1/2でボーカル版を流す（設定不可）。</li>
+<li>待機画面のBGMは、レート変更・メニュー操作・リザルトの「閉じる」で途切れない。ブラウザの制限で、最初の1タップまでは音が出せないので、最初のタップで鳴り始める。</li>
+<li><strong>音が出なくなる不具合の対策</strong>（12/7）：映像の音の読み込みが間に合わないと、そのカットが無音のまま進んでいた。0.5秒ごとに見張って、止まっていたら映像の位置から鳴らし直す（BGMも同じ）。本番でも同じ見張りを入れてください。</li>
+<li>速度を変えると音程が上がる問題は対策済み（×1.5・×2は音程を変えずに速くした音声ファイル <code>@1.5</code>・<code>@2</code> を使う）。</li>
+</ul>
+<h3>4-4. 映像・演出</h3>
+<ul>
+<li><strong>画質の高・中・低</strong>（☰メニュー、初期は中）：高＝<code>vH/</code>（1080幅）、中＝<code>vM/</code>（720幅）、低＝<code>v/</code>（540幅）。次の場面の映像から切り替わる。</li>
+<li>虎の赤目チャンスアップは、届いた差分映像（<code>r_introE_w</code>）に差し替え済み（コードで光を重ねるのはやめた）。</li>
+<li>おりゃぁ復活：届いた復活映像（<code>r_alive_green/red/gold</code>）と音声（<code>se/r_alive_*</code>）。ボイスはリザルトの「うりゃあ！」を流用。まだまだぁ復活のガタガタは、リザルトが出てしばらく後（5.9秒）から。</li>
+<li><strong>筐体エフェクト</strong>：リールの回り始めに <code>art/aori_fx.mp4</code> を筐体に重ねる（上半分が色・下半分がアルファの縦並び動画を、WebGLで合成）。プロト：<code>fxAoriInit()</code>・<code>fxAoriPlace()</code>・<code>fxAori()</code>。</li>
+<li>7が揃った瞬間にリールをフラッシュ、7揃いの瞬間に筐体が白く飛ぶ。</li>
+<li>筐体：映像の下端に上端を固定して×1.25前後に拡大、左右と下ははみ出してよい。リール窓は画面幅いっぱい、リールは3列×3段が見える。</li>
+<li>押せ待ちのコマ飛び対策：押せ待ち映像は、文字が落ち着いた後ろ側だけを繰り返し、末尾0.5秒を頭へクロスフェードした版（<code>*_w.mp4</code>・<code>*_wB.mp4</code>）。</li>
+<li>背景は全ゲーム赤（ハズレ・復活の回も）。白7ダブルの揃い音は最後まで鳴らす。新しい7揃いカットインの余韻は1.43秒。</li>
+<li>映像内の旧表記（開始画面「TORAMI BATTLE」・リザルト「TORAMI RUSH」）はそのままでよい。</li>
+</ul>
+<h3>4-5. 演出のタイミング</h3>
+<ul>
+<li>各カットの映像・音・リール動作のタイミングは、プロトの <code>build()</code> の時刻が正です。</li>
+<li>三木さん（映像担当）向けのタイミング表（ドラッグで変更→テキストでコピー）：<a href="https://claude.ai/artifact/2fjyAkduJU4WWQYa1K1Uj6">https://claude.ai/artifact/2fjyAkduJU4WWQYa1K1Uj6</a> ※12/7の変更前の時刻なので、ずれがあればプロトを正としてください。</li>
+</ul>
+<hr />
+<h2>5. 素材</h2>
+<ul>
+<li><strong>v11の素材一式で全部差し替えてください</strong>（同じファイル名でも中身を作り直したものがあります）。添付のzip、またはGitHubの <code>torecacorp/tora-rush-v11/</code> 以下と同じです。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>フォルダ</th>
+<th>中身</th>
+<th>v10からの主な変更</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vH/</code> <code>vM/</code> <code>v/</code></td>
+<td>映像（高1080幅・中720幅・低540幅、各49本）</td>
+<td><strong>vH・vMは新規</strong>（元素材から作り直し）。新規：<code>r_introE_w(B)</code>（赤目）、<code>r_alive_green/red/gold_w(B)</code>（おりゃぁ復活）、<code>r_miss0</code>。押せ待ち <code>*_w</code>・<code>*_wB</code> はループ用に加工済み</td>
+</tr>
+<tr>
+<td><code>se/</code></td>
+<td>音（81ファイル。<code>@1.5</code>・<code>@2</code> は速度別）</td>
+<td>新規：<code>bgm_8bit</code>・<code>bgm_brass</code>・<code>bgm_vocal</code>・<code>bgm_idle</code>（待機）・<code>r_alive_*</code>・<code>r_introW</code>（白7テンパイ）・<code>r_miss0</code></td>
+</tr>
+<tr>
+<td><code>art/</code></td>
+<td>画像・エフェクト</td>
+<td>新規：<code>bg_sp.jpg</code>（スマホ背景）、<code>aori_fx.mp4</code>（筐体エフェクト・色＋アルファ縦並び）</td>
+</tr>
+<tr>
+<td><code>model/</code></td>
+<td>筐体・リールの3D（OBJ）とリール画像</td>
+<td>12/3にゆうぽんさんの最新素材（3×3）に差し替え済み</td>
+</tr>
+<tr>
+<td><code>lib/</code></td>
+<td>three.js など</td>
+<td>変更なし</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>元素材（ゆうぽんさん・三木さん納品分）は zip の <code>04_元素材</code> に入れています（BGMのwav、復活映像、赤目差分、筐体エフェクトのmov、背景画像）。</li>
+</ul>
+<hr />
+<h2>6. 残っている作業（このあと差し替え・追加が入るもの）</h2>
+<h3>素材待ち・UIの仕上げ（届き次第、差し替えでお願いします）</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>内容</th>
+<th>状況</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U14</td>
+<td><strong>細かなUI修正</strong>（ヘッダー・累計SCORE枠・フォント・ロゴなど。ハイトレを参考にしてよい）</td>
+<td>入江さんから一覧が出る予定。<strong>最後にまとめて入ります</strong></td>
+</tr>
+<tr>
+<td>U3</td>
+<td>レート変更・ボタンを押した時の効果音</td>
+<td>素材待ち</td>
+</tr>
+<tr>
+<td>U12</td>
+<td>リール配列の変更（左＝白7・紫7／中＝紫7・白7／右＝紫7・白7）、初期リールを紫7の右下がりダブル揃いに</td>
+<td>リール画像待ち</td>
+</tr>
+</tbody>
+</table>
+<h3>判断待ち（決まったら連絡します。今は設定で変えられる作りにしておいてください）</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J1</td>
+<td>チャンスアップの発生条件（今：最終倍率×3/×5/×10で各25%。入江さん案：設定した最大倍率の50〜100%）</td>
+</tr>
+<tr>
+<td>J9</td>
+<td>重要事項・特商法表記・在庫数を出すかの文言（弁護士確認）</td>
+</tr>
+<tr>
+<td>J10</td>
+<td>激熱確定パターンだけBGMを変える（ボーカル版と同じ仕組みでできる）</td>
+</tr>
+<tr>
+<td>J12</td>
+<td>リールが「ぐにゃ〜」と動く細かいリール制御（保留）</td>
+</tr>
+<tr>
+<td>J15</td>
+<td>v5時点のゆうぽんさん指摘（ポージング時の風切り音・7揃い時のちらつき・中央LED）の再確認</td>
+</tr>
+</tbody>
+</table>
+<h3>別件（RUSHのリリースに合わせて出したい・仕様未定）</h3>
+<ul>
+<li>フリープレイ、Temuのようなクーポン演出。仕様が決まったら別チケットで依頼します。</li>
+</ul>
+<hr />
+<h2>7. お願いしたいこと</h2>
+<ul>
+<li class="todo">☐ 本書とv11プロトを確認し、不明点・懸念点のフィードバック（特に「最大倍率の上限（×31）」と「レート専用景品・最低保証の持ち方」）</li>
+<li class="todo">☐ 工数の見直し（v10の残り＋v11の変更分）</li>
+<li class="todo">☐ 管理画面（2章）→ 抽選・払い出し（2-6・3章）→ フロント（4章）の順でstgへ</li>
+<li class="todo">☐ 素材の全差し替え（5章）</li>
+<li class="todo">☐ 6章の素材・UI修正は、届き次第の差し替え</li>
+</ul></body></html>
