@@ -30,9 +30,9 @@ function defBase(){const base={};ALLR.forEach(r=>base[r]=[]);const add=(r,...x)=
 let PID=1;const mkP=(rank,name,from,to,stock)=>({id:"p"+Date.now().toString(36)+(PID++),rank,name,from,to,stock});
 function defInit(){return[mkP("S","リザードン SAR PSA10",250000,300000,1),mkP("A","ピカチュウ ex SAR PSA10",40000,60000,3),mkP("B","ナンジャモ SAR",9000,15000,10)]}
 function syncKiri(g){Object.keys(g.rc).forEach(r=>{g.rc[r].reg=((g.kiri||{})[r]||[]).map(k=>{const p=(g.prizes||[]).find(x=>x.id===k.pid);return p?{rank:p.rank,card:p.name,cond:"",pt:k.pt,qty:1,no:k.no,pid:p.id,img:p.img}:null}).filter(Boolean)});return g}
-function mkGacha(id,charge,init){const rc={};(charge?[5000]:ALLR).forEach(r=>{rc[r]=defRate(r)});
+function mkGacha(id,charge,init,initR){const rc={};(charge?[5000]:ALLR).forEach(r=>{rc[r]=defRate(r)});
   if(charge){rc[5000].tgt=99}
-  const prizes=(init||defInit()).map(p=>({...p,id:"p"+id+"_"+(PID++)}));const g={id,name:charge?"虎拳ATTACK GOLD":"虎拳ATTACK",charge:!!charge,pub:true,style:"通常",rc,prizes,kiri:{}};
+  const prizes=(init||defInit()).map(p=>({...p,id:"p"+id+"_"+(PID++)}));const g={id,name:charge?"虎拳ATTACK GOLD":"虎拳ATTACK",charge:!!charge,pub:true,style:"通常",rc,prizes,kiri:{}};if(initR)fromInitR(g,initR).forEach(p=>{p.id="p"+id+"_"+(PID++);prizes.push(p)});
   if(!charge&&prizes[0]&&rc[10000])g.kiri[10000]=[{no:700,pid:prizes[0].id,pt:300000}];
   return syncKiri(g)}
 // 当たったSCOREに合う景品（上から順・在庫あり）。take=true なら在庫を1つ減らす（pt交換でも戻さない）
@@ -40,7 +40,14 @@ function mkGacha(id,charge,init){const rc={};(charge?[5000]:ALLR).forEach(r=>{rc
 function kiriHeld(st,g){const h={};Object.entries((st&&st.boxes)||{}).forEach(([k,b])=>{if(k.split(":")[0]!==String(g.id)||b.status==="soldout"||!b.meta)return;for(let i=b.pos||0;i<b.meta.length;i++){const m=b.meta[i];if(m>=0&&b.regs&&b.regs[m]&&b.regs[m].pid)h[b.regs[m].pid]=(h[b.regs[m].pid]||0)+1}});
   /* 12/5夜：まだBOXが作られていないレートのキリ番も取り置きに数える（管理画面の④・商品一覧・払い出しで同じ結果にするため） */
   Object.entries(g.kiri||{}).forEach(([r,ks])=>{const b=st&&st.boxes&&st.boxes[g.id+":"+r];if(b||!g.rc[r]||!g.rc[r].on)return;(ks||[]).forEach(k=>{if(k.pid)h[k.pid]=(h[k.pid]||0)+1})});return h}
-function pickPrize(g,score,take,st){const held=kiriHeld(st,g);for(const p of (g.prizes||[])){if(p.name&&score>=p.from&&score<=p.to&&(p.stock==null||p.stock-(held[p.id]||0)>0)){if(take&&p.stock!=null)p.stock--;return p}}return null}
+/* 12/7 J3（じぇい：共通景品だけレート別S〜D）：共通景品の「初期景品」はレート×S〜Dで登録（st.initR={レート:[{rank,name,stock}]}）。
+   RUSHを作ると、そのレート専用の景品（p.r＝レート）としてRUSHの②に入る。SCORE帯はそのRUSHの最大倍率からランクの区切りで自動
+   （S＝最大倍率の口／A＝最大の1/2以上／B＝1/5以上／C＝×1以上／D＝×1未満）。p.r のある景品はそのレートでしか出ない */
+const okR=(p,r)=>p.r==null||r==null||+p.r===+r;
+function rankBand(r,max,rank,g){const U=r/10,M=r*max,up=x=>Math.ceil(x/U-1e-9)*U,lo={S:M,A:up(M/2),B:up(M/5),C:r,D:U*um(g)}[rank],hi={S:M,A:M-U,B:up(M/2)-U,C:up(M/5)-U,D:r-U}[rank];return lo!=null&&hi>=lo?[Math.round(lo),Math.round(hi)]:null}
+function defInitR(){const b=defBase(),o={};Object.keys(b).forEach(r=>{if(b[r].length)o[r]=b[r].map(x=>({rank:x.rank,name:(x.card+" "+(x.cond||"")).trim(),stock:x.qty}))});return o}
+function fromInitR(g,initR){const out=[];Object.entries(initR||{}).forEach(([r,L])=>{const c=g.rc[r];if(!c)return;(L||[]).forEach(x=>{if(!x.name)return;const bd=rankBand(+r,c.max,x.rank,g);if(!bd)return;out.push({...mkP(x.rank,x.name,bd[0],bd[1],x.stock),r:+r,auto:1,img:x.img})})});return out}
+function pickPrize(g,score,take,st,r){const held=kiriHeld(st,g);for(const p of (g.prizes||[])){if(p.name&&okR(p,r)&&score>=p.from&&score<=p.to&&(p.stock==null||p.stock-(held[p.id]||0)>0)){if(take&&p.stock!=null)p.stock--;return p}}return null}
 // 平均継続数（目安）：各口の倍率から、シナリオごとのゲーム数の範囲（プレイ画面と同じ）で見積もる
 const SCNG=[[8,12],[6,10],[5,8],[8,12],[4,6],[4,7],[6,10],[5,8],[6,10],[3,5],[4,10],[4,10]];
 function avgGames(st,g,r){const x=gen(g,r);const w=(st.scnw||[]).map((v,i)=>SCNG[i]?v:0);const sw=w.reduce((a,b)=>a+b,0)||1;let tot=0;
@@ -84,8 +91,8 @@ function normPsa(st){const P=st.psa;P.tiers=P.tiers||[];P.tiers.sort((a,b)=>a[0]
   P.tiers.forEach((t,i)=>{if(!t[2]||!t[2].length)t[2]=t[1]?[{name:t[1],stock:null,pri:1}]:[];if(t.length<4){const nx=P.tiers.slice(i+1).find(x=>x[0]>t[0]);t[3]=nx?nx[0]-1:null}});
   Object.keys(P.fixed||{}).forEach(k=>{const n=P.fixed[k],v=+k;if(n){const sk=(P.fstock||{})[k];P.tiers.push([v,n,[{name:n,stock:sk==null?null:sk,pri:1}],v])}});P.fixed={};P.fstock={};
   P.tiers.sort((a,b)=>a[0]-b[0]||((a[3]==null?Infinity:a[3])-(b[3]==null?Infinity:b[3])));P.min=tierMin(P.tiers);return st}
-function defState(){const base={},init=defInit();const gs=[mkGacha(1301,false,init),mkGacha(1302,true,init)];return{v:9,base,init,psa:{name:"何かのカード",cap:0,fixed:{},tiers:TIERS.map(r=>r.slice()),min:tierMin(TIERS),vals:[]},scnw:[10,10,10,10,10,10,10,10,10,10,0,0],revFake:0,freezeP:0,reviveP:10,revV:2,chTxt:10,chSnd:10,notice:NOTICE,showStock:false,gachas:gs,boxes:{},rounds:[],hist:[],acc:{}}}
-function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.v===9&&s.gachas&&s.base){if(s.revV!==2){s.reviveP=10;s.revV=2} /* 12/3：復活の初期値を10%に（保存済みの設定も一度だけ10%に直す。その後は管理画面の値を使う） */s.init=s.init||defInit();s.gachas.forEach(g=>{g.prizes=g.prizes||[];g.kiri=g.kiri||{}});tick(s);normPsa(s);return s}}catch(e){}return normPsa(defState())}
+function defState(){const base={},init=defInit(),initR=defInitR();const gs=[mkGacha(1301,false,init,initR),mkGacha(1302,true,init,initR)];return{v:9,base,init,initR,psa:{name:"何かのカード",cap:0,fixed:{},tiers:TIERS.map(r=>r.slice()),min:tierMin(TIERS),vals:[]},scnw:[10,10,10,10,10,10,10,10,10,10,0,0],revFake:0,freezeP:0,reviveP:10,revV:2,chTxt:10,chSnd:10,notice:NOTICE,showStock:false,gachas:gs,boxes:{},rounds:[],hist:[],acc:{}}}
+function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.v===9&&s.gachas&&s.base){if(s.revV!==2){s.reviveP=10;s.revV=2} /* 12/3：復活の初期値を10%に（保存済みの設定も一度だけ10%に直す。その後は管理画面の値を使う） */s.init=s.init||defInit();s.initR=s.initR||defInitR();s.gachas.forEach(g=>{g.prizes=g.prizes||[];g.kiri=g.kiri||{}});tick(s);normPsa(s);return s}}catch(e){}return normPsa(defState())}
 function save(s){try{localStorage.setItem(LS,JSON.stringify(s))}catch(e){}}
 function reset(){try{localStorage.removeItem(LS)}catch(e){}}
 const rates=g=>Object.keys(g.rc).map(Number).filter(r=>g.rc[r].on).sort((a,b)=>a-b);
@@ -134,9 +141,9 @@ function rankOf(g,r,score){const c=g&&g.rc&&g.rc[r];if(!c)return"";return rankMa
 function rankMin(g,r,k){const m=g.rc[r].max*r;return k==="S"?m:k==="A"?m/2:k==="B"?m/5:k==="C"?r:0}
 /* 各レートの最大賞（S）：最大倍率の口のSCOREで出る景品（登録景品 → 補完カードの順）と、S以上のキリ番 */
 function sPrizes(g,r,st){const c=g.rc[r];const v=r*c.max;const held=kiriHeld(st,g);
-  const reg=(g.prizes||[]).filter(p=>p.name&&v>=p.from&&v<=p.to).map(p=>({name:p.name,img:p.img,left:p.stock==null?null:Math.max(0,p.stock-(held[p.id]||0))}));
+  const reg=(g.prizes||[]).filter(p=>p.name&&okR(p,r)&&v>=p.from&&v<=p.to).map(p=>({name:p.name,img:p.img,left:p.stock==null?null:Math.max(0,p.stock-(held[p.id]||0))}));
   const fx=st.psa.fixed&&st.psa.fixed[v];const fill=fx?[{name:fx,fixed:true}]:tierCands(st,v).map(x=>({name:x.name,img:x.img,left:x.stock==null?null:x.stock}));
   const kiri=((g.kiri||{})[r]||[]).filter(k=>k.pt>=v&&!regCheck(r,c,{pt:k.pt,qty:1,no:k.no},g)).map(k=>{const p=(g.prizes||[]).find(x=>x.id===k.pid);return{name:p?p.name:"（未選択）",no:k.no,pt:k.pt}});
   return{v,reg,fill,kiri}}
-window.RS={um,UMINS,RANKS,slotRank,rankOf,rankMap,rankMin,sPrizes,kiriHeld,cardImg,newBox,tick,resale,status,defBase,ALLR,LS,NOTICE,STYLES,defState,load,save,reset,mkGacha,defRate,gen,regCheck,rates,allRet,allScores,psaFor,psaName,tierMin,rng,tierCands,pickFiller,tierOf,normPsa,defInit,syncKiri,pickPrize,avgGames,mkP};
+window.RS={okR,rankBand,defInitR,fromInitR,um,UMINS,RANKS,slotRank,rankOf,rankMap,rankMin,sPrizes,kiriHeld,cardImg,newBox,tick,resale,status,defBase,ALLR,LS,NOTICE,STYLES,defState,load,save,reset,mkGacha,defRate,gen,regCheck,rates,allRet,allScores,psaFor,psaName,tierMin,rng,tierCands,pickFiller,tierOf,normPsa,defInit,syncKiri,pickPrize,avgGames,mkP};
 })();

@@ -1074,7 +1074,7 @@ function itemsFor(r){const b=getBox(r),g=GACHAS[GK].g,N=b.items.length,mxU=g.rc[
   const RM=RS.rankMap(g,r);const held=RS.kiriHeld(STATE,g);
   b.items.forEach((u,i)=>{const G=grp[RS.RANKS.indexOf(RM[RS.slotRank(u,mxU)])];const sc=u*r/10;G.n++;G.min=Math.min(G.min,sc);G.max=Math.max(G.max,sc);
     const m=b.meta&&b.meta[i];if(m!=null&&m>=0&&b.regs&&b.regs[m]){const q=b.regs[m];const p0=(g.prizes||[]).find(x=>x.id===q.pid);add(G,q.card,p0&&p0.img,G.k,"キリ番")}});
-  grp.forEach(G=>{if(!G.n)return;(g.prizes||[]).forEach(p=>{if(p.name&&p.to>=G.min&&p.from<=G.max&&(p.stock==null||p.stock-(held[p.id]||0)>0))add(G,p.name,p.img,G.k,"")}); /* 在庫切れ・キリ番の取り置き分は通常の口では出ないので載せない（払い出しと同じ） */
+  grp.forEach(G=>{if(!G.n)return;(g.prizes||[]).forEach(p=>{if(p.name&&RS.okR(p,r)&&p.to>=G.min&&p.from<=G.max&&(p.stock==null||p.stock-(held[p.id]||0)>0))add(G,p.name,p.img,G.k,"")}); /* 在庫切れ・キリ番の取り置き分は通常の口では出ないので載せない（払い出しと同じ） */
     const seen=new Set();[...new Set(b.items.map(u=>u*r/10).filter(v=>v>=G.min&&v<=G.max))].forEach(v=>RS.tierCands(STATE,v).forEach(c=>{if(!seen.has(c.name)){seen.add(c.name);add(G,c.name,c.img,G.k,"")}}));
     if(!G.names.size)add(G,STATE.psa.name||"何かのカード",null,G.k,"")});
   return grp.filter(G=>G.n).map(G=>({...G,p:G.n/N*100}))}
@@ -1148,7 +1148,7 @@ function payout(score,t){
   // v11：① キリ番の口 → その景品（景品の在庫も1つ減らす）
   if(t&&t.prize){const p=t.prize;if(take&&p.pid&&G0){const q=(G0.prizes||[]).find(x=>x.id===p.pid);if(q&&q.stock>0){q.stock--;saveState()}}const q0=G0&&(G0.prizes||[]).find(x=>x.id===p.pid);return{kind:"feat",name:(p.card+" "+(p.cond||"")).trim(),card:p.card,rank:p.rank,prize:p,img:(q0&&q0.img)||p.img||null}}
   // ② このRUSHに登録した景品のうち、SCORE帯が合って在庫のあるもの（上から順）。pt交換を選ばれても在庫は戻さない
-  {const pz=G0&&RS.pickPrize(G0,score,take,STATE);if(pz){if(take)saveState();return{kind:"npsa",rank:pz.rank,v:score,card:pz.name,img:pz.img||null,name:`${pz.name}（${fmt(score)}pt）`}}}
+  {const pz=G0&&RS.pickPrize(G0,score,take,STATE,rate);if(pz){if(take)saveState();return{kind:"npsa",rank:pz.rank,v:score,card:pz.name,img:pz.img||null,name:`${pz.name}（${fmt(score)}pt）`}}}
   // ③ なければ補完カード（何かのR／AR／SAR／PSA）
   // 12/5：補完カードの帯にすき間があっても、在庫切れでも、必ず何かのカードを出す（ポイントだけの付与にはしない）
   const v=score,GEN=()=>{const nm=STATE.psa.name||"何かのカード";return{kind:"npsa",rank:"",v,card:nm,name:`${nm}（${fmt(v)}pt）`}};
@@ -1266,7 +1266,7 @@ const STAT={};let howRate=5000;
 // 目玉景品（そのレートのS賞・A賞の登録景品）を画像で。残り（在庫数）は表示設定のスイッチ次第（弁護士確認）
 function featList(r){const g=GACHAS[GK].g;if(!g||!g.rc[r])return[]; // v11：排出例＝このRUSHに登録した景品のうち、このレートで出うるSCORE帯のもの
   const lo=r*0.3,hi=r*g.rc[r].max;
-  return (g.prizes||[]).filter(p=>p.name&&p.to>=lo&&p.from<=hi).slice().sort((a,b)=>b.to-a.to).map(p=>({p:{rank:RS.rankOf(g,r,Math.min(p.to,hi)),card:p.name,cond:"",pt:p.from,img:p.img,band:p.from===p.to?fmt(p.from)+"pt":fmt(p.from)+"〜"+fmt(p.to)+"pt"},left:p.stock==null?1:p.stock}))}
+  return (g.prizes||[]).filter(p=>p.name&&RS.okR(p,r)&&p.to>=lo&&p.from<=hi).slice().sort((a,b)=>b.to-a.to).map(p=>({p:{rank:RS.rankOf(g,r,Math.min(p.to,hi)),card:p.name,cond:"",pt:p.from,img:p.img,band:p.from===p.to?fmt(p.from)+"pt":fmt(p.from)+"〜"+fmt(p.to)+"pt"},left:p.stock==null?1:p.stock}))}
 function featGrid(r,cols){const L=featList(r);if(!L.length)return`<div style="font-size:11.5px;opacity:.7">このレートの固有カードはありません（SCOREに応じた「何かのカード」が排出されます）</div>`;
   return`<div style="display:grid;grid-template-columns:repeat(${cols||3},1fr);gap:8px">${L.map(({p,left})=>`<div style="text-align:center;font-size:10.5px;line-height:1.35"><div style="position:relative"><img src="${RS.cardImg(p)}" alt="" style="width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:6px;display:block;border:1px solid rgba(255,255,255,.15)${STATE.showStock&&left===0?";filter:grayscale(1);opacity:.5":""}"><span style="position:absolute;left:4px;top:4px;background:${p.rank==="S"?"#d4a017":"#e0457b"};color:#fff;font-weight:900;font-size:10px;border-radius:4px;padding:0 5px">${p.rank}</span>${STATE.showStock?`<span style="position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;border-radius:4px;padding:0 5px">${left>0?"残り"+left:"終了"}</span>`:""}</div><div style="margin-top:3px;font-weight:700">${p.card}</div><div style="opacity:.8">${p.band||(p.cond+"・"+fmt(p.pt)+"pt")}</div></div>`).join("")}</div>`}
 function renderInfoP(){const el=$("infop");if(!el)return;const g=GACHAS[GK];
