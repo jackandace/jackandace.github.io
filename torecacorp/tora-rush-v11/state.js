@@ -10,6 +10,8 @@ const NOTICE="表示している還元率は、BOX全体（1周分）の設計�
 const STYLES={"マイルド":{cap:50,txt:"補完は×5まで。当たりが平らで荒れにくい"},"通常":{cap:100,txt:"補完は×10まで"},"荒め":{cap:200,txt:"補完は×20まで（通常と極の間）"},"極":{cap:9999,txt:"補完も最大倍率まで使う。ハズレ寄りが増え、上が厚い"}};
 const TIERU=[1,2,3,5,10,20,30,50,100,200,300,500,1000]; // 補完に使う倍率（単位：×0.1）
 const UMIN=1; // 12/5：最低1連 → レート×0.1（最低保証10%。ゆうぽんさん・入江さん）
+/* 12/7 J4：最低保証をRUSHごとに管理画面①で選べるようにする（g.umin＝レート×0.1の何倍。未設定は1＝レート×0.1） */
+const UMINS=[1,2,3,5,10];const um=g=>{const v=Math.round(+((g&&g.umin)||UMIN));return UMINS.includes(v)?v:UMIN};
 // 乱数（シード付き：シャッフルし直す＝シードを変える）
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // レートごとの初期値
@@ -45,20 +47,20 @@ function avgGames(st,g,r){const x=gen(g,r);const w=(st.scnw||[]).map((v,i)=>SCNG
   x.items.forEach(it=>{const u=it.u,gmin=Math.max(1,Math.ceil(u/20)),gmax=Math.min(20,u);let e=0;SCNG.forEach((gr,i)=>{if(!w[i])return;let m;if(gmin>gr[1])m=Math.min(gmax,gmin+4.5);else{let s=0,n=0;for(let k=gr[0];k<=gr[1];k++){s+=Math.min(Math.max(k,gmin),gmax);n++}m=s/n}e+=w[i]*m});tot+=e/sw});
   return x.items.length?tot/x.items.length:0}
 // 登録景品のチェック（A案：刻み・範囲）
-function regCheck(r,c,p){const U=r/10;if(!(p.pt>0))return"交換ptを入力";if(Math.abs(p.pt/U-Math.round(p.pt/U))>1e-9)return`${fmt(U)}pt刻みにしてください（SCOREはレート×0.1刻み）`;
-  const u=Math.round(p.pt/U);if(u<UMIN)return`最小 ${fmt(r*0.1)}pt（最低1連のため）`;if(u>c.max*10)return`最大倍率×${c.max}（${fmt(r*c.max)}pt）を超えています`;
+function regCheck(r,c,p,g){const M0=um(g);const U=r/10;if(!(p.pt>0))return"交換ptを入力";if(Math.abs(p.pt/U-Math.round(p.pt/U))>1e-9)return`${fmt(U)}pt刻みにしてください（SCOREはレート×0.1刻み）`;
+  const u=Math.round(p.pt/U);if(u<M0)return`最小 ${fmt(r*0.1*M0)}pt（最低保証 レート×${(M0/10).toFixed(1)} のため）`;if(u>c.max*10)return`最大倍率×${c.max}（${fmt(r*c.max)}pt）を超えています`;
   if(p.no&&(p.no<1||p.no>c.N))return`キリ番は1〜${fmt(c.N)}`;if(p.no&&p.qty!==1)return"キリ番の景品は個数1";return""}
 const fmt=v=>Math.round(v).toLocaleString();
 // 生成：登録景品＋補完（何かのカード）で、希望還元率に合わせた口の並び（倍率単位×0.1）を作る
-function gen(g,r){const c=g.rc[r];const R0=Math.round(c.N*10*c.tgt/100),maxU=c.max*10;const items=[],err=[];let regN=0,regU=0;
-  c.reg.forEach((p,i)=>{if(regCheck(r,c,p))return;const u=Math.round(p.pt/(r/10));for(let k=0;k<(p.qty||0);k++){items.push({u,t:"r",i});regN++;regU+=u}});
+function gen(g,r){const c=g.rc[r],M0=um(g);const R0=Math.round(c.N*10*c.tgt/100),maxU=c.max*10;const items=[],err=[];let regN=0,regU=0;
+  c.reg.forEach((p,i)=>{if(regCheck(r,c,p,g))return;const u=Math.round(p.pt/(r/10));for(let k=0;k<(p.qty||0);k++){items.push({u,t:"r",i});regN++;regU+=u}});
   let M=c.N-regN,R=R0-regU;if(M<0){err.push("登録景品の個数が口数を超えています");return{items,err,ret:0,regN,fillN:0}}
   if(c.top&&M>0&&!items.some(x=>x.u===maxU)){items.push({u:maxU,t:"f",top:1});M--;R-=maxU}
   if(M===0){return fin()}
-  if(R<UMIN*M){err.push(`希望還元率が低すぎます（登録景品だけで ${(regU/c.N/10*100).toFixed(1)}%）`);R=UMIN*M}
+  if(R<M0*M){err.push(`希望還元率が低すぎます（登録景品だけで ${(regU/c.N/10*100).toFixed(1)}%）`);R=M0*M}
   let cap=Math.min(maxU,(STYLES[c.style||g.style]||STYLES["通常"]).cap);const mu=R/M;while(cap<maxU&&mu>cap*0.6)cap=Math.min(maxU,cap*2);
   if(R>maxU*M){err.push("希望還元率が高すぎます（最大倍率の範囲で作れません）");R=maxU*M}
-  const T=TIERU.filter(u=>u<=cap);if(!T.includes(cap))T.push(cap);
+  const T=TIERU.filter(u=>u<=cap&&u>=M0);if(!T.includes(cap))T.push(cap);
   // 重み w=u^-a の a を、平均がmuになるように二分探索
   const mean=a=>{let sw=0,su=0;T.forEach(u=>{const w=Math.pow(u,-a);sw+=w;su+=w*u});return su/sw};
   let lo=-4,hi=8;for(let k=0;k<60;k++){const m=(lo+hi)/2;if(mean(m)>mu)lo=m;else hi=m}
@@ -71,7 +73,7 @@ function gen(g,r){const c=g.rc[r];const R0=Math.round(c.N*10*c.tgt/100),maxU=c.m
   while(diff!==0&&guard++<20000){const j=Math.floor(rnd()*fil.length),u=fil[j],ti=T.indexOf(u);
     if(diff>0){const nu=ti>=0&&ti<T.length-1?T[ti+1]:null;if(nu&&nu-u<=diff){fil[j]=nu;diff-=nu-u;continue}}
     else{const nu=ti>0?T[ti-1]:null;if(nu&&u-nu<=-diff){fil[j]=nu;diff+=u-nu;continue}}
-    if(guard>3000){const k=fil.findIndex(x=>x+diff>=UMIN&&x+diff<=cap);if(k>=0){fil[k]+=diff;diff=0}}}
+    if(guard>3000){const k=fil.findIndex(x=>x+diff>=M0&&x+diff<=cap);if(k>=0){fil[k]+=diff;diff=0}}}
   fil.forEach(u=>items.push({u,t:"f"}));return fin();
   function fin(){const tot=items.reduce((x,y)=>x+y.u,0);return{items,err,ret:tot/(c.N*10),regN,fillN:items.filter(x=>x.t==="f").length,max:Math.max(...items.map(x=>x.u))/10,tot}}}
 const TIERS=[[0,"何かのR"],[1000,"何かのAR"],[3000,"何かのSR"],[5000,"何かのSAR"],[10000,"何かのPSA"]];
@@ -134,7 +136,7 @@ function rankMin(g,r,k){const m=g.rc[r].max*r;return k==="S"?m:k==="A"?m/2:k==="
 function sPrizes(g,r,st){const c=g.rc[r];const v=r*c.max;const held=kiriHeld(st,g);
   const reg=(g.prizes||[]).filter(p=>p.name&&v>=p.from&&v<=p.to).map(p=>({name:p.name,img:p.img,left:p.stock==null?null:Math.max(0,p.stock-(held[p.id]||0))}));
   const fx=st.psa.fixed&&st.psa.fixed[v];const fill=fx?[{name:fx,fixed:true}]:tierCands(st,v).map(x=>({name:x.name,img:x.img,left:x.stock==null?null:x.stock}));
-  const kiri=((g.kiri||{})[r]||[]).filter(k=>k.pt>=v&&!regCheck(r,c,{pt:k.pt,qty:1,no:k.no})).map(k=>{const p=(g.prizes||[]).find(x=>x.id===k.pid);return{name:p?p.name:"（未選択）",no:k.no,pt:k.pt}});
+  const kiri=((g.kiri||{})[r]||[]).filter(k=>k.pt>=v&&!regCheck(r,c,{pt:k.pt,qty:1,no:k.no},g)).map(k=>{const p=(g.prizes||[]).find(x=>x.id===k.pid);return{name:p?p.name:"（未選択）",no:k.no,pt:k.pt}});
   return{v,reg,fill,kiri}}
-window.RS={RANKS,slotRank,rankOf,rankMap,rankMin,sPrizes,kiriHeld,cardImg,newBox,tick,resale,status,defBase,ALLR,LS,NOTICE,STYLES,defState,load,save,reset,mkGacha,defRate,gen,regCheck,rates,allRet,allScores,psaFor,psaName,tierMin,rng,tierCands,pickFiller,tierOf,normPsa,defInit,syncKiri,pickPrize,avgGames,mkP};
+window.RS={um,UMINS,RANKS,slotRank,rankOf,rankMap,rankMin,sPrizes,kiriHeld,cardImg,newBox,tick,resale,status,defBase,ALLR,LS,NOTICE,STYLES,defState,load,save,reset,mkGacha,defRate,gen,regCheck,rates,allRet,allScores,psaFor,psaName,tierMin,rng,tierCands,pickFiller,tierOf,normPsa,defInit,syncKiri,pickPrize,avgGames,mkP};
 })();

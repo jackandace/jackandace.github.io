@@ -142,6 +142,7 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .cb:disabled{opacity:.38;cursor:default}
 .volpop{display:none;align-items:center;gap:10px;margin-top:8px;padding:10px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid rgba(214,172,123,.4)}.volpop.on{display:flex}
 .volpop button{min-width:48px;min-height:34px;border-radius:6px;border:1px solid #d6ac7b;background:#3a3443;color:#ffe2a9;font:800 12px/1 inherit;cursor:pointer}.volpop button.off{color:#aaa;border-color:#666}
+.volpop select{flex:1 0 100%;min-height:34px;border-radius:6px;border:1px solid #d6ac7b;background:#3a3443;color:#ffe2a9;font:700 12px/1.2 inherit;padding:0 6px}
 .volpop input{flex:1;accent-color:#d6ac7b;min-width:60px}.volpop span{font:700 12px/1 ui-monospace,Menlo,monospace;color:#ffe2a9;min-width:36px;text-align:right}
 .mpanel{display:none}
 .fly{position:fixed;left:0;top:0;z-index:60;pointer-events:none;text-align:center;transform-origin:50% 50%;will-change:transform,opacity}
@@ -334,7 +335,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
     <button class="cb" type="button" id="guideBtn"><i>?</i><span>ガイド・遊び方</span></button>
     <button class="cb" type="button" id="itemsBtn2"><i>&#9636;</i><span>商品一覧</span></button>
     <button class="cb" type="button" id="volBtn"><i>&#9835;</i><span>音量・画質</span></button>
-    <div class="volpop" id="volPop"><button type="button" id="snd">ON</button><input type="range" id="volR" min="0" max="100" value="80" aria-label="音量"><span id="volPct">80%</span><button type="button" id="qBtn" title="画質">画質 中</button></div>
+    <div class="volpop" id="volPop"><button type="button" id="snd">ON</button><input type="range" id="volR" min="0" max="100" value="80" aria-label="音量"><span id="volPct">80%</span><button type="button" id="qBtn" title="画質">画質 中</button><select id="bgmSel" aria-label="BGM"></select></div>
    </div></nav></div>
  <div class="gbody">
   <div class="lp">
@@ -490,7 +491,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <div>
 <div class="card" style="margin-top:0">
 <h2>遊び方画面（ユーザー向け）のイメージ</h2>
-<p style="font-size:12.5px;margin:0">左はユーザーが見る遊び方の画面です。レートを切り替えると、<b>還元率（設計値）・平均継続率・7の価値</b>が切り替わります（最大倍率と倍率の表は非公開）。7の額はレート×0.1／0.2／1／2で固定です。注意書き（B案）を「ご注意」の先頭に出しています。</p>
+<p style="font-size:12.5px;margin:0">左はユーザーが見る遊び方の画面です。レートを切り替えると、<b>還元率（設計値）・平均連チャン数（10万回シミュレーション）・7の価値</b>が切り替わります（最大倍率と倍率の表は非公開）。7の額はレート×0.1／0.2／1／2で固定です。注意書き（B案）を「ご注意」の先頭に出しています。</p>
 </div>
 <div class="card">
 <h2>実績還元率公開ページ（イメージ）</h2>
@@ -667,6 +668,7 @@ function fade3x3(mat){mat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.r
 const QL={H:["vH","高"],M:["vM","中"],L:["v","低"]};let Q="M";try{Q=localStorage.getItem("toraRush.q")||"M";if(!QL[Q])Q="M"}catch(_){}let QDIR=QL[Q][0];
 function setQ(q){Q=q;QDIR=QL[q][0];try{localStorage.setItem("toraRush.q",q)}catch(_){}const b=document.getElementById("qBtn");if(b)b.textContent="画質 "+QL[q][1];["vidle","vpu"].forEach(id=>{const v=document.getElementById(id);if(!v)return;const f=v.getAttribute("src").split("/").pop();if(!v.getAttribute("src").startsWith(QDIR+"/")){v.src=QDIR+"/"+f;if(id==="vidle")v.play().catch(()=>{})}})}
 document.getElementById("qBtn").addEventListener("click",()=>setQ(Q==="H"?"M":Q==="M"?"L":"H"));setQ(Q);
+document.getElementById("bgmSel").addEventListener("change",e=>{BGMK=e.target.value;try{localStorage.setItem("toraRush.bgm",BGMK)}catch(_){}bgmBuf();if(running&&bgmLSt==="on"&&!(plan&&plan.vocal)){bgmLoop("off");bgmLoop("on")}});
 /* 12/7 U11：筐体エフェクト（Aori_effect.mov）。iPhoneのSafariは透過動画を再生できないので、色（上半分）と透過（下半分）を縦に並べたmp4をWebGLで合成する。完成映像（1080×1920）と同じく、映像の上端から筐体の下端までにかぶせる */
 const FXA={v:null,gl:null,tex:null,on:false};
 function fxAoriInit(){if(FXA.gl!==null)return!!FXA.gl;const c=$("fxAori");let gl=null;try{gl=c.getContext("webgl",{premultipliedAlpha:false,alpha:true})}catch(_){}FXA.gl=gl||false;if(!gl)return false;
@@ -753,7 +755,7 @@ function loadSpd(sp){if(!AC||sp>=4)return;[1.5,2].forEach(x=>{if(x!==sp)RCLIPS0.
   if(sp===1)return;[...audNeed].filter(n=>RCLIPS0.includes(n)).forEach(n=>loadAud(n+"@"+sp))} // 倍速用の音声は、その速度が選ばれた時に、このプレイで使う分だけ読み込む
 // 12/5：音はそのプレイで使う分だけ読み込む（iPhoneのメモリ対策。全部読むと音だけで約125MB使っていた）。旧い個別効果音（今の演出では未使用）は読み込まない
 const AUD_BASE=["bgm_loop","bgm_idle","r_intro","r_miss"];let audNeed=new Set(AUD_BASE);const audBusy={};
-function loadAud(n){if(!AC||buf[n]||audBusy[n])return;audBusy[n]=1;fetch(`se/${n}.mp3?v=1205d`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{const base=n.split("@")[0];if(!audNeed.has(base))return;if(n.includes("@")&&+n.split("@")[1]!==SPD)return;buf[n]=b;if(n==="bgm_loop")buf.bgm=b;try{if(running&&clipName===base&&!clipFit&&n===base+"@"+SPD)clipAudio(clipName,els[cur].currentTime-PR(els[cur]))}catch(_){}}).catch(()=>{}).finally(()=>{audBusy[n]=0})}
+function loadAud(n){if(!AC||buf[n]||audBusy[n])return;audBusy[n]=1;fetch(`se/${n}.mp3?v=1205d`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{const base=n.split("@")[0];if(!audNeed.has(base))return;if(n.includes("@")&&+n.split("@")[1]!==SPD)return;buf[n]=b;if(n==="bgm_loop")buf.bgm=b;if(/^bgm_(tk|8bit|brass|vocal)$/.test(n))bgmSelPaint();try{if(running&&clipName===base&&!clipFit&&n===base+"@"+SPD)clipAudio(clipName,els[cur].currentTime-PR(els[cur]))}catch(_){}}).catch(()=>{if(/^bgm_(tk|8bit|brass|vocal)$/.test(n)){BGMMISS.add(n);bgmSelPaint()}}).finally(()=>{audBusy[n]=0})}
 function needAudio(list){audNeed=new Set([...AUD_BASE,...list]);RCLIPS0.forEach(n=>{if(!audNeed.has(n)){delete buf[n];delete buf[n+"@1.5"];delete buf[n+"@2"]}});audNeed.forEach(loadAud);loadSpd(SPD)}
 let AC=null,buf={},live={},soundOn=true;
 // 音はページを開いた時点で全部読み込む（STARTを押してから読み込むと、最初のプチュンなどが間に合わず鳴らなかった）
@@ -799,8 +801,18 @@ let TAILS=[];function clipAudio(n,pos,keepFix){try{if(!n){TAILS.forEach(o=>{try{
   const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=b;s._g=gn;s.connect(gn).connect(master());s.start(0,off);clipT0=AC.currentTime-pos/SPD;clipFit=fit;clipSrc=s;s.onended=()=>{if(clipSrc===s)clipSrc=null}}
 // BGM（Bonus Battle Loop）：虎拳ATTACKのロゴから流し始め、押せ待ち・各ゲームを通して止めない。ハズレの暗転で止める
 let bgmL=null,bgmLPos=0,bgmLT0=0,bgmLSt="off"; // bgmLSt＝本来の状態（on／pause／off）。消音中は音だけ止めて状態は保つ
+/* 12/7 U6：RUSH中のBGMをメニューで選べる（1 虎拳アタック／2 虎拳アタック 8bit／3 ブラスロック／4 今の曲）。
+   U7：最終倍率×20以上の回は1/2でボーカル版を強制再生（設定不可）。テスト用にメニューからボーカル版も選べる。
+   曲データが届いていない（se/に無い）間は、今の曲（bgm_loop）で鳴らす */
+const BGMS=[["bgm_tk","1 虎拳アタック"],["bgm_8bit","2 虎拳アタック 8bit"],["bgm_brass","3 ブラスロック"],["bgm_loop","4 Bonus Battle Loop（今の曲）"],["bgm_vocal","ボーカル版（テスト用）"]];
+const BGMMISS=new Set();let BGMK="bgm_tk";try{const k=localStorage.getItem("toraRush.bgm");if(BGMS.some(b=>b[0]===k))BGMK=k}catch(_){}
+const bgmKey=()=>(plan&&plan.vocal)?"bgm_vocal":BGMK;
+function bgmBuf(){const k=bgmKey();if(!buf[k]&&!BGMMISS.has(k))loadAud(k);return buf[k]||buf.bgm_loop}
+BGMS.forEach(b=>audNeed.add(b[0]));
+function bgmSelPaint(){const e=document.getElementById("bgmSel");if(!e)return;e.innerHTML=BGMS.map(([k,n])=>`<option value="${k}" ${k===BGMK?"selected":""}>BGM ${n}${k!=="bgm_loop"&&!buf[k]?"（曲データ待ち・今の曲で再生）":""}</option>`).join("")}
+bgmSelPaint();setInterval(()=>{const k=bgmKey();if(AC&&!buf[k]&&!BGMMISS.has(k))loadAud(k)},1500);
 function bgmLoop(cmd){try{const stop=()=>{if(bgmL){bgmLPos=AC.currentTime-bgmLT0;try{bgmL.stop()}catch(_){}bgmL=null}};
-  const play=()=>{if(bgmL||!soundOn||SPD>=4||!AC||!buf.bgm_loop)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.0;s.buffer=buf.bgm_loop;s.loop=true;s.connect(g).connect(master());s.start(0,bgmLPos%buf.bgm_loop.duration);bgmLT0=AC.currentTime-bgmLPos;bgmL=s};
+  const play=()=>{const B=bgmBuf();if(bgmL||!soundOn||SPD>=4||!AC||!B)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.0;s.buffer=B;s.loop=true;s.connect(g).connect(master());s.start(0,bgmLPos%B.duration);bgmLT0=AC.currentTime-bgmLPos;bgmL=s};
   if(cmd==="on"){if(bgmLSt!=="on"||!bgmL){stop();bgmLPos=0;bgmLSt="on";stopSfx("bgm");play()}}
   else if(cmd==="resume"){if(bgmLSt==="pause"){bgmLSt="on";play()}}
   else if(cmd==="pause"){if(bgmLSt==="on"){stop();bgmLSt="pause"}}
@@ -1229,7 +1241,7 @@ function build(L){const {R,t,score,c,po}=L;let PM;
     po.kind==="ptonly"?`<div class="rw" style="font-size:15px"><span>ポイント</span><b>${fmt(score)}</b></div><div style="font-size:11.5px;opacity:.85">この価格帯の景品が在庫切れのため、ポイントで付与しました（発送不可）</div>`:
     `${po.kind==="feat"?`<div style="text-align:center;color:#ffd36b;font-weight:900;letter-spacing:.1em;margin-top:4px">★ ${po.rank}賞 ★</div>`:""}<div class="prize" style="font-size:15px"><span>${po.rank?po.rank+"賞 ":""}${po.name}</span><b>${fmt(score)}PT</b></div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="closebtn" style="margin:0;background:#fff;color:#111" type="button" data-pick="ship">発送する</button><button class="closebtn" style="margin:0" type="button" data-pick="coin">ポイントにする（${fmt(score)}）</button></div><div id="pickMsg" style="font-size:12px;margin-top:6px;text-align:center"></div>`);
-  plan={steps,total:0,fullTotal:c.rev&&c.rev.ok?c.rev.base:score,mul,lastTarget:steps.filter(x=>x.k==="win"&&x.clip!=="miss").pop().target,hud:()=>`SCORE ${fmt(plan.total)}`,
+  plan={vocal:mul>=20&&Math.random()<0.5,steps,total:0,fullTotal:c.rev&&c.rev.ok?c.rev.base:score,mul,lastTarget:steps.filter(x=>x.k==="win"&&x.clip!=="miss").pop().target,hud:()=>`SCORE ${fmt(plan.total)}`,
     idleText:`<b>レート ${fmt(R.r)}</b><br>SCORE ${fmt(score)}（${mulTxt(mul)}）<br>${SCN[c.si].n}・${c.games.length}ゲーム<br><span style="font-size:11px;opacity:.8">STARTで再生</span>`,
     result:()=>`<div style="text-align:center;opacity:.8">虎拳ATTACK 結果</div><div class="big">SCORE ${fmt(score)}</div>
       ${["pS","pW","wS","wW"].filter(k=>cnt[k]).map(k=>`<div class="rw"><span>${SYM[k].n}</span><span>×${cnt[k]}</span></div>`).join("")}${c.rev&&c.rev.ok?`<div class="rw" style="color:#ffd36b;font-weight:900"><span>${c.rev.type==="push"?"倍プッシュ":"輪廻転生"}</span><span>SCORE ×2</span></div>`:""}
@@ -1268,6 +1280,15 @@ let IPT=0;
 function simTable(k,r){const rows=TBL[k].rows,N=rows.reduce((a,b)=>a+b[1],0);let g=0;const d=[0,0,0,0],n=30;
   for(const [m,c] of rows){const u=Math.round(m*10);for(let i=0;i<n;i++){const G=compose(u,VALS[r],pickScn()).games.length;g+=G*c/N/n;d[G<=3?0:G<=6?1:G<=10?2:3]+=c/N/n}}
   return{avgG:g,cont:g/(g+1),dist:d}}
+/* 12/7 J7（ゆうぽんさん案で一旦実装）：「継続率」は出さず、10万回シミュレーションした平均連チャン数を出す。
+   BOXの口（倍率の表）を口数の重みで10万回引き、毎回シナリオを選んで並べた時のゲーム数の平均。画面が固まらないよう5,000回ずつ計算 */
+const SIMN=100000,SIM100={};
+function sim100k(k,r,cb){const key=k+"|"+r;if(SIM100[key]&&SIM100[key].done)return cb&&cb(SIM100[key]);if(SIM100[key]){SIM100[key].cbs.push(cb);return}
+  const o=SIM100[key]={done:false,cbs:[cb]},rows=TBL[k].rows,cum=[];let s=0;rows.forEach(x=>{s+=x[1];cum.push(s)});let i=0,g=0,mx=0;const d=[0,0,0,0];
+  const run=()=>{const end=Math.min(SIMN,i+5000);for(;i<end;i++){const x=Math.random()*s;let lo=0,hi=cum.length-1;while(lo<hi){const m=(lo+hi)>>1;if(x<cum[m])hi=m;else lo=m+1}
+      const G=compose(Math.round(rows[lo][0]*10),VALS[r],pickScn()).games.length;g+=G;if(G>mx)mx=G;d[G<=3?0:G<=6?1:G<=10?2:3]++}
+    if(i<SIMN){setTimeout(run,0);return}Object.assign(o,{done:true,avgG:g/SIMN,maxG:mx,dist:d.map(v=>v/SIMN),n:SIMN});o.cbs.forEach(f=>f&&f(o));o.cbs=[]};
+  setTimeout(run,0)}
 function calcAll(){const seen={};RATES.forEach(x=>{STAT[x.r]=seen[x.t]||(seen[x.t]=simTable(x.t,x.r))});renderHow();renderRet();renderSpecSim()}
 const NOTICE=STATE.notice||"表示している還元率は、BOX全体（1周分）の設計値です。BOXは販売開始時に全口をシャッフルしており、販売中のBOXでは上位の倍率がすでに排出されている場合があります。完売したBOXは同じ内容で自動的に再販されます。";
 function renderHow(){if(!RATES.find(x=>x.r===howRate))howRate=RATES[0].r;const V=VALS[howRate],st=STAT[howRate]||{},R=RATES.find(x=>x.r===howRate),k=R.t,ts=tStat(k),rows=TBL[k].rows;
@@ -1277,7 +1298,7 @@ function renderHow(){if(!RATES.find(x=>x.r===howRate))howRate=RATES[0].r;const V
   <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px">${RATES.map(x=>`<button type="button" data-hr="${x.r}" style="flex:1 0 18%;border:1px solid ${x.r===howRate?"#ffd36b":"#4a3f66"};background:${x.r===howRate?"#ffd36b":"transparent"};color:${x.r===howRate?"#111":"#fff"};border-radius:6px;padding:4px;font:inherit;font-size:11.5px;cursor:pointer">${man(x.r)}</button>`).join("")}</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 12px;text-align:center">
    <div style="background:#1b1530;border-radius:8px;padding:6px"><div style="font-size:10.5px;opacity:.8">還元率（設計値）</div><div style="font-size:19px;font-weight:900;color:#ffd36b">${(ts.ret*100).toFixed(1)}%</div></div>
-   <div style="background:#1b1530;border-radius:8px;padding:6px"><div style="font-size:10.5px;opacity:.8">平均継続率</div><div style="font-size:19px;font-weight:900">${st.cont!=null?(st.cont*100).toFixed(1)+"%":"…"}</div></div></div>
+   <div style="background:#1b1530;border-radius:8px;padding:6px"><div style="font-size:10.5px;opacity:.8">平均連チャン数</div><div style="font-size:19px;font-weight:900">${(()=>{const o=SIM100[k+"|"+howRate];if(o&&o.done)return o.avgG.toFixed(1)+"連";sim100k(k,howRate,()=>renderHow());return'<span style="font-size:13px;opacity:.7">計算中…</span>'})()}</div><div style="font-size:9.5px;opacity:.65">10万回シミュレーション</div></div></div>
   <div style="font-weight:800;margin-bottom:4px">7の価値（レート ${fmt(R.r)}）</div>
   ${["wW","wS","pW","pS"].map(k=>`<div class="rw" style="display:flex;justify-content:space-between;border-bottom:1px solid #2d2442;padding:4px 0"><span><span class="chip k-${k}">${SYM[k].n}</span> <span style="font-size:10.5px;opacity:.7">（レート×${{wW:2,wS:1,pW:0.2,pS:0.1}[k]}）</span></span><b>${fmt(V[k])} PT</b></div>`).join("")}
 
@@ -1291,7 +1312,7 @@ function renderHow(){if(!RATES.find(x=>x.r===howRate))howRate=RATES[0].r;const V
   <li>${STATE.psa.tiers.filter(t=>t[1]).map(t=>t[1]).join("・")}のカードの内容は当社が選定します。カードの銘柄・状態はお選びいただけません</li>
   <li>PTは当社が定める数値で、景品の市場価格を示すものではありません</li>
   ${GACHAS[GK].charge?"<li>挑戦枠はチャージ時に付与されます。付与の条件・有効期限は別途表示します</li>":""}</ul>
-  <p style="font-size:10.5px;opacity:.7;margin:8px 0 0">※平均継続率は、倍率の表と演出シナリオから算出した平均値です。各ゲームは独立した抽選ではありません。</p>`}
+  <p style="font-size:10.5px;opacity:.7;margin:8px 0 0">※平均連チャン数は、このレートのBOXを10万回シミュレーションした時の平均値です（1回ごとに結果は異なります）。各ゲームは独立した抽選ではありません。</p>`}
 $("howCard").addEventListener("click",e=>{const b=e.target.closest("[data-hr]");if(!b)return;howRate=+b.dataset.hr;renderHow()});
 // ゲーム画面の「遊び方」：画面を離れずにルール（取扱説明書）をその場で開く
 function openHow(){howRate=rate;renderHow();$("howMB").innerHTML=$("howCard").innerHTML;$("howM").classList.add("on")}
@@ -1320,7 +1341,7 @@ renderBoxMon();renderNews();
 $("infop").addEventListener("click",e=>{const b=e.target.closest("[data-ip]");if(b){IPT=+b.dataset.ip;renderInfoP()}});renderInfoP();
 /* =============== 仕様タブ：シミュレーション（その場で計算） =============== */
 function renderSpecSim(){const el=$("specSim");if(!el)return;
-  el.innerHTML=`<table class="t" style="font-size:12px;min-width:860px"><tr><th>オリパ（レート）</th><th class="n">口数</th><th class="n">還元率</th><th class="n">白7率</th><th class="n">最大</th><th class="n">平均ゲーム数</th><th class="n">平均継続率</th><th class="n">3連</th><th class="n">4〜6連</th><th class="n">7〜10連</th><th class="n">11連以上</th></tr>${RATES.map(x=>{const k=x.t,st=tStat(k),s2=simTable(k,x.r);return`<tr><td><b>${boxOf(x.r).name}</b></td><td class="n">${fmt(st.N)}</td><td class="n">${(st.ret*100).toFixed(1)}%</td><td class="n">${(st.w7*100).toFixed(0)}%</td><td class="n">${mulTxt(st.max)}</td><td class="n">${s2.avgG.toFixed(2)}</td><td class="n">${(s2.cont*100).toFixed(1)}%</td>${s2.dist.map(v=>`<td class="n">${(v*100).toFixed(1)}%</td>`).join("")}</tr>`}).join("")}</table>`}
+  el.innerHTML=`<table class="t" style="font-size:12px;min-width:860px"><tr><th>オリパ（レート）</th><th class="n">口数</th><th class="n">還元率</th><th class="n">白7率</th><th class="n">最大</th><th class="n">平均ゲーム数</th><th class="n">3連</th><th class="n">4〜6連</th><th class="n">7〜10連</th><th class="n">11連以上</th></tr>${RATES.map(x=>{const k=x.t,st=tStat(k),s2=simTable(k,x.r);return`<tr><td><b>${boxOf(x.r).name}</b></td><td class="n">${fmt(st.N)}</td><td class="n">${(st.ret*100).toFixed(1)}%</td><td class="n">${(st.w7*100).toFixed(0)}%</td><td class="n">${mulTxt(st.max)}</td><td class="n">${s2.avgG.toFixed(2)}</td>${s2.dist.map(v=>`<td class="n">${(v*100).toFixed(1)}%</td>`).join("")}</tr>`}).join("")}</table>`}
 renderHow();setTimeout(calcAll,300);
 /* =============== tabs =============== */
 function show(t){if(!["play","spec","howto","admin","est"].includes(t))t="play";document.body.classList.toggle("playmode",t==="play");
@@ -1345,7 +1366,7 @@ const WBS=[
 ["F-15","管理画面","目玉景品（ガチャごと）","目玉の実物景品（名前・画像・PT・在庫）の登録、出る組み合わせ（レート×倍率）の表示、SCOREが同じPTのとき優先払い出し・弾切れでマスタへ、遊び方への在庫つき表示","1〜1.5"],
 ["F-8","管理画面","PSA景品マスタ（全体設定）","価格帯ごとのPSA景品・代替景品の在庫と通知のしきい値。在庫が少ないときの通知","1.5〜2"],
 ["F-9","管理画面","シナリオマスタ（全体設定）","10種のシナリオの初期データと編集画面","1〜1.5"],
-["F-10","画面","遊び方画面と注意書き","レートで還元率（設計値）・平均継続率・7の価値が切り替わる遊び方（最大倍率・倍率の表は非公開）。注意書き（B案）を購入ボタンの近くと遊び方に表示","1〜1.5"],
+["F-10","画面","遊び方画面と注意書き","レートで還元率（設計値）・平均連チャン数（10万回シミュレーション）・7の価値が切り替わる遊び方（最大倍率・倍率の表は非公開）。注意書き（B案）を購入ボタンの近くと遊び方に表示","1〜1.5"],
 ["F-11","管理画面","当選履歴・発送管理の改修","レート・周・何口目・倍率・SCORE・払い出し（PSA／代替／ポイント）・発送／ポイントを記録","1〜1.5"],
 ["F-12","演出","AUTO・一撃・スピード","AUTO（押せ！の自動化）、一撃（残りを飛ばしてTOTALへ）、スピード3段階","1〜1.5"],
 ["F-13","抽選","課金チャージ限定RUSH","チャージ時の挑戦枠の付与（条件・期限・上限）、挑戦枠での0コイン購入、専用BOX、付与／消費の履歴","2〜3"],
