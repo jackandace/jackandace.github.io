@@ -683,7 +683,9 @@ const PLASMA=false; // 12/5改：コードで描いた稲妻は映像内のエ�
 const EYE=[404.5,79]; // 押せ待ち前の導入映像（540×616）での虎の目の位置
 /* 12/5夜：2連目以降は「レバーを叩け！」（映像の「7を揃えてコンボを決めろ！」の位置に重ねる。540×616の映像で x71〜491・y405〜616） */
 function placeLv(){const e=$("lvtx");if(!e||!e.classList.contains("on"))return;const v=els[cur];if(!v)return;const w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;const fit=getComputedStyle(v).objectFit;const sc=fit==="contain"?Math.min(w/540,h/616):Math.max(w/540,h/616);const vr=v.getBoundingClientRect(),pr=v.parentNode.getBoundingClientRect();const ox=vr.left-pr.left+(w-540*sc)/2,oy=vr.top-pr.top+(h-616*sc)/2;e.style.left=(ox+71*sc)+"px";e.style.top=(oy+405*sc)+"px";e.style.width=(420*sc)+"px";e.style.height=(211*sc)+"px";e.style.fontSize=(84*sc)+"px"}
-function lvTx(on){const e=$("lvtx");if(!e)return;if(on&&!e.classList.contains("on")){e.classList.add("on");placeLv()}else if(!on)e.classList.remove("on")}
+/* 12/7 じぇい：映像に「レバーを叩け！」の重ね文字は出さない（映像のまま）。ボタンの表記は残す */
+const LVTX_ON=false;
+function lvTx(on){const e=$("lvtx");if(!e)return;if(!LVTX_ON)on=false;if(on&&!e.classList.contains("on")){e.classList.add("on");placeLv()}else if(!on)e.classList.remove("on")}
 addEventListener("resize",()=>setTimeout(placeLv,50));
 function placeEye(){const e=$("reye");if(!e||!e.classList.length)return;const v=els[cur];if(!v)return;const w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;const fit=getComputedStyle(v).objectFit;const sc=fit==="contain"?Math.min(w/540,h/616):Math.max(w/540,h/616);const vr=v.getBoundingClientRect(),pr=v.parentNode.getBoundingClientRect();const ox=vr.left-pr.left+(w-540*sc)/2,oy=vr.top-pr.top+(h-616*sc)/2;e.style.left=(ox+EYE[0]*sc)+"px";e.style.top=(oy+EYE[1]*sc)+"px";const d=Math.max(26,46*sc);e.style.width=e.style.height=d+"px"}
 function reye(on){const e=$("reye");if(!e)return;e.className=on?"flare":"";if(on){placeEye();sfx("voltageup",.8)}}
