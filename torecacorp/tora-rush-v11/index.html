@@ -670,12 +670,12 @@ const QL={H:["vH","高"],M:["vM","中"],L:["v","低"]};let Q="M";try{Q=localStor
 function setQ(q){Q=q;QDIR=QL[q][0];try{localStorage.setItem("toraRush.q",q)}catch(_){}const b=document.getElementById("qBtn");if(b)b.textContent="画質 "+QL[q][1];["vidle","vpu"].forEach(id=>{const v=document.getElementById(id);if(!v)return;const f=v.getAttribute("src").split("/").pop();if(!v.getAttribute("src").startsWith(QDIR+"/")){v.src=QDIR+"/"+f;if(id==="vidle")v.play().catch(()=>{})}})}
 document.getElementById("qBtn").addEventListener("click",()=>setQ(Q==="H"?"M":Q==="M"?"L":"H"));setQ(Q);
 /* 12/7 じぇい「切り替えても即時で変わらない」：曲を読み込み終わるのを待ってすぐ切り替える。RUSH中は鳴っているBGMをその場で差し替え、
-   待機画面（タイトルBGM中）は選んだ曲を12秒だけ試聴して、タイトルBGMに戻す */
+   待機画面も選んだ曲に切り替える（デフォルトは待機BGM） */
 let bgmPrevT=0;
 document.getElementById("bgmSel").addEventListener("change",e=>{BGMK=e.target.value;try{localStorage.setItem("toraRush.bgm",BGMK)}catch(_){}audioUnlock();const k=BGMK;
   const pick=()=>{if(k!==BGMK||!soundOn)return;if(running){if(plan&&plan.vocal)return;if(bgmLSt==="on"){bgmLoop("off");bgmLoop("on")}if(bgmWant&&!bgmIdlOn&&live.bgm&&live.bgm.length)bgm(true,bgmLoudLast)}
-    else{clearTimeout(bgmPrevT);bgmPrev=Date.now()+12000;idleBgm=false;bgm(true,true,false);bgmPrevT=setTimeout(()=>{bgmPrev=0;if(!running){stopSfx("bgm");idleBgm=false;idleBgmStart()}},12000)}};
-  const w=(n=0)=>{if(buf[k])pick();else if(!BGMMISS.has(k)&&n<100){loadAud(k);setTimeout(()=>w(n+1),150)}};w()});
+    else{stopSfx("bgm");idleBgm=false;idleBgmStart()}};
+  const w=(n=0)=>{if(k==="def"||buf[k])pick();else if(!BGMMISS.has(k)&&n<100){loadAud(k);setTimeout(()=>w(n+1),150)}};w()});
 /* 12/7 U11：筐体エフェクト（Aori_effect.mov）。iPhoneのSafariは透過動画を再生できないので、色（上半分）と透過（下半分）を縦に並べたmp4をWebGLで合成する。完成映像（1080×1920）と同じく、映像の上端から筐体の下端までにかぶせる */
 const FXA={v:null,gl:null,tex:null,on:false};
 function fxAoriInit(){if(FXA.gl!==null)return!!FXA.gl;const c=$("fxAori");let gl=null;try{gl=c.getContext("webgl",{premultipliedAlpha:false,alpha:true})}catch(_){}FXA.gl=gl||false;if(!gl)return false;
@@ -777,7 +777,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=perf
 addEventListener("pageshow",()=>{if(!document.hidden)resumeAll()});addEventListener("focus",()=>{if(!document.hidden)resumeAll()});
 function audioUnlock(){audioInit();try{if(AC&&AC.state!=="running")AC.resume()}catch(_){}}
 // v10 待機画面のBGM（入江さん 12/1）：ブラウザは操作前の自動再生を止めるので、画面内の最初のタップから待機BGMを鳴らす。プチュン（演出開始）で一度止め、OPで演出用BGMに
-let idleBgm=false;function idleBgmStart(){if(running||idleBgm||!soundOn)return;audioUnlock();idleBgm=true;const go=()=>{if(buf.bgm_idle){if(!running&&idleBgm)bgm(true,false,true)}else setTimeout(go,300)};go()} // 12/5：待機画面（レート選択）はスタート画面BGMに差し替え
+let idleBgm=false;function idleBgmStart(){if(running||idleBgm||!soundOn)return;audioUnlock();idleBgm=true;const go=()=>{if(idleBuf()){if(!running&&idleBgm)bgm(true,false,true)}else setTimeout(go,300)};go()} // 12/5：待機画面（レート選択）はスタート画面BGMに差し替え
 /* 12/7 U1：ブラウザは最初の操作まで音を出せないので、画面のどこを触っても（キー操作でも）その時点から待機画面BGMを流す（今まではゲーム画面の中を触った時だけ） */
 const firstTouch=e=>{if(document.body.classList.contains("playmode")){audioUnlock();if(!running&&!idlePlaying()){idleBgm=false;idleBgmStart()}}};document.addEventListener("pointerdown",firstTouch,{passive:true,capture:true});document.addEventListener("keydown",firstTouch,{capture:true});
 /* 12/7 U2：音が出なくなる対策の見張り（0.5秒ごと）。
@@ -786,7 +786,7 @@ const firstTouch=e=>{if(document.body.classList.contains("playmode")){audioUnloc
 setInterval(()=>{try{if(!AC||document.hidden)return;if(AC.state!=="running"){AC.resume().catch(()=>{});return}if(!soundOn||SPD>=4)return;
   if(running){if(bgmLSt==="on"&&!bgmL&&buf.bgm_loop)bgmLoop("unmute");
     const n=AU(step);if(n&&!clipSrc&&!pend&&(step.k==="play"||step.k==="win")&&!step._auFix){const ve=els[cur],b=buf[SPD===1?n:n+"@"+SPD]||buf[n];if(b&&ve&&ve.classList.contains("show")){const pos=ve.currentTime-PR(ve);if(pos>0.3&&pos<(SPD===1?b.duration:b.duration*SPD)-0.5){step._auFix=true;clipAudio(n,pos,true)}}}}
-  else if(idleBgm&&!idlePlaying()&&buf.bgm_idle)bgm(true,false,true)}catch(_){}},500);
+  else if(idleBgm&&!idlePlaying()&&idleBuf())bgm(true,false,true)}catch(_){}},500);
 const SE_CORE=["puchun","v_miseteyaru","punch","reellock_t1","reellock_t2","s777","devilrush","v_attack"];
 const seReady=()=>!AC||["r_intro","bgm_loop"].every(n=>buf[n]);
 audioInit();
@@ -812,12 +812,14 @@ let bgmL=null,bgmLPos=0,bgmLT0=0,bgmLSt="off"; // bgmLSt＝本来の状態（on�
    U7：最終倍率×20以上の回は1/2でボーカル版を強制再生（設定不可）。12/7 じぇい：ボーカル版はテスト用ではなく、普通の4曲目として選べる。
    曲データが届いていない（se/に無い）間は、今の曲（bgm_loop）で鳴らす */
 /* 12/7 20:43 曲データ受領。今まで流していた bgm_loop は「虎拳ATTACK.wav」と同じ曲だったので 1 に使う */
-const BGMS=[["bgm_loop","1 虎拳アタック"],["bgm_8bit","2 虎拳アタック 8bit"],["bgm_brass","3 ブラスロック"],["bgm_vocal","4 虎拳アタック ボーカル版"]];
-const BGMMISS=new Set();let BGMK="bgm_loop";try{const k=localStorage.getItem("toraRush.bgm");if(BGMS.some(b=>b[0]===k))BGMK=k}catch(_){}
-const bgmKey=()=>(plan&&plan.vocal)?"bgm_vocal":BGMK;
+/* 12/7 21:06 じぇい：選択肢は「デフォルト＋4曲」の5種類。デフォルト＝待機画面は待機BGM・RUSHは虎拳アタック。曲を選んだら待機画面でもその曲を流し続ける */
+const BGMS=[["def","デフォルト"],["bgm_loop","1 虎拳アタック"],["bgm_8bit","2 虎拳アタック 8bit"],["bgm_brass","3 ブラスロック"],["bgm_vocal","4 虎拳アタック ボーカル版"]];
+const BGMMISS=new Set();let BGMK="def";try{const k=localStorage.getItem("toraRush.bgm");if(BGMS.some(b=>b[0]===k))BGMK=k}catch(_){}
+const bgmKey=()=>(plan&&plan.vocal)?"bgm_vocal":BGMK==="def"?"bgm_loop":BGMK;
+function idleBuf(){if(BGMK==="def")return buf.bgm_idle;if(!buf[BGMK]&&!BGMMISS.has(BGMK))loadAud(BGMK);return buf[BGMK]||(BGMMISS.has(BGMK)?buf.bgm_idle:null)}
 function bgmBuf(){const k=bgmKey();if(!buf[k]&&!BGMMISS.has(k))loadAud(k);return buf[k]||buf.bgm_loop}
-BGMS.forEach(b=>audNeed.add(b[0]));
-function bgmSelPaint(){const e=document.getElementById("bgmSel");if(!e)return;e.innerHTML=BGMS.map(([k,n])=>`<option value="${k}" ${k===BGMK?"selected":""}>BGM ${n}${k!=="bgm_loop"&&!buf[k]?"（曲待ち）":""}</option>`).join("")}
+BGMS.forEach(b=>{if(b[0]!=="def")audNeed.add(b[0])});
+function bgmSelPaint(){const e=document.getElementById("bgmSel");if(!e)return;e.innerHTML=BGMS.map(([k,n])=>`<option value="${k}" ${k===BGMK?"selected":""}>BGM ${n}</option>`).join("")}
 bgmSelPaint();setInterval(()=>{const k=bgmKey();if(AC&&!buf[k]&&!BGMMISS.has(k))loadAud(k)},1500);
 function bgmLoop(cmd){try{const stop=()=>{if(bgmL){bgmLPos=AC.currentTime-bgmLT0;try{bgmL.stop()}catch(_){}bgmL=null}};
   const play=()=>{const B=bgmBuf();if(bgmL||!soundOn||SPD>=4||!AC||!B)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.0;s.buffer=B;s.loop=true;s.connect(g).connect(master());s.start(0,bgmLPos%B.duration);bgmLT0=AC.currentTime-bgmLPos;bgmL=s};
@@ -831,7 +833,7 @@ function sfx(n,vol=1){if(!soundOn||!AC||!buf[n]||SPD>=4)return;if(SPD>=4){if(FAS
 function stopSfx(n){(live[n]||[]).forEach(s=>{try{s.stop()}catch(_){}});live[n]=[]}
 function stopAll(){Object.keys(live).forEach(stopSfx)}
 let bgmWant=false;
-let bgmIdlOn=false,bgmPrev=0,bgmLoudLast=false;const idlePlaying=()=>(bgmIdlOn||Date.now()<bgmPrev)&&!!(live.bgm&&live.bgm.length);function bgm(on,loud,idl){bgmWant=on;bgmIdlOn=false;bgmLoudLast=!!loud;stopSfx("bgm");/* 読み込み前なら、読み込み完了時に鳴らす */const B=idl?buf.bgm_idle:bgmBuf(); /* 12/7：押せ待ちのBGMも選んだ曲にする */if(!on||!soundOn||SPD>=4||!AC||!B)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=idl?.38:loud?1.0:.38; /* 押せ待ち：参考動画の中のBGMと同じ大きさ（実測 約-20dB＝このファイルの等倍） */s.buffer=B;s.loop=true;s.connect(g).connect(master());s.start(0,loud?(bgmPos%B.duration):0);bgmT0=AC.currentTime-(loud?bgmPos:0);live.bgm=[s];bgmIdlOn=!!idl} // loud＝押せ待ち用：動画の音（BGM込み）と同じくらいの大きさで、前回の続きから流す
+let bgmIdlOn=false,bgmPrev=0,bgmLoudLast=false;const idlePlaying=()=>(bgmIdlOn||Date.now()<bgmPrev)&&!!(live.bgm&&live.bgm.length);function bgm(on,loud,idl){bgmWant=on;bgmIdlOn=false;bgmLoudLast=!!loud;stopSfx("bgm");/* 読み込み前なら、読み込み完了時に鳴らす */const B=idl?idleBuf():bgmBuf(); /* 12/7：押せ待ちのBGMも選んだ曲にする */if(!on||!soundOn||SPD>=4||!AC||!B)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=idl?.38:loud?1.0:.38; /* 押せ待ち：参考動画の中のBGMと同じ大きさ（実測 約-20dB＝このファイルの等倍） */s.buffer=B;s.loop=true;s.connect(g).connect(master());s.start(0,loud?(bgmPos%B.duration):0);bgmT0=AC.currentTime-(loud?bgmPos:0);live.bgm=[s];bgmIdlOn=!!idl} // loud＝押せ待ち用：動画の音（BGM込み）と同じくらいの大きさで、前回の続きから流す
 let bgmPos=0,bgmT0=0;
 /* =============== player =============== */
 const CLIP={miss:{f:"miss",flash:1.65,miss:true},green:{f:"win_green",flash:1.70},red:{f:"win_red",flash:1.60},gold:{f:"win_gold",flash:1.70},rainbow:{f:"win_rainbow",flash:1.70}}; // 本番映像 No.09（11/22受領）から切り出し
