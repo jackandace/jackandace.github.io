@@ -56,7 +56,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bcT{font-weight:900;font-size:16px;margin-bottom:12px}.bcR{font-size:13px;opacity:.85}.bcR b{display:block;font-size:26px;letter-spacing:.02em;opacity:1;color:#ffd36b;margin-top:2px}.bcW{font-size:12.5px;margin:10px 0 16px;opacity:.85;line-height:1.6}.bcW.ng{color:#ff8a8a;opacity:1}
 .bcB{display:flex;gap:10px}.bcB button{flex:1;min-height:46px;border-radius:999px;font:800 14px/1 inherit;cursor:pointer;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff}.bcB .bcY{background:#e3343f;border-color:#e3343f}.bcB .bcY:disabled{opacity:.4;cursor:default}
 #fxAori{position:absolute;z-index:8;pointer-events:none;display:none}#fxAori.on{display:block} /* 12/7 U11：リールの回り始めに出す筐体エフェクト（三木さんの Aori_effect。透過は下半分に入れたmp4をWebGLで合成） */
-#plasma{position:absolute;left:0;top:calc(100% - 38.2% - var(--RY,0%));width:100%;height:calc(38.2%*var(--RZ,1));z-index:3;pointer-events:none;mix-blend-mode:screen}
+#plasma{opacity:.45;position:absolute;left:0;top:calc(100% - 38.2% - var(--RY,0%));width:100%;height:calc(38.2%*var(--RZ,1));z-index:3;pointer-events:none;mix-blend-mode:screen}
 #gl{position:absolute;left:0;top:calc(100% - 38.2% - var(--RY,0%));width:100%;height:calc(38.2%*var(--RZ,1));display:block;background:transparent;z-index:2}
 .hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;z-index:8;pointer-events:none;gap:6px}
 .hud b{font-size:13px}
@@ -674,7 +674,7 @@ document.getElementById("qBtn").addEventListener("click",()=>setQ(Q==="H"?"M":Q=
 let bgmPrevT=0;
 document.getElementById("bgmSel").addEventListener("change",e=>{BGMK=e.target.value;try{localStorage.setItem("toraRush.bgm",BGMK)}catch(_){}audioUnlock();const k=BGMK;
   const pick=()=>{if(k!==BGMK||!soundOn)return;if(running){if(plan&&plan.vocal)return;if(bgmLSt==="on"){bgmLoop("off");bgmLoop("on")}if(bgmWant&&!bgmIdlOn&&live.bgm&&live.bgm.length)bgm(true,bgmLoudLast)}
-    else{stopSfx("bgm");idleBgm=false;idleBgmStart()}};
+    else{if(!idlePlaying()){idleBgm=false;idleBgmStart()}}}; /* 12/8：待機画面は待機BGMのまま（選んだ曲は次のRUSHから） */
   const w=(n=0)=>{if(k==="def"||buf[k])pick();else if(!BGMMISS.has(k)&&n<100){loadAud(k);setTimeout(()=>w(n+1),150)}};w()});
 /* 12/7 U11：筐体エフェクト（Aori_effect.mov）。iPhoneのSafariは透過動画を再生できないので、色（上半分）と透過（下半分）を縦に並べたmp4をWebGLで合成する。完成映像（1080×1920）と同じく、映像の上端から筐体の下端までにかぶせる */
 const FXA={v:null,gl:null,tex:null,on:false};
@@ -736,7 +736,7 @@ function plasmaTick(t,on){const c=$("plasma");if(!c)return;if(!PL){PL=c.getConte
   if(!on){if(PLon){PL.clearRect(0,0,c.width,c.height);PLon=false}return}PLon=true;if(RM.matches){PL.clearRect(0,0,c.width,c.height);return}
   const W=c.width,H=c.height,y0=PY[0]*H,y1=PY[1]*H;PL.globalCompositeOperation="destination-out";PL.fillStyle="rgba(0,0,0,.55)";PL.fillRect(0,0,W,H);PL.globalCompositeOperation="lighter";
   if(t-PLt>45){PLt=t;PLb=[];reels.forEach((r,i)=>{if(!(r.state==="spin"||r.state==="accel"||(r.state==="stopping"&&r.w>MAXW*0.3)))return;const [a,b]=PWIN[i];const x0=a*W,x1=b*W;for(let k=0;k<2+(Math.random()<.5?1:0);k++){const pts=[];let x=x0+(x1-x0)*(0.1+0.8*Math.random());const n=9;for(let j=0;j<=n;j++){x+=(Math.random()-.5)*(x1-x0)*0.28;x=Math.max(x0,Math.min(x1,x));pts.push([x,y0+(y1-y0)*j/n])}PLb.push(pts)}})}
-  PLb.forEach(pts=>{[[10*dpr,"rgba(255,20,20,.35)"],[3*dpr,"rgba(255,70,60,.9)"],[1.2*dpr,"rgba(255,230,220,.95)"]].forEach(([lw,col])=>{PL.lineWidth=lw;PL.strokeStyle=col;PL.lineJoin="round";PL.beginPath();pts.forEach((p,j)=>j?PL.lineTo(p[0],p[1]):PL.moveTo(p[0],p[1]));PL.stroke()})});PL.globalCompositeOperation="source-over"}
+  PLb.forEach(pts=>{[[6*dpr,"rgba(255,20,20,.22)"],[2*dpr,"rgba(255,70,60,.7)"],[1*dpr,"rgba(255,230,220,.8)"]] /* 12/8 ゆうぽんさん：本家と同じくらい薄く（線を細く・全体の濃さ45%） */.forEach(([lw,col])=>{PL.lineWidth=lw;PL.strokeStyle=col;PL.lineJoin="round";PL.beginPath();pts.forEach((p,j)=>j?PL.lineTo(p[0],p[1]):PL.moveTo(p[0],p[1]));PL.stroke()})});PL.globalCompositeOperation="source-over"}
 let lastT=performance.now(),needDraw=3,idleN=0;
 function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
   if(ready){reels.forEach((r,i)=>{
@@ -775,6 +775,22 @@ let hidAt=0;function resumeAll(){try{if(AC&&AC.state!=="running")AC.resume()}cat
   else{const vi=$("vidle");if(vi&&vi.paused&&$("stage").classList.contains("idle"))vi.play().catch(()=>{})}}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=performance.now();try{if(AC&&AC.state==="running")AC.suspend()}catch(_){}}else resumeAll()});
 addEventListener("pageshow",()=>{if(!document.hidden)resumeAll()});addEventListener("focus",()=>{if(!document.hidden)resumeAll()});
+/* 12/8 ゆうぽんさん「スマホでブラウザから離れて戻ると毎回音が聞こえなくなる」：
+   iPhoneなどは、アプリ切り替え・タブ移動・画面ロックのあと、音の仕組み（AudioContext）が止まったまま（または「動いている」表示なのに無音）になり、
+   画面に触るまで再開できない。戻った時に音が出ているかを確かめ、出ていなければ「タップで音が戻ります」を出し、次のタップで音の仕組みを作り直して、
+   鳴っているはずのBGM（RUSH中の曲／待機BGM）を鳴らし直す。読み込み済みの音データはそのまま使う（読み込み直さない） */
+let audBad=false,audChk=null;
+function audToast(on){let t=document.getElementById("audTip");if(!t&&on){t=document.createElement("div");t.id="audTip";t.textContent="🔇 画面をタップすると音が戻ります";t.style.cssText="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:rgba(0,0,0,.82);color:#fff;font-size:13px;padding:8px 14px;border-radius:20px;pointer-events:none;white-space:nowrap";document.body.appendChild(t)}if(t)t.style.display=on?"block":"none"}
+function audCheck(){if(!AC||document.hidden||!soundOn)return;const c0=AC.currentTime;clearTimeout(audChk);audChk=setTimeout(()=>{if(!AC||document.hidden)return;if(AC.state!=="running"||AC.currentTime-c0<0.2){audBad=true;audToast(true)}else{audBad=false;audToast(false)}},900)}
+function audioRebuild(){try{if(bgmL){bgmLPos=AC.currentTime-bgmLT0}}catch(_){}
+  try{Object.keys(live).forEach(n=>(live[n]||[]).forEach(x=>{try{x.stop()}catch(_){}}));TAILS.forEach(o=>{try{o.stop()}catch(_){}})}catch(_){}
+  live={};TAILS=[];bgmL=null;clipSrc=null;const old=AC;AC=null;MASTER=null;try{old&&old.close&&old.close()}catch(_){}
+  audioInit();try{AC.resume()}catch(_){}try{const z=AC.createBuffer(1,1,22050),q=AC.createBufferSource();q.buffer=z;q.connect(AC.destination);q.start(0)}catch(_){}
+  if(!soundOn)return;if(running){if(step)step._auFix=false;clipFixN=0;if(bgmLSt==="on")bgmLoop("unmute");if(bgmWant&&!bgmIdlOn)bgm(true,bgmLoudLast)}else{idleBgm=false;idleBgmStart()}}
+const audTap=()=>{if(!AC||!soundOn)return;if(audBad||AC.state==="interrupted"||AC.state==="closed"){audBad=false;audToast(false);audioRebuild();audCheck();return}
+  if(AC.state!=="running"){try{AC.resume()}catch(_){}audCheck()}};
+["touchend","click","pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,audTap,{passive:true,capture:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(audCheck,300)});addEventListener("pageshow",()=>setTimeout(audCheck,300));
 function audioUnlock(){audioInit();try{if(AC&&AC.state!=="running")AC.resume()}catch(_){}}
 // v10 待機画面のBGM（入江さん 12/1）：ブラウザは操作前の自動再生を止めるので、画面内の最初のタップから待機BGMを鳴らす。プチュン（演出開始）で一度止め、OPで演出用BGMに
 let idleBgm=false;function idleBgmStart(){if(running||idleBgm||!soundOn)return;audioUnlock();idleBgm=true;const go=()=>{if(idleBuf()){if(!running&&idleBgm)bgm(true,false,true)}else setTimeout(go,300)};go()} // 12/5：待機画面（レート選択）はスタート画面BGMに差し替え
@@ -783,7 +799,7 @@ const firstTouch=e=>{if(document.body.classList.contains("playmode")){audioUnloc
 /* 12/7 U2：音が出なくなる対策の見張り（0.5秒ごと）。
    ①止まっている音の仕組み（AudioContext）を再開 ②本編BGMが「鳴っているはず」なのに鳴っていなければ鳴らし直す（読み込みが間に合わなかった時に、そのまま最後まで無音になっていた）
    ③場面の効果音が読み込み待ちで鳴らなかった時、読み込めた時点で映像の位置から鳴らす（×1では読み込み後に鳴らし直す処理が無く、その場面が無音のままだった）④待機画面BGMが消えていたら鳴らし直す */
-setInterval(()=>{try{if(!AC||document.hidden)return;if(AC.state!=="running"){AC.resume().catch(()=>{});return}if(!soundOn||SPD>=4)return;
+let audLastCT=-1,audStuck=0;setInterval(()=>{try{if(!AC||document.hidden)return;if(AC.state!=="running"){AC.resume().catch(()=>{});audLastCT=-1;return}if(AC.currentTime===audLastCT){if(++audStuck>=3&&soundOn&&!audBad){audBad=true;audToast(true)}}else audStuck=0;audLastCT=AC.currentTime;if(!soundOn||SPD>=4)return;
   if(running){if(bgmLSt==="on"&&!bgmL&&buf.bgm_loop)bgmLoop("unmute");
     const n=AU(step);if(n&&!clipSrc&&!pend&&(step.k==="play"||step.k==="win")&&!step._auFix){const ve=els[cur],b=buf[SPD===1?n:n+"@"+SPD]||buf[n];if(b&&ve&&ve.classList.contains("show")){const pos=ve.currentTime-PR(ve);if(pos>0.3&&pos<(SPD===1?b.duration:b.duration*SPD)-0.5){step._auFix=true;clipAudio(n,pos,true)}}}}
   else if(idleBgm&&!idlePlaying()&&idleBuf())bgm(true,false,true)}catch(_){}},500);
@@ -816,7 +832,8 @@ let bgmL=null,bgmLPos=0,bgmLT0=0,bgmLSt="off"; // bgmLSt＝本来の状態（on�
 const BGMS=[["def","デフォルト"],["bgm_loop","1 虎拳アタック"],["bgm_8bit","2 虎拳アタック 8bit"],["bgm_brass","3 ブラスロック"],["bgm_vocal","4 虎拳アタック ボーカル版"]];
 const BGMMISS=new Set();let BGMK="def";try{const k=localStorage.getItem("toraRush.bgm");if(BGMS.some(b=>b[0]===k))BGMK=k}catch(_){}
 const bgmKey=()=>(plan&&plan.vocal)?"bgm_vocal":BGMK==="def"?"bgm_loop":BGMK;
-function idleBuf(){if(BGMK==="def")return buf.bgm_idle;if(!buf[BGMK]&&!BGMMISS.has(BGMK))loadAud(BGMK);return buf[BGMK]||(BGMMISS.has(BGMK)?buf.bgm_idle:null)}
+/* 12/8 ゆうぽんさん：リザルト・タイトル（待機画面）は必ずデフォルトの待機BGM。選んだ曲はRUSH中だけ */
+function idleBuf(){if(BGMK!=="def"&&!buf[BGMK]&&!BGMMISS.has(BGMK))loadAud(BGMK);return buf.bgm_idle}
 function bgmBuf(){const k=bgmKey();if(!buf[k]&&!BGMMISS.has(k))loadAud(k);return buf[k]||buf.bgm_loop}
 BGMS.forEach(b=>{if(b[0]!=="def")audNeed.add(b[0])});
 function bgmSelPaint(){const e=document.getElementById("bgmSel");if(!e)return;e.innerHTML=BGMS.map(([k,n])=>`<option value="${k}" ${k===BGMK?"selected":""}>BGM ${n}</option>`).join("")}
