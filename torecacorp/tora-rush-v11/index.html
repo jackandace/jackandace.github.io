@@ -762,7 +762,7 @@ function loadSpd(sp){if(!AC||sp>=4)return;[1.5,2].forEach(x=>{if(x!==sp)RCLIPS0.
   if(sp===1)return;[...audNeed].filter(n=>RCLIPS0.includes(n)).forEach(n=>loadAud(n+"@"+sp))} // 倍速用の音声は、その速度が選ばれた時に、このプレイで使う分だけ読み込む
 // 12/5：音はそのプレイで使う分だけ読み込む（iPhoneのメモリ対策。全部読むと音だけで約125MB使っていた）。旧い個別効果音（今の演出では未使用）は読み込まない
 const AUD_BASE=["bgm_loop","bgm_idle","r_intro","r_miss"];let audNeed=new Set(AUD_BASE);const audBusy={};
-function loadAud(n){if(!AC||buf[n]||audBusy[n])return;audBusy[n]=1;fetch(`se/${n}.mp3?v=1207b`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{const base=n.split("@")[0];if(!audNeed.has(base)&&!base.startsWith("bgm_"))return; /* BGMはプレイごとの読み込みリストに関係なく残す */if(n.includes("@")&&+n.split("@")[1]!==SPD)return;buf[n]=b;if(n==="bgm_loop")buf.bgm=b;if(/^bgm_(8bit|brass|vocal)$/.test(n))bgmSelPaint();try{if(running&&clipName===base&&!clipFit&&n===base+"@"+SPD)clipAudio(clipName,els[cur].currentTime-PR(els[cur]))}catch(_){}}).catch(()=>{if(/^bgm_(8bit|brass|vocal)$/.test(n)){BGMMISS.add(n);bgmSelPaint()}}).finally(()=>{audBusy[n]=0})}
+function loadAud(n){if(!AC||buf[n]||audBusy[n])return;audBusy[n]=1;fetch(`se/${n}.mp3?v=1208a`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>AC.decodeAudioData(a,ok,ng))).then(b=>{const base=n.split("@")[0];if(!audNeed.has(base)&&!base.startsWith("bgm_"))return; /* BGMはプレイごとの読み込みリストに関係なく残す */if(n.includes("@")&&+n.split("@")[1]!==SPD)return;buf[n]=b;if(n==="bgm_loop")buf.bgm=b;if(/^bgm_(8bit|brass|vocal)$/.test(n))bgmSelPaint();try{if(running&&clipName===base&&!clipFit&&n===base+"@"+SPD)clipAudio(clipName,els[cur].currentTime-PR(els[cur]))}catch(_){}}).catch(()=>{if(/^bgm_(8bit|brass|vocal)$/.test(n)){BGMMISS.add(n);bgmSelPaint()}}).finally(()=>{audBusy[n]=0})}
 function needAudio(list){audNeed=new Set([...AUD_BASE,...list]);RCLIPS0.forEach(n=>{if(!audNeed.has(n)){delete buf[n];delete buf[n+"@1.5"];delete buf[n+"@2"]}});audNeed.forEach(loadAud);loadSpd(SPD)}
 let AC=null,buf={},live={},soundOn=true;
 // 音はページを開いた時点で全部読み込む（STARTを押してから読み込むと、最初のプチュンなどが間に合わず鳴らなかった）
@@ -811,14 +811,14 @@ let MASTER=null,VOL=.8;function master(){if(!MASTER&&AC){MASTER=AC.createGain();
 const FAST_SKIP=/^v_|^devilrush$|^jingle$|^rainbow05$|^voltageup$|^tempai$/;
 const WARM=0.9;const PRE=0.25;const PREOF={r_wait1:1.2167,r_wait1B:1.2167};const PR=el=>(el&&el._p0)||PRE; /* 12/3：押せ待ちの映像だけ頭の同じコマを1.2秒にした。前の映像が終わる1秒前から普通の速さで裏で再生しておき、iPhoneでも切り替えの瞬間に絵が動いている状態にする */ // 各映像の頭に同じコマを0.25秒入れてある（助走）。次の映像を隠したまま先に再生し始め、助走が終わった瞬間に表示を切り替える＝iPhoneでも切替で止まらない
 // 12/5：押せ待ちを、前の映像（OP・当たり・復活）の続きに入れた映像（<名前>_w／_wB）にした。RUSH落下 → 押せ待ちの所で別の映像に切り替えないので、LINEブラウザ等で裏の映像の先行再生が効かなくても止まらない
-const WN={r_intro:425,r_introE:425,r_alive_green:236,r_alive_red:236,r_alive_gold:236,r_game_green:241,r_game_red:242,r_game_gold:239,r_game_rainbow:240,r_gameT_green:241,r_gameT_red:242,r_gameT_gold:239,r_gameT_rainbow:239,r_revive_r:380}; // 元の映像のコマ数（30fps）。この後ろに押せ待ちが続く
+const WN={r_intro:425,r_introE:425,r_alive_green:225,r_alive_red:225,r_alive_gold:225,r_game_green:226,r_game_red:227,r_game_gold:224,r_game_rainbow:225,r_gameT_green:226,r_gameT_red:227,r_gameT_gold:224,r_gameT_rainbow:224,r_revive_r:369}; /* 12/8：回転→ガガガを短縮（7揃い＝15コマ、復活・転落＝11コマ） */ // 元の映像のコマ数（30fps）。この後ろに押せ待ちが続く
 const WLOOP=1.2667; // 押せ待ちの部分の頭から、繰り返しの始まりまで（秒）。12/5：コマ飛び対策で、文字が落ち着いた後ろ側だけを繰り返し、映像の最後0.5秒を繰り返しの頭へクロスフェードさせて継ぎ目を無くした（頭にキーフレームあり）
 const WSKIP=WLOOP-0.305; // オートで押すのは従来どおり押せ待ちに入って0.3秒の所
 function mergeWait(steps){let p=null;steps.forEach(s=>{if(s.autoOnly)return;if(s.k==="wait"&&p&&/^r_wait1B?$/.test(s.f||"")&&WN[p.f]){const B=s.f.endsWith("B");p.au=p.au||p.f;p.waitAt=WN[p.f]/30-PRE;p.f=p.f+(B?"_wB":"_w");s.merged=true;s.loopAbs=p.waitAt+WLOOP;s.f=null}p=s})}
 function goNext(st){if(!st||st._nx||st!==step)return;st._nx=true;next()}
 const AU=st=>{const n=st&&st.ref?(st.au||st.f):null;return n&&RCLIPS0.includes(n)?n:null}; // その場面で鳴らす音声の名前（映像と名前が違う時は au）
 let pend=null,clipSrc=null,clipName=null,clipT0=0,clipFixT=0,clipFixN=0,clipFit=true;
-let TAILS=[];function clipAudio(n,pos,keepFix){try{if(!n){TAILS.forEach(o=>{try{o.stop()}catch(_){}});TAILS=[]}if(clipSrc){const o=clipSrc,g=o._g;o.onended=null;clipSrc=null;if(g&&n&&!keepFix&&n!==clipName){TAILS.push(o);o.onended=()=>{TAILS=TAILS.filter(x=>x!==o)}}else o.stop()}}catch(_){} /* 12/5：前の場面の音（白7ダブルの音など）は、次の場面が始まっても最後まで鳴らす（途中で消さない） */ /* 12/3：前の場面の音の余韻（虹のRUSHなど）は、次の音が始まる時に0.35秒で消す（途中でブツッと切らない） *//* 12/5修正：同じ場面の音を鳴らし直す時（速度変更・倍速音声の読み込み完了）は前の音を止める（残すと音がダブる） */clipName=n;if(!keepFix)clipFixN=0;if(!n||!soundOn||!AC||SPD>=4)return;pos=Math.max(0,pos||0);
+let TAILS=[];function clipAudio(n,pos,keepFix,fresh){try{if(!n){TAILS.forEach(o=>{try{o.stop()}catch(_){}});TAILS=[]}if(clipSrc){const o=clipSrc,g=o._g;o.onended=null;clipSrc=null;if(g&&n&&!keepFix&&(fresh||n!==clipName)){TAILS.push(o);o.onended=()=>{TAILS=TAILS.filter(x=>x!==o)}}else o.stop()}}catch(_){} /* 12/5：前の場面の音（白7ダブルの音など）は、次の場面が始まっても最後まで鳴らす（途中で消さない） */ /* 12/3：前の場面の音の余韻（虹のRUSHなど）は、次の音が始まる時に0.35秒で消す（途中でブツッと切らない） *//* 12/5修正：同じ場面の音を鳴らし直す時（速度変更・倍速音声の読み込み完了）は前の音を止める（残すと音がダブる） */clipName=n;if(!keepFix)clipFixN=0;if(!n||!soundOn||!AC||SPD>=4)return;pos=Math.max(0,pos||0);
   // 倍速：音程を変えずに速くした音声（@倍率）を使う。まだ読み込めていない間は等倍の音をそのまま鳴らす（高い声にはしない）
   const k=SPD===1?n:n+"@"+SPD;const fit=SPD===1||!!buf[k];const b=fit?buf[k]:buf[n];if(!b)return;const off=fit?pos/SPD:pos;if(off>=b.duration)return;
   const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=b;s._g=gn;s.connect(gn).connect(master());s.start(0,off);clipT0=AC.currentTime-pos/SPD;clipFit=fit;clipSrc=s;s.onended=()=>{if(clipSrc===s)clipSrc=null}}
@@ -858,10 +858,10 @@ const COLN={green:"緑",red:"赤",gold:"金",rainbow:"虹"};
 const VIB=false; // 12/5：バイブは不要（設定ごと削除）
 function puchunFull(){const v=$("vpu"),st=$("stage");if(!v)return;try{st.appendChild(v);{const sr=st.getBoundingClientRect(),tr=document.querySelector("#stage .top").getBoundingClientRect();const w=Math.min(sr.width,tr.height*540/616),tp=tr.top-sr.top;v.style.cssText=`left:${(sr.width-w)/2}px;top:${tp}px;width:${w}px;height:${tr.height}px;right:auto;bottom:auto`} /* 12/3：光の中心は「リールより上の映像エリア」の真ん中 */ /* 12/3：光は映像と筐体の幅の中だけ（左右の柄の部分やSCORE枠にはみ出さない） */v.currentTime=0;v.playbackRate=SPD;const off=()=>{v.classList.remove("on");st.classList.remove("pu")};v.classList.add("on");st.classList.add("pu");v.play().catch(off);v.onended=off;setTimeout(off,1200/SPD)}catch(_){}} /* プチュンは筐体エリア全体（リールの上も）に重ねて、画面の中央で光らせる */
 const els=[$("va"),$("vb")];const XS=[$("xa"),$("xb")];const FXLOW=false; /* 試した結果、映像の下側は脚や炎がそのまま乗ってしまい完成映像と違うため使わない（筐体に乗るエフェクトはゆうぽんさんに別素材を依頼） */ /* 12/5：完成映像に合わせ、映像の下側（炎・稲妻）を筐体に重ねるのは「煽り」の場面だけ。煽りの頭（文字が叩きつけられる所）で強く出して0.9秒で弱め、7揃いのカットイン以降は消す */
-const FXG={green:2.91,red:2.91,gold:2.87,rainbow:2.90};
+const FXG={green:2.41,red:2.41,gold:2.37,rainbow:2.40};
 function fxLevel(v){const n=((v.getAttribute("src")||"").split("/").pop()||"").split(".")[0];const ft=v.currentTime;let base=n.replace(/_wB?$/,""),w0=null,h1=null;
   if(/^r_wait1/.test(n))w0=37/30;else if(/_wB?$/.test(n)&&WN[base]!=null)w0=WN[base]/30;
-  const m=base.match(/^r_gameT?_(green|red|gold|rainbow)$/);if(m)h1=FXG[m[1]]+PRE;if(base==="r_miss_r")h1=3.05+PRE;
+  const m=base.match(/^r_gameT?_(green|red|gold|rainbow)$/);if(m)h1=FXG[m[1]]+PRE;if(base==="r_miss_r")h1=2.6833+PRE;
   const HOLD=.3;if(w0!=null&&ft>=w0){const e=ft-w0;return e<.12?.95*e/.12:e<.9?.95-(.95-HOLD)*(e-.12)/.78:HOLD}
   if(h1!=null&&ft<h1)return HOLD;return 0}
 function fxSync(){for(let k=0;k<2;k++){const v=els[k],x=XS[k];if(!x||!x.getAttribute("src"))continue;const lv=fxLevel(v);const sh=v.classList.contains("show")&&running&&lv>0;x.style.opacity=sh?lv:0;x.classList.toggle("show",sh);if(!sh){if(!x.paused)x.pause();continue}if(x.playbackRate!==v.playbackRate)x.playbackRate=v.playbackRate;if(v.paused){if(!x.paused)x.pause()}else if(x.paused)x.play().catch(()=>{});if(!x.seeking&&x.readyState>0&&Math.abs(x.currentTime-v.currentTime)>(v.paused?0.04:0.12))x.currentTime=v.currentTime}} // 下側エフェクト映像を本編に合わせる
@@ -880,7 +880,7 @@ function banner(t){const b=$("banner");if(t){b.textContent=t;b.classList.add("on
 // 12/2 深夜：裏で先読みした映像が先へ進んでしまっていた時（iPhoneで発生。映像だけ1〜3秒先から始まり、音とズレた）のために、必ず頭まで巻き戻し、巻き戻しが終わってから表に出す
 function rewind(el){el._fN=0;if(el.currentTime>0.02){el._seek=true;const done=()=>{el._seek=false;el.removeEventListener("seeked",done)};el.addEventListener("seeked",done);try{el.currentTime=0}catch(_){el._seek=false}setTimeout(()=>{el._seek=false},600)}}
 function watchFrames(el){if(el._rvfc||!el.requestVideoFrameCallback)return;el._rvfc=true;el._fT=0;const f=(now,md)=>{if(md.mediaTime>=PR(el)-0.03&&md.mediaTime>el._fT+0.001)el._fN=(el._fN||0)+1;el._fT=md.mediaTime;el.requestVideoFrameCallback(f)};el.requestVideoFrameCallback(f)}
-function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"||seq[i].autoOnly))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="chall"||(seq[i].k==="wait"&&!seq[i].loopFrom);el.src=`${QDIR}/${seq[i].f}.mp4?v=1205d`;{const x=FXLOW&&XS[els.indexOf(el)];if(x){x.src=`vX/${seq[i].f}.mp4?v=1205d`;try{x.load()}catch(_){}}}el._p0=PREOF[seq[i].f]||PRE;el.muted=true;el._live=false;el._pre=false;el._seek=false;el._stale=false;el._fT=0;el._fN=0;watchFrames(el);el._primeT=performance.now();el.load();const pr=el.play();if(pr&&pr.then)pr.then(()=>{if(!el._live){el.pause()}}).catch(()=>{})} // 先に一瞬再生して止めておく（iPhoneは再生しないと読み込まないため）
+function prep(el,i){while(i<seq.length&&(!seq[i].f||seq[i].k==="chall"||seq[i].k==="hold"||seq[i].autoOnly))i++;if(i>=seq.length){el.removeAttribute("src");return}el.loop=seq[i].k==="chall"||(seq[i].k==="wait"&&!seq[i].loopFrom);el.src=`${QDIR}/${seq[i].f}.mp4?v=1208a`;{const x=FXLOW&&XS[els.indexOf(el)];if(x){x.src=`vX/${seq[i].f}.mp4?v=1208a`;try{x.load()}catch(_){}}}el._p0=PREOF[seq[i].f]||PRE;el.muted=true;el._live=false;el._pre=false;el._seek=false;el._stale=false;el._fT=0;el._fN=0;watchFrames(el);el._primeT=performance.now();el.load();const pr=el.play();if(pr&&pr.then)pr.then(()=>{if(!el._live){el.pause()}}).catch(()=>{})} // 先に一瞬再生して止めておく（iPhoneは再生しないと読み込まないため）
 function renderPlan(){const box=$("plan-"+activeTab);if(!box)return;box.innerHTML=(seq.length?seq:[]).map((s,i)=>s.l?`<span class="${i===idx?"cur":""}">${s.l}</span>`:"").join("")}
 function startAt(i){loadSpd(SPD);if(seq[i]&&seq[i].k==="wait")lvTx(!!seq[i].lv);$("dim").classList.remove("on");$("puchun").classList.remove("on"); /* 12/2：プチュンはゆうぽんさんの映像（v/freeze.mp4）に差し替え。CSSの仮演出は使わない */idx=i;step=seq[i];renderPlan();
   $("hud").textContent=step.l||"";setWait(step.k==="wait"&&!AUTO);banner(step.k==="wait"&&step.banner?step.banner:"");
@@ -904,7 +904,7 @@ function startAt(i){loadSpd(SPD);if(seq[i]&&seq[i].k==="wait")lvTx(!!seq[i].lv);
   // 12/3：押せ待ちの映像から、押した後の映像へ切り替える時に絵が一瞬跳ねるのをなくす。押した後も待ちの映像をそのまま流し続け、次の映像は裏で頭から再生しておいて、7が揃うカットイン（showAt）の瞬間に表へ出す。音・リール・光は裏の映像の時間で進める
   st.hid=st.k==="win"&&st.showAt>0&&other.classList.contains("show")&&other._loop!=null;st._started=false;
   if(st.k==="wait")el._loop=st.loopFrom;else el._loop=null;
-  const vis=()=>{if(step!==st)return;if(st.k!=="wait")lvTx(false);el.classList.add("show");other.classList.remove("show");other.pause();other._loop=null;if(st.k!=="wait"&&!st._started)clipAudio(AU(st),Math.max(0,el.currentTime-PR(el)));if((st.f||"").startsWith("r_intro"))puchunFull();
+  const vis=()=>{if(step!==st)return;if(st.k!=="wait")lvTx(false);el.classList.add("show");other.classList.remove("show");other.pause();other._loop=null;if(st.k!=="wait"&&!st._started)clipAudio(AU(st),Math.max(0,el.currentTime-PR(el)),false,true); /* 12/8：次の場面の音が同じ名前（白7ダブルが続く等）でも、前の音は止めずに最後まで鳴らす */if((st.f||"").startsWith("r_intro"))puchunFull();
     // 12/3：次の映像の先読みは、表に出した直後ではなく少し後にする。iPhoneでは切り替えと同時に次の映像を読み込むと、表に出たばかりの映像が0.3秒ほど固まった（3連目以降の押せ待ちの頭で発生）
     other._stale=true;const left=el.duration?(el.duration-el.currentTime)/SPD:9;const d=st.k==="wait"?600:Math.max(0,Math.min(600,(left-1.2)*1000));
     if(d<50)prep(other,i+1);else setTimeout(()=>{if(running&&step===st&&other._stale)prep(other,i+1)},d)};
@@ -924,7 +924,7 @@ function timeline(){if(!running||!step)return;
   {const ve=els[cur];if(!document.hidden&&!pend&&ve.classList.contains("show")&&ve.paused&&!ve.ended&&(step.k==="play"||step.k==="win"||step.k==="wait")&&ve.duration&&ve.currentTime<ve.duration-0.05){const now=performance.now();if(!ve._stuck)ve._stuck=now;else if(now-ve._stuck>400){ve._stuck=0;ve.playbackRate=SPD;ve.play().catch(()=>{})}}else ve._stuck=0} // 表の映像が止まったままなら再開する（見張り）
   if(pend){const pe=pend.el,ps=pend.st;if(!pe._seek&&!pe.seeking){
     if(!ps._started&&pe.currentTime>PR(pe)+0.6&&!pe._pre&&!pe._rw){pe._rw=true;rewind(pe)}
-    else if(ps.hid&&!ps._started&&pe.currentTime>=PR(pe)-0.012){ps._started=true;clipAudio(AU(ps),Math.max(0,pe.currentTime-PR(pe)))} // 裏で頭まで来た＝ここが「押した瞬間」。音を鳴らし始める
+    else if(ps.hid&&!ps._started&&pe.currentTime>=PR(pe)-0.012){ps._started=true;clipAudio(AU(ps),Math.max(0,pe.currentTime-PR(pe)),false,true)} // 裏で頭まで来た＝ここが「押した瞬間」。音を鳴らし始める
     else if(pe.currentTime>=pend.at-0.012&&(!pe._rvfc||pe._fN>=2||pe.currentTime>=pend.at+0.2)){const v=pend.vis;pend=null;pe._rw=false;v()}} // 実際にその位置の絵が描かれてから表に出す（対応端末のみ。描かれないまま0.15秒過ぎたら出す）
     if(pend&&ps.hid){const o=els[1-cur];if(o._loop!=null&&o.duration&&(o.ended||o.currentTime>=o.duration-0.07)){o.currentTime=o._loop+PR(o);if(o.paused)o.play().catch(()=>{})}}} // 表に出すまでは、待ちの映像を繰り返し流し続ける
   {const ot=els[1-cur];if(!pend&&!ot._pre&&!ot.paused&&performance.now()-(ot._primeT||0)>500){ot.pause()}} // 裏の映像が止まっていなければ止める
@@ -1244,7 +1244,9 @@ function build(L){const {R,t,score,c,po}=L;let PM;
   const CUQ=new URLSearchParams(location.search).get("cu");const CU=CUQ!=null?+CUQ:(STATE.cuP??25); /* ?cu=100 で必ず出す（確認用） */const cuHit=Math.random()*100<CU;const cuEye=cuHit&&(mul0>=10||(mul0>=3&&mul0<5)),cuW=cuHit&&mul0>=5;L.cuEye=cuEye;L.cuW=cuW;
   {const tg=pickWin(cuW?"wS":"pS").ang;steps.push({k:"play",f:cuEye?"r_introE":"r_intro",au:cuW?"r_introW":"r_intro" /* 12/7 U10：虎の赤目は三木さんの差分映像（Cut_001_待機_違和感差分）を使う。目の部分だけ差分の絵に差し替えた r_introE。コードで重ねていた赤い光とvoltageup音はやめた */,l:"プチュン → OP（Go to the TORAMI BATTLE → 虎拳ATTACK）"+(cuW?"［白7テンパイ］":"")+(cuEye?"［虎の赤目］":""),ref:true,ev:[
     {t:0.0,fn:"ldark"},{t:4.67,fn:"spin"},{t:5.98,fn:"stop",i:0,ang:tg,dur:.15},{t:8.05,fn:"stop",i:1,ang:tg,dur:.15},{t:11.02,fn:"stop",i:2,ang:tg,dur:.15},{t:11.17,fn:"flicker"},{t:11.7,fn:"bgmOn"},{t:11.8,fn:"blink"}]})}
-  const revP=(STATE.reviveP??10);const GAME={green:["r_game_green",2.91,1.43],red:["r_game_red",2.91,1.43],gold:["r_game_gold",2.87,1.43],rainbow:["r_game_rainbow",2.90,1.43]}; // 12/5：新しい7揃いカットイン（紫7ダブル・白7シングル・白7ダブル）は余韻の途中を切って、紫7シングルと同じ1.43秒にそろえた（映像・音とも）。 [映像, 7揃いカットインの時刻, カットインからRUSH落下（拳）までの秒数]。12/4：紫7ダブル・白7シングル・白7ダブルは専用の7揃いカットイン（ゆうぽんさん12/4納品）に差し替え。カットインの長さが違うのでRUSH落下の時刻も違う
+  const revP=(STATE.reviveP??10);/* 12/8 ゆうぽんさん「回転→ガガガまでをもう少し短く」：レバーを叩いてからガガガ（コインで停止）までを、7揃いの回は1.44→0.94秒（映像・音の0.68〜1.18秒を切った）。
+     復活・転落の回も1.30→0.93秒にそろえた（0.68〜1.05秒を切った）。ガガガの時刻が回によって違うと先バレになるので、どの回も同じにする */
+  const GAME={green:["r_game_green",2.41,1.43],red:["r_game_red",2.41,1.43],gold:["r_game_gold",2.37,1.43],rainbow:["r_game_rainbow",2.40,1.43]}; // 12/5：新しい7揃いカットイン（紫7ダブル・白7シングル・白7ダブル）は余韻の途中を切って、紫7シングルと同じ1.43秒にそろえた（映像・音とも）。 [映像, 7揃いカットインの時刻, カットインからRUSH落下（拳）までの秒数]。12/4：紫7ダブル・白7シングル・白7ダブルは専用の7揃いカットイン（ゆうぽんさん12/4納品）に差し替え。カットインの長さが違うのでRUSH落下の時刻も違う
   c.games.forEach((g,i)=>{const s=SYM[g.k];const pw=pickWin(g.k);
     const revive=i>0&&s.clip==="red"&&Math.random()*100<revP; // 全滑り → 暗転 → TOTAL表示 →「まだまだ」→ 7が揃って継続（参考動画 22.2〜34.6秒をそのまま）
     // 12/3 チャンスアップ（ゆうぽんさん）：継続するゲームだけ、文字違和感（「7が揃ってコンボが決まる！」）と リール音違和感（ロック音が別の音）をそれぞれ設定した確率で出す。ハズレの回には出ない
@@ -1253,16 +1255,18 @@ function build(L){const {R,t,score,c,po}=L;let PM;
     const madaP=STATE.revMadaP??25; /* 12/7 U9：復活は通常「おりゃぁ～！」、チャンスアップ版「まだまだぁ！」（ゆうぽんさん 12/5）。まだまだの割合は仮で25% */
     const mada=revive&&Math.random()*100<madaP;
     if(revive&&!mada){const prev=c.games.slice(0,i).reduce((a,x)=>a+x.v,0)/R.r;const col=(c=>c==="rainbow"?"gold":c)(rcol(prev*R.r)); /* 虹の復活映像は無いので、Sの時も金 */ /* 12/7 U9：おりゃぁ復活。全滑り → それまでのSCOREの色のリザルト（三木さんの failAlive。虹は使わない＝金）→ しばらくしてガタガタ → 7が揃って継続 */
-      steps.push({k:"win",f:"r_alive_"+col,au:"r_alive_"+col,showAt:3.0,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → リザルト → おりゃぁ → ${s.n}（${pw.line}）`,ev:[
-      {t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:3.05,fn:"bgmPause"},{t:4.02,fn:"undark"},{t:6.32,fn:"reshake"},{t:7.0,fn:"snap",ang:pw.ang},{t:7.07,fn:"flicker"},{t:7.1,fn:"bgmResume"}]})}
-    else if(revive)steps.push({k:"win",f:"r_revive_r",au:"r_revive_red",showAt:3.0,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
-      {t:0.0,fn:"bgmPause"},{t:0.0,fn:"spin"},{t:1.30,fn:"lock"},{t:2.80,fn:"slide"},{t:3.05,fn:"dark"},{t:4.0,fn:"undark"},{t:5.9,fn:"reshake"} /* 12/7 U8：リザルトが出て「まだまだぁ！」の後にガタガタ（今までは4.05秒＝リザルトが出た直後から） */,{t:7.40,fn:"snap",ang:pw.ang},{t:7.53,fn:"flicker"},{t:9.0,fn:"flicker"},{t:12.3,fn:"bgmResume"}]}); // この映像だけ参考動画の音（BGM込み）を使うので、その間は別BGMを止める
+      steps.push({k:"win",f:"r_alive_"+col,au:"r_alive_"+col,showAt:2.6333,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → リザルト → おりゃぁ → ${s.n}（${pw.line}）`,ev:[
+      {t:0.0,fn:"spin"},{t:0.9333,fn:"lock"},{t:2.4333,fn:"slide"},{t:2.6833,fn:"dark"},{t:2.6833,fn:"bgmPause"},{t:3.6533,fn:"undark"},{t:5.9533,fn:"reshake"},{t:6.6333,fn:"snap",ang:pw.ang},{t:6.7033,fn:"flicker"},{t:6.7333,fn:"bgmResume"}]})}
+    else if(revive)steps.push({k:"win",f:"r_revive_r",au:"r_revive_red",showAt:2.6333,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G 全滑り → 暗転 → まだまだ → ${s.n}（${pw.line}）`,ev:[
+      {t:0.0,fn:"bgmPause"},{t:0.0,fn:"spin"},{t:0.9333,fn:"lock"},{t:2.4333,fn:"slide"},{t:2.6833,fn:"dark"},{t:3.6333,fn:"undark"},{t:5.5333,fn:"reshake"} /* 12/7 U8：リザルトが出て「まだまだぁ！」の後にガタガタ（今までは4.05秒＝リザルトが出た直後から） */,{t:7.0333,fn:"snap",ang:pw.ang},{t:7.1633,fn:"flicker"},{t:8.6333,fn:"flicker"},{t:11.9333,fn:"bgmResume"}]}); // この映像だけ参考動画の音（BGM込み）を使うので、その間は別BGMを止める
     else{const G=GAME[s.clip];steps.push({k:"win",f:cu==="T"?G[0].replace("r_game_","r_gameT_"):G[0],au:G[0]+(cu==="S"?"S":""),cu,showAt:G[1]-0.03,ref:true,clip:s.clip,target:pw.ang,add:g.v,lab:s.n,l:`${i+1}G ${s.n}（${pw.line}）`,ev:[
-      {t:0.0,fn:"spin"},{t:1.44,fn:"lock"},{t:G[1]-0.10,fn:"snap",ang:pw.ang},{t:G[1],fn:"flicker"},{t:G[1]+G[2],fn:"flicker"}]})}});
+      {t:0.0,fn:"spin"},{t:0.94,fn:"lock"},{t:G[1]-0.10,fn:"snap",ang:pw.ang},{t:G[1],fn:"flicker"},{t:G[1]+G[2],fn:"flicker"}]})}});
   const nE=c.games.length+1;
   steps.push({k:"play",f:"r_lead",ref:true,autoOnly:true,l:`${nE}ゲーム目`},{k:"wait",f:"r_wait1",lv:nE>1,loopFrom:1.2833,keepLight:true,ref2:true,l:`${nE}ゲーム目 レバーを叩け！`},
     /* 12/5夜：7が揃わずに終わる回は、レバーを叩いてもリールが回らずにそのまま暗転して終わる（アイスクリームさん：参考 youtu.be/wPbGuMufI78 1分17秒あたり）。音はレバーの風切り音（06_Punch_Kazekiri）だけ。映像 r_miss0＝r_miss_r の1.0〜3.15秒 */
-    {k:"win",f:"r_miss0",au:"r_miss0",showAt:0.95,ref:true,clip:"miss",l:`${nE}G ハズレ（レバーを叩いてもリールが回らない）→ 暗転`,ev:[{t:0.85,fn:"dark"},{t:0.85,fn:"bgmOff"}]},
+    /* 12/8 ゆうぽんさん：転落もリール回転 → ガガガ → 全滑り → プシュン（暗転）。12/5夜の「回らずに暗転」は、リールが回った時点で継続が確定して先バレになるのでやめた。
+       継続が分かるのはガガガの違和感差分（文字違和感・リール音違和感＝継続の回だけ）。映像 r_miss_r・音 r_miss（12/5以前の転落）を回転→ガガガ短縮に合わせて使う */
+    {k:"win",f:"r_miss_r",au:"r_miss",showAt:2.6333,ref:true,clip:"miss",l:`${nE}G ハズレ（回転 → ガガガ → 全滑り）→ 暗転`,ev:[{t:0.0,fn:"spin"},{t:0.9333,fn:"lock"},{t:2.4333,fn:"slide"},{t:2.6833,fn:"dark"},{t:2.6833,fn:"bgmOff"}]},
     // TOTALの色（12/2 ゆうぽんさんのリザルト4色）：結果画面の枠色と同じ基準。×10以上＝虹、×5以上＝金、×2以上＝赤、それ未満＝緑
     {k:"play",f:"r_total_"+col0,l:"TOTAL",ref:true,ev:[{t:0.0,fn:"undark"},{t:1.0,fn:"flicker"}]});
   mergeWait(steps);needAudio(steps.filter(x=>x.ref&&!x.autoOnly).map(x=>x.au||x.f).filter(n=>RCLIPS0.includes(n)));
