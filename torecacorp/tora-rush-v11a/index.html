@@ -340,7 +340,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 .skA-plate img{position:absolute;left:0;width:100%;height:auto;top:50%;transform:translateY(-50%)}
 .skA-plate b{position:absolute;left:47%;width:45%;top:50%;transform:translateY(-50%);text-align:right;padding-right:6%;font:800 4.6cqw/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#ffe7ab;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 8px rgba(255,190,90,.45)}
 .skA-plate.glow{filter:brightness(1.7) saturate(1.2)}
-.skA-light{position:absolute;z-index:21;pointer-events:none;left:5%;width:90%;aspect-ratio:3/1}
+.skA-light{display:none!important;position:absolute;z-index:21;pointer-events:none;left:5%;width:90%;aspect-ratio:3/1}
 .skA-light{transition:opacity .25s}.skA-light.off{opacity:0}
 .skA-light img{position:absolute;inset:0;width:100%;height:100%}
 .skA-glow,.skA-sw{position:absolute;inset:0;-webkit-mask:url(/torecacorp/tora-rush-v11a/art/lens-mask.png) 0 0/100% 100% no-repeat;mask:url(/torecacorp/tora-rush-v11a/art/lens-mask.png) 0 0/100% 100% no-repeat;mix-blend-mode:screen;opacity:0}
@@ -354,10 +354,9 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 @keyframes skAswL{0%{clip-path:inset(0 0 0 100%)}35%,45%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
 .skA-con{position:absolute;left:0;bottom:4%;width:100%;aspect-ratio:1620/971;z-index:23;pointer-events:none}
 .skA-con>img{position:absolute;left:0;top:0;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-select:none}
-.skA-con .oshi{position:absolute!important;left:5.6%!important;top:70.8%!important;width:43.9%!important;height:22.6%!important;min-height:0!important;margin:0!important;grid-column:auto!important;grid-row:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:1.6cqw;pointer-events:auto;transform:none!important;filter:none!important;transition:background .12s,box-shadow .2s}
+.skA-con .oshi{position:absolute!important;left:4.94%!important;top:70.55%!important;width:44.75%!important;height:23.17%!important;min-height:0!important;margin:0!important;grid-column:auto!important;grid-row:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;pointer-events:auto;transform:none!important;filter:none!important;transition:background .12s;clip-path:polygon(7.6% 0,92.4% 0,100% 17.8%,100% 82.2%,92.4% 100%,7.6% 100%,0 82.2%,0 17.8%)}
 .skA-con .oshi .cap{opacity:0}
-.skA-con .oshi:not(.off){box-shadow:inset 0 0 0 2px rgba(255,221,155,.85),0 0 12px rgba(245,60,34,.45)!important;animation:skArdy 1.4s ease-in-out infinite}
-@keyframes skArdy{50%{box-shadow:inset 0 0 0 2px rgba(255,221,155,.35),0 0 4px rgba(245,60,34,.2)}}
+/* 押せない間（リール回転中など）は、画像の八角形の枠の形のまま暗くする。押せる時は画像のまま */
 .skA-con .oshi.off{background:rgba(0,0,0,.42)!important;cursor:default}
 .skA-con .oshi.hit,.skA-con .oshi:not(.off):active{background:rgba(255,255,255,.16)!important}
 .skA-con .oshi[data-lbl=sold] .cap{opacity:1;position:absolute;inset:0;justify-content:center;background:rgba(10,6,12,.72);border-radius:1.6cqw}
