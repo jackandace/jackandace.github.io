@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>【KAN-959】課金イベントゲージ 抽選化の仕様変更と +2d 工数確認のお願い</title>
+<style>
+:root{--pri:#e8590c;--pri-l:#fff4e6;--ok:#2b8a3e;--ng:#e03131;--bd:#e5e7eb;--sub:#6b7280}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","IPAPGothic",sans-serif;color:#1f2937;background:#f6f7f9;line-height:1.7;font-size:15px}
+.wrap{max-width:920px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:24px;line-height:1.4;margin:0 0 6px}
+.meta{color:var(--sub);font-size:13px;margin-bottom:22px}
+h2{font-size:18px;margin:30px 0 10px;padding-left:10px;border-left:5px solid var(--pri)}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.ask{background:var(--pri-l);border:1px solid #ffd8a8;border-radius:12px;padding:16px 20px}
+.ask b{color:var(--pri)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th,td{border:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#fafafa;font-weight:bold}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.total td{font-weight:bold;background:#fffbeb}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.links a{display:block;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;text-decoration:none;color:inherit}
+.links a:hover{border-color:var(--pri)}
+.links b{color:#1971c2}
+.links small{display:block;color:var(--sub);font-size:12.5px;margin-top:4px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px}
+.flow span{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:5px 10px}
+.flow i{color:var(--pri);font-style:normal}
+.tag{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 6px;margin-right:4px;vertical-align:1px}
+.tag.new{background:#fff5f5;color:var(--ng)}.tag.chg{background:#e7f5ff;color:#1971c2}.tag.same{background:#f1f3f5;color:var(--sub)}
+ul,ol{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+.q li{margin:8px 0}
+.note{color:var(--sub);font-size:13px}
+@media(max-width:640px){.links{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>課金イベントゲージ：抽選化の仕様変更と<br>+2d 工数確認のお願い</h1>
+  <div class="meta">いえちく様 ／ Jira KAN-959 ／ 2026年12月11日</div>
+
+  <div class="ask">
+    睦宮さん、課金イベントゲージの仕様を「段階ごとに景品を複数登録し、確率で抽選する」形に変更しました（いえちく様OK済み）。<br>
+    <b>管理画面とフロントの追加分を含めて、当初見積もり＋2日で収まるか</b>をご確認ください。収まらない場合は、どこを削れば収まるか、または何日必要かを教えてください。
+  </div>
+
+  <h2>モック（実際に触れます）</h2>
+  <div class="links">
+    <a href="./" target="_blank"><b>ユーザー画面モック →</b><small>左のスライダーで購入額を変えると、ゲージとボタンが変わります。「抽選する」→ ダーツ盤 → 当選演出 → 発送依頼 → 完了まで動きます。</small></a>
+    <a href="admin.html" target="_blank"><b>管理画面モック →</b><small>イベント一覧 →「編集」。段階ごとに景品を追加して確率を入力します。合計100%チェック、抽選済みロック、盤のプレビューつき。</small></a>
+  </div>
+  <p class="note">色・カード画像・文言は仮です。ゲージとボタンの色は、いえちくサイトの現行トーンに合わせてください（KAN-959のコメント参照）。宝箱台座の素材は12/15(火)納品見込みのため、それまでは仮素材でお願いします。</p>
+
+  <h2>何が変わるか</h2>
+  <div class="card">
+    <table>
+      <tr><th style="width:120px">項目</th><th>変更前（12/8 仕様書）</th><th>変更後</th></tr>
+      <tr><td>段階の景品</td><td>1段階＝カード1枚</td><td><span class="tag chg">変更</span>1段階に景品を複数登録し、景品ごとに確率%を設定（合計100%）。1つだけなら100%で確定</td></tr>
+      <tr><td>ボタン</td><td>未達成／交換する／交換済み</td><td><span class="tag chg">変更</span>未達成「あと¥○○」／<b>抽選する</b>／押下時／<b>発送依頼する</b>／発送依頼済み</td></tr>
+      <tr><td>抽選</td><td>なし</td><td><span class="tag new">新規</span>「抽選する」押下時に<b>サーバーで確率抽選</b>して結果を確定・記録。演出は結果を見せるだけ</td></tr>
+      <tr><td>演出</td><td>なし</td><td><span class="tag new">新規</span>ポップアップでダーツ盤が回転 → 停止 → カード拡大＋後光＋紙吹雪・金テープ</td></tr>
+      <tr><td>発送</td><td>交換時に景品と配送依頼を作成</td><td><span class="tag same">ほぼ同じ</span>「発送依頼する」→ 配送先選択 → 既存の配送依頼作成に合流</td></tr>
+      <tr><td>記録</td><td>1ユーザー×1景品</td><td><span class="tag chg">変更</span>1ユーザー×1段階で1件（当選した景品・抽選日時・発送依頼済みか）</td></tr>
+      <tr><td>終了後の処理</td><td>未交換分を自動で配送依頼化</td><td><span class="tag chg">変更</span>未抽選分は自動で抽選 → 住所登録済みなら自動で配送依頼化。抽選済み・未依頼分も自動で配送依頼化</td></tr>
+      <tr><td>管理画面</td><td>景品＝カード・必要購入額・状態・並び順</td><td><span class="tag chg">変更</span>段階（必要購入額）の中に景品リスト（カード・状態・確率・並び順）。合計100%でないと保存不可。抽選済みの段階は景品の削除・確率変更を不可に</td></tr>
+    </table>
+    <div style="margin-top:12px" class="flow">ユーザーの流れ：<span>金額に届く</span><i>▶</i><span>抽選する</span><i>▶</i><span>ダーツ盤〜当選演出</span><i>▶</i><span>発送依頼する</span><i>▶</i><span>配送先選択（既存）</span><i>▶</i><span>配送一覧（既存）</span></div>
+  </div>
+
+  <h2>追加工数の概算（こちらの見立て）</h2>
+  <div class="card">
+    <p class="note" style="margin-top:0">コードを見ずに出した概算です。当初の見積もりに対する<b>追加分</b>だけを並べています。</p>
+    <table>
+      <tr><th style="width:36px">#</th><th style="width:150px">作業</th><th>内容</th><th class="n" style="width:80px">目安</th></tr>
+      <tr><td>1</td><td>DB</td><td>段階テーブルと景品テーブルを分ける（景品に確率）。抽選記録を1ユーザー×1段階のユニークに</td><td class="n">0.25d</td></tr>
+      <tr><td>2</td><td>管理画面</td><td>段階×複数景品の入力、確率入力、合計100%チェック、抽選済みロック、差分保存の維持</td><td class="n">0.5d</td></tr>
+      <tr><td>3</td><td>抽選API</td><td>期間・認証・金額を確認 → 重み付き抽選 → 記録（二重押しはユニーク制約で防ぐ）。発送依頼APIは既存の交換APIを流用</td><td class="n">0.5d</td></tr>
+      <tr><td>4</td><td>フロント（イベントページ）</td><td>段階ごとのブロック（候補カード・確率）、ボタン5状態、ゲージの目印を「？」→当選カードに</td><td class="n">0.25d</td></tr>
+      <tr><td>5</td><td>フロント（抽選演出）</td><td>ダーツ盤（扇形は確率から生成）、結果位置で停止、カード拡大・紙吹雪・金テープ</td><td class="n">0.5d</td></tr>
+      <tr><td>6</td><td>終了後バッチ</td><td>未抽選分の自動抽選を既存の自動発送処理の前に追加</td><td class="n">0.25d</td></tr>
+      <tr><td>7</td><td>テスト</td><td>確率の偏り確認、二重押し、ロック、終了後バッチ</td><td class="n">0.25d</td></tr>
+      <tr class="total"><td></td><td>合計</td><td></td><td class="n">約2.5d</td></tr>
+    </table>
+    <p style="margin-bottom:0"><b>+2dに収める案</b></p>
+    <ul style="margin-top:4px">
+      <li>演出（#5）はユーザー画面モックのコード（HTML/CSS/JS、依存なし）を流用し、素材を差し替えるだけにする → 0.5d が 0.25d 程度の見込み</li>
+      <li>管理画面モックの「抽選・発送の状況」タブは今回は作らない（後日、必要なら追加）</li>
+      <li>効果音・演出スキップボタンは今回は入れない</li>
+    </ul>
+  </div>
+
+  <h2>確認してほしいこと</h2>
+  <div class="card">
+    <ol class="q">
+      <li><b>管理画面とフロントの追加分を含めて、+2dで収まりますか？</b><br><span class="note">収まらない場合：上の「収める案」で収まるか／それでも足りない場合は何日必要か</span></li>
+      <li>上の作業の内訳で、漏れている作業や重い作業はありますか？（特に、既存の景品・配送テーブルとの紐づけ、差分保存）</li>
+      <li>演出をモックのコードで流用する進め方で問題ないですか？（ソース：ユーザー画面モックのHTML 1ファイル）</li>
+      <li>対応完了の目安日を教えてください。</li>
+    </ol>
+  </div>
+
+  <h2>前提にしている仕様（いえちく様に最終確認中）</h2>
+  <div class="card">
+    <ul>
+      <li>終了までに抽選しなかった分は、終了後に自動で抽選して自動発送する</li>
+      <li>抽選後に発送依頼をしなかった分も、終了後に自動発送する</li>
+      <li>確率は景品一覧に表示する</li>
+      <li>景品ごとの数の上限はなし（確率どおりに当たる）</li>
+      <li>景品は発送のみで、コイン交換はなし（12/8 仕様書のまま）</li>
+    </ul>
+    <p class="note" style="margin-bottom:0">素材（宝箱台座・ダーツ盤の外枠・ポインター・背景・後光・紙吹雪／金テープ）はデザイナーが制作中です。素材の一覧は「いえちく様_課金イベントゲージ_素材・デザイン変更箇所一覧_20261211.pdf」を参照してください。</p>
+  </div>
+</div>
+</body>
+</html>
