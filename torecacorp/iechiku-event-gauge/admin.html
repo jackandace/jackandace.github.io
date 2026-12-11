@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>課金イベントゲージ 管理画面モック（いえちく様）</title>
+<style>
+:root{--pri:#e8590c;--pri-l:#fff4e6;--ok:#2b8a3e;--ng:#e03131;--bd:#e5e7eb;--sub:#6b7280;--bg:#f6f7f9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","IPAPGothic",sans-serif;color:#1f2937;background:var(--bg);font-size:14px}
+button,input,select,textarea{font-family:inherit;font-size:14px}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.side{width:210px;background:#fff;border-right:1px solid var(--bd);flex:none}
+.side .brand{padding:16px;font-weight:bold;border-bottom:1px solid var(--bd)}
+.side a{display:block;padding:10px 18px;color:#374151;text-decoration:none;font-size:13.5px}
+.side a.on{background:var(--pri-l);color:var(--pri);font-weight:bold;border-right:3px solid var(--pri)}
+.side a.new::after{content:"NEW";font-size:9px;background:var(--ng);color:#fff;border-radius:3px;padding:0 4px;margin-left:6px;vertical-align:2px}
+.main{flex:1;padding:22px 28px 80px;max-width:1180px}
+.crumb{color:var(--sub);font-size:12.5px;margin-bottom:4px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+h1{font-size:22px}
+.btn{border:1px solid var(--bd);background:#fff;border-radius:8px;padding:8px 14px}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:bold}
+.btn.pri:disabled{background:#f3b48f;border-color:#f3b48f;cursor:not-allowed}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+.btn.ghost{border-style:dashed;color:var(--pri);border-color:var(--pri);background:#fff}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 small{font-weight:normal;color:var(--sub);font-size:12.5px}
+.f{margin-bottom:12px}
+.f label{display:block;font-weight:bold;font-size:13px;margin-bottom:5px}
+.f .hint{color:var(--sub);font-size:12px;margin-top:4px}
+input[type=text],input[type=number],input[type=datetime-local],textarea,select{border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;width:100%;background:#fff}
+textarea{min-height:70px}
+.row{display:flex;gap:16px}.row>*{flex:1}
+.thumbbox{display:flex;gap:14px;align-items:flex-start}
+.thumbprev{width:150px;height:150px;border-radius:10px;background:linear-gradient(140deg,#ffe066,#ffa94d 55%,#f76707);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;color:#5c1d00;font-size:15px;flex:none}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.switch i{width:42px;height:24px;border-radius:12px;background:#d1d5db;position:relative;transition:.2s}
+.switch i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on i{background:var(--ok)}.switch.on i::after{left:21px}
+
+/* stages */
+.stage{border:1px solid var(--bd);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.stage.err{border-color:var(--ng)}
+.sh{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fafafa;border-bottom:1px solid var(--bd)}
+.sh .no{background:var(--pri);color:#fff;border-radius:6px;padding:2px 9px;font-weight:bold;font-size:13px}
+.sh .amt{display:flex;align-items:center;gap:6px}
+.sh .amt input{width:140px;text-align:right}
+.sh .sp{flex:1}
+.sum{font-weight:bold;font-size:13px;padding:3px 10px;border-radius:14px}
+.sum.ok{background:#ebfbee;color:var(--ok)}.sum.ng{background:#fff5f5;color:var(--ng)}
+.lock{font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:2px 8px}
+.sb{display:flex;gap:16px;padding:12px 14px}
+.sb .list{flex:1}
+table.pz{width:100%;border-collapse:collapse}
+table.pz th{font-size:12px;color:var(--sub);text-align:left;font-weight:normal;padding:4px 6px;border-bottom:1px solid var(--bd)}
+table.pz td{padding:6px;border-bottom:1px solid #f1f3f5;vertical-align:middle}
+.cthumb{width:34px;height:47px;border-radius:3px;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.cname{display:flex;align-items:center;gap:8px}
+.cname input{min-width:180px}
+.prob{display:flex;align-items:center;gap:4px}.prob input{width:78px;text-align:right}
+.ord button{border:1px solid var(--bd);background:#fff;border-radius:4px;width:24px;height:22px;font-size:11px;line-height:1}
+.del{border:none;background:none;color:#9ca3af;font-size:18px}
+.del:disabled{opacity:.3;cursor:not-allowed}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.wheel{width:150px;flex:none;text-align:center;font-size:11.5px;color:var(--sub)}
+.wheel svg{width:130px;height:130px;display:block;margin:0 auto 4px}
+.msg{color:var(--ng);font-size:12.5px;padding:0 14px 10px}
+
+.errs{background:#fff5f5;border:1px solid #ffc9c9;border-radius:10px;padding:10px 14px;color:var(--ng);font-size:13px;margin-bottom:14px;display:none}
+.errs.show{display:block}
+.errs li{margin-left:18px}
+.foot{position:fixed;left:210px;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:12px 28px;display:flex;justify-content:flex-end;gap:10px;align-items:center}
+.foot .st{margin-right:auto;color:var(--sub);font-size:13px}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;display:none;z-index:99}
+
+/* list */
+table.ev{width:100%;border-collapse:collapse;background:#fff}
+table.ev th,table.ev td{padding:12px 14px;border-bottom:1px solid var(--bd);text-align:left;font-size:13.5px}
+table.ev th{background:#fafafa;font-size:12.5px;color:var(--sub);font-weight:normal}
+.pill{font-size:12px;border-radius:12px;padding:2px 9px}
+.pill.live{background:#ebfbee;color:var(--ok);font-weight:bold}.pill.off{background:#f1f3f5;color:var(--sub)}
+.tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--bd)}
+.tabs button{border:none;background:none;padding:9px 14px;color:var(--sub);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--pri);border-bottom-color:var(--pri);font-weight:bold}
+.res td.r,.res th.r{text-align:right}
+.bar{height:8px;background:#f1f3f5;border-radius:4px;overflow:hidden;min-width:120px}.bar i{display:block;height:100%;background:var(--pri)}
+.demo{background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#3730a3;margin-bottom:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <div class="brand">いえちく 管理画面</div>
+    <a>オリパ</a><a>カードデータベース</a><a>配送</a><a class="on new" href="#" id="navEv">イベント</a><a>課金アイテム</a><a>ユーザー</a><a>お知らせ</a><a>バナー</a><a>クーポン</a>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CARDS=[
+ {n:'リザードンex SAR',c:'#f76707'},{n:'ピカチュウ プロモ',c:'#fab005'},{n:'ミュウツー UR',c:'#7048e8'},
+ {n:'ナンジャモ SAR',c:'#e64980'},{n:'ルギア SA',c:'#1c7ed6'},{n:'レックウザ SA',c:'#0ca678'},
+ {n:'未開封BOX（拡張パック）',c:'#495057'},{n:'未開封BOX（ハイクラス）',c:'#343a40'},{n:'ブラッキー SA',c:'#212529'},{n:'シロナの覇気 SAR',c:'#ae3ec9'}
+];
+const STATES=['PSA10','PSA9','美品','未開封','状態A'];
+const WF=['#ffd43b','#ff922b','#ffe8cc','#ffa94d','#ffec99','#fd7e14'];
+let view='list', tab='edit';
+let ev={name:'ワクワク抽選ゲージ',start:'2026-12-20T12:00',end:'2026-12-27T23:59',notes:'・期間中のコイン購入額（決済完了分）の合計で判定します。\n・各段階の抽選は1人1回です。表示の確率で景品が決まります。\n・景品は発送のみ。コインへの交換はできません。',live:true,
+ stages:[
+  {amt:30000, locked:true, pz:[{card:'ピカチュウ プロモ',st:'PSA10',p:100,drawn:132}]},
+  {amt:100000,locked:true, pz:[{card:'ナンジャモ SAR',st:'PSA10',p:50,drawn:21},{card:'未開封BOX（拡張パック）',st:'未開封',p:50,drawn:19}]},
+  {amt:300000,locked:false,pz:[{card:'リザードンex SAR',st:'PSA10',p:10,drawn:0},{card:'ルギア SA',st:'PSA9',p:30,drawn:0},{card:'ブラッキー SA',st:'美品',p:60,drawn:0}]},
+ ]};
+const others=[{name:'年末ゲリラゲージ（6時間限定）',start:'2026-12-31 18:00',end:'2026-12-31 23:59',stages:2,live:false},{name:'11月 感謝ゲージ',start:'2026-11-01 12:00',end:'2026-11-15 23:59',stages:4,live:false}];
+
+const $=s=>document.querySelector(s);
+const yen=v=>'¥'+Number(v||0).toLocaleString();
+const cardColor=n=>(CARDS.find(c=>c.n===n)||{c:'#ced4da'}).c;
+const sumP=s=>Math.round(s.pz.reduce((a,p)=>a+(+p.p||0),0)*100)/100;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200)};
+
+function render(){ view==='list'?renderList():renderEdit(); }
+
+function renderList(){
+  const rows=[{name:ev.name,start:ev.start.replace('T',' '),end:ev.end.replace('T',' '),stages:ev.stages.length,live:ev.live,me:1},...others];
+  $('#main').innerHTML=`<div class="crumb">イベント</div>
+  <div class="top"><h1>イベント一覧</h1><a href="./" style="margin-left:auto;margin-right:12px;color:#1971c2;font-size:13px">ユーザー画面モックを見る →</a><button class="btn pri" id="newEv">＋ イベントを作成</button></div>
+  <div class="demo">管理画面の登録イメージ（モック）です。保存しても実データには反映されません。「表示する」をONにできるイベントは1つだけで、ONにすると他は自動でOFFになります。</div>
+  <table class="ev"><tr><th>イベント名</th><th>期間</th><th>段階数</th><th>表示</th><th></th></tr>
+  ${rows.map((r,i)=>`<tr><td><b>${r.name}</b></td><td>${r.start} 〜 ${r.end}</td><td>${r.stages}段階</td><td><span class="pill ${r.live?'live':'off'}">${r.live?'表示中':'非表示'}</span></td><td><button class="btn sm" data-open="${i}">${r.me?'編集':'開く'}</button></td></tr>`).join('')}
+  </table>`;
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{if(b.dataset.open==='0'){view='edit';tab='edit';render()}else toast('モックでは先頭のイベントのみ編集できます')});
+  $('#newEv').onclick=()=>toast('モックでは既存イベントの編集画面のみ用意しています');
+}
+
+function wheelSVG(s){
+  const tot=sumP(s); if(!s.pz.length) return '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#f1f3f5"/></svg>';
+  let a=0,o='';const P=(d,r=56)=>{const t=(d-90)*Math.PI/180;return[60+r*Math.cos(t),60+r*Math.sin(t)]};
+  if(s.pz.length===1||tot<=0){o=`<circle cx="60" cy="60" r="56" fill="${WF[0]}"/>`}
+  else s.pz.forEach((p,i)=>{const sw=(+p.p||0)/Math.max(tot,100)*360;if(sw<=0)return;const [x0,y0]=P(a),[x1,y1]=P(a+sw);
+    o+=sw>=359.9?`<circle cx="60" cy="60" r="56" fill="${WF[i%6]}"/>`:`<path d="M60 60 L${x0} ${y0} A56 56 0 ${sw>180?1:0} 1 ${x1} ${y1} Z" fill="${WF[i%6]}" stroke="#fff" stroke-width="1.5"/>`;
+    const [tx,ty]=P(a+sw/2,34);o+=`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="10" font-weight="bold" fill="#5c1d00">${i+1}</text>`;a+=sw});
+  if(tot<100&&tot>0&&s.pz.length>1){const [x0,y0]=P(a),[x1,y1]=P(360);const sw=360-a;o+=`<path d="M60 60 L${x0} ${y0} A56 56 0 ${sw>180?1:0} 1 ${x1} ${y1} Z" fill="#fff" stroke="#e03131" stroke-dasharray="3 2"/>`}
+  return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="59" fill="#f08c00"/>${o}<circle cx="60" cy="60" r="10" fill="#fab005" stroke="#fff3bf" stroke-width="2"/><path d="M60 14 L54 0 L66 0 Z" fill="#e03131"/></svg>`;
+}
+
+function validate(){
+  const errs=[];
+  if(!ev.name.trim()) errs.push('イベント名を入力してください');
+  if(!(ev.start<ev.end)) errs.push('終了日時は開始日時より後にしてください');
+  ev.stages.forEach((s,i)=>{
+    s._err='';
+    if(!(+s.amt>0)) s._err='必要購入額を入力してください';
+    else if(i>0&&+s.amt<=+ev.stages[i-1].amt) s._err='必要購入額は前の段階より大きくしてください';
+    else if(!s.pz.length) s._err='景品を1つ以上登録してください';
+    else if(s.pz.some(p=>!p.card)) s._err='カードを選んでください';
+    else if(s.pz.some(p=>!(+p.p>0))) s._err='確率は0より大きい値にしてください';
+    else if(sumP(s)!==100) s._err=`確率の合計が100%になっていません（現在 ${sumP(s)}%）`;
+    if(s._err) errs.push(`段階${i+1}：${s._err}`);
+  });
+  return errs;
+}
+
+function renderEdit(){
+  const errs=validate();
+  const res=ev.stages.map((s,i)=>{const n=s.pz.reduce((a,p)=>a+p.drawn,0);return {s,i,n}});
+  $('#main').innerHTML=`<div class="crumb"><a href="#" id="back">イベント</a> / 編集</div>
+  <div class="top"><h1>イベント編集</h1><div style="display:flex;gap:8px"><button class="btn" id="back2">← イベント一覧</button></div></div>
+  <div class="tabs"><button data-tab="edit" class="${tab==='edit'?'on':''}">設定</button><button data-tab="res" class="${tab==='res'?'on':''}">抽選・発送の状況</button></div>
+  ${tab==='res'?resHTML():editHTML(errs)}`;
+  bindEdit();
+  const sb=$('#save'); if(sb) sb.disabled=errs.length>0;
+}
+
+function editHTML(errs){
+  return `<div class="errs ${errs.length?'show':''}"><b>保存できません</b><ul>${errs.map(e=>`<li>${e}</li>`).join('')}</ul></div>
+  <div class="card"><h2>基本情報</h2>
+    <div class="f"><label>イベント名</label><input type="text" id="evName" value="${ev.name}"></div>
+    <div class="row"><div class="f"><label>開始日時</label><input type="datetime-local" id="evStart" value="${ev.start}"></div><div class="f"><label>終了日時</label><input type="datetime-local" id="evEnd" value="${ev.end}"><div class="hint">分単位で設定できます（6時間限定なども可）</div></div></div>
+    <div class="f"><label>サムネイル画像（トップのバナー／イベントページ上部）</label>
+      <div class="thumbbox"><div class="thumbprev">ワクワク<br>抽選ゲージ</div><div><button class="btn" id="up">ファイルを選択</button><div class="hint" style="margin-top:8px">推奨：1080×1080px の正方形（JPG / PNG / WebP、500KB以下）<br>トップでは約130px角に縮小され、右上に「×」が重なります。</div></div></div></div>
+    <div class="f"><label>注意事項</label><textarea id="evNotes">${ev.notes}</textarea></div>
+    <div class="f"><label>表示</label><span class="switch ${ev.live?'on':''}" id="evLive"><i></i>${ev.live?'表示する':'表示しない'}</span><div class="hint">ONにすると、他のイベントは自動で非表示になります（同時に表示できるのは1つ）。</div></div>
+  </div>
+  <div class="card"><h2>段階と景品 <small>段階ごとに景品を複数登録し、確率を設定します。景品が1つなら100%で確定です。</small></h2>
+    ${ev.stages.map((s,i)=>stageHTML(s,i)).join('')}
+    <button class="btn ghost" id="addStage">＋ 段階を追加</button>
+  </div>
+  <div class="foot"><span class="st">${errs.length?`<span style="color:var(--ng)">${errs.length}件のエラーがあります</span>`:'<span style="color:var(--ok)">✓ 保存できます</span>'}</span><button class="btn" id="back3">キャンセル</button><button class="btn pri" id="save">保存</button></div>`;
+}
+
+function stageHTML(s,i){
+  const sum=sumP(s), ok=sum===100;
+  const drawnTotal=s.pz.reduce((a,p)=>a+p.drawn,0);
+  return `<div class="stage ${s._err?'err':''}">
+    <div class="sh"><span class="no">段階${i+1}</span>
+      <span class="amt">必要購入額 <input type="number" step="1000" min="0" value="${s.amt}" data-amt="${i}"> 円</span>
+      <span style="color:var(--sub);font-size:12.5px">${yen(s.amt)}</span>
+      <span class="sp"></span>
+      ${s.locked?`<span class="lock" title="抽選済みのユーザーがいるため、景品の削除と確率の変更はできません">🔒 抽選済み ${drawnTotal}件</span>`:''}
+      <span class="sum ${ok?'ok':'ng'}">合計 ${sum}%</span>
+      <button class="del" data-delstage="${i}" ${s.locked?'disabled title="抽選済みのため削除できません"':''}>×</button>
+    </div>
+    ${s._err?`<div class="msg" style="padding-top:10px">⚠ ${s._err}</div>`:''}
+    <div class="sb"><div class="list">
+      <table class="pz"><tr><th style="width:34px">No</th><th>景品カード（名前で検索）</th><th style="width:120px">カードの状態</th><th style="width:110px">当選確率</th><th style="width:60px">並び順</th><th style="width:30px"></th></tr>
+      ${s.pz.map((p,j)=>`<tr><td style="color:var(--sub)">${j+1}</td>
+        <td><div class="cname"><div class="cthumb" style="background:linear-gradient(150deg,${cardColor(p.card)},#212529)"></div><input type="text" list="cardlist" value="${p.card}" data-card="${i}-${j}" placeholder="カード名を入力して選択" ${s.locked?'disabled':''}></div></td>
+        <td><select data-st="${i}-${j}" ${s.locked?'disabled':''}>${STATES.map(x=>`<option ${x===p.st?'selected':''}>${x}</option>`).join('')}</select></td>
+        <td><div class="prob"><input type="number" min="0" max="100" step="0.1" value="${p.p}" data-p="${i}-${j}" ${s.locked||s.pz.length===1?'disabled':''}>%</div></td>
+        <td class="ord"><button data-up="${i}-${j}" ${j===0?'disabled':''}>▲</button><button data-dn="${i}-${j}" ${j===s.pz.length-1?'disabled':''}>▼</button></td>
+        <td><button class="del" data-delpz="${i}-${j}" ${s.locked||s.pz.length===1?'disabled':''}>×</button></td></tr>`).join('')}
+      </table>
+      <div class="acts">${s.locked?'<span style="font-size:12px;color:var(--sub)">抽選済みのため景品の追加・削除・確率の変更はできません（並び順のみ変更可）</span>':`<button class="btn sm ghost" data-addpz="${i}">＋ 景品を追加</button><button class="btn sm" data-even="${i}" ${s.pz.length<2?'disabled':''}>確率を均等にする</button>`}</div>
+    </div>
+    <div class="wheel">${wheelSVG(s)}抽選盤のプレビュー</div></div>
+  </div>`;
+}
+
+function resHTML(){
+  return `<div class="demo">抽選結果と発送の状況（運営の確認用）。数字はダミーです。</div>
+  ${ev.stages.map((s,i)=>{const n=s.pz.reduce((a,p)=>a+p.drawn,0);return `<div class="card"><h2>段階${i+1}　${yen(s.amt)} <small>抽選 ${n}件</small></h2>
+   <table class="ev res"><tr><th>景品</th><th class="r">設定確率</th><th class="r">当選数</th><th class="r">実績</th><th></th><th class="r">発送依頼済み</th><th class="r">未依頼</th></tr>
+   ${s.pz.map(p=>{const r=n?Math.round(p.drawn/n*1000)/10:0;const sh=Math.round(p.drawn*0.8);return `<tr><td><div class="cname"><div class="cthumb" style="background:linear-gradient(150deg,${cardColor(p.card)},#212529)"></div>${p.card}（${p.st}）</div></td><td class="r">${p.p}%</td><td class="r">${p.drawn}</td><td class="r">${r}%</td><td><div class="bar"><i style="width:${r}%"></i></div></td><td class="r">${sh}</td><td class="r">${p.drawn-sh}</td></tr>`}).join('')}
+   </table></div>`}).join('')}`;
+}
+
+function bindEdit(){
+  ['#back','#back2','#back3'].forEach(id=>{const e=$(id);if(e)e.onclick=ev2=>{ev2.preventDefault();view='list';render()}});
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+  if(tab!=='edit') return;
+  $('#evName').onchange=e=>{ev.name=e.target.value;render()};
+  $('#evStart').onchange=e=>{ev.start=e.target.value;render()};
+  $('#evEnd').onchange=e=>{ev.end=e.target.value;render()};
+  $('#evNotes').onchange=e=>{ev.notes=e.target.value};
+  $('#evLive').onclick=()=>{ev.live=!ev.live;render()};
+  $('#up').onclick=()=>toast('モックのため画像は選択できません');
+  const ij=v=>v.split('-').map(Number);
+  document.querySelectorAll('[data-amt]').forEach(e=>e.onchange=()=>{ev.stages[+e.dataset.amt].amt=+e.value;render()});
+  document.querySelectorAll('[data-card]').forEach(e=>e.onchange=()=>{const[i,j]=ij(e.dataset.card);ev.stages[i].pz[j].card=CARDS.some(c=>c.n===e.value)?e.value:'';if(!ev.stages[i].pz[j].card)toast('カードデータベースにあるカードを選んでください');render()});
+  document.querySelectorAll('[data-st]').forEach(e=>e.onchange=()=>{const[i,j]=ij(e.dataset.st);ev.stages[i].pz[j].st=e.value});
+  document.querySelectorAll('[data-p]').forEach(e=>e.onchange=()=>{const[i,j]=ij(e.dataset.p);ev.stages[i].pz[j].p=+e.value;render()});
+  document.querySelectorAll('[data-up],[data-dn]').forEach(e=>e.onclick=()=>{const up='up' in e.dataset;const[i,j]=ij(up?e.dataset.up:e.dataset.dn);const a=ev.stages[i].pz,k=up?j-1:j+1;[a[j],a[k]]=[a[k],a[j]];render()});
+  document.querySelectorAll('[data-delpz]').forEach(e=>e.onclick=()=>{const[i,j]=ij(e.dataset.delpz);const s=ev.stages[i];s.pz.splice(j,1);if(s.pz.length===1)s.pz[0].p=100;render()});
+  document.querySelectorAll('[data-addpz]').forEach(e=>e.onclick=()=>{const s=ev.stages[+e.dataset.addpz];if(s.pz.length===1&&s.pz[0].p===100)s.pz[0].p=50;s.pz.push({card:'',st:'PSA10',p:s.pz.length===1?50:0,drawn:0});render()});
+  document.querySelectorAll('[data-even]').forEach(e=>e.onclick=()=>{const s=ev.stages[+e.dataset.even];const n=s.pz.length;const b=Math.floor(1000/n)/10;s.pz.forEach((p,k)=>p.p=k===n-1?Math.round((100-b*(n-1))*10)/10:b);render()});
+  document.querySelectorAll('[data-delstage]').forEach(e=>e.onclick=()=>{ev.stages.splice(+e.dataset.delstage,1);render()});
+  $('#addStage').onclick=()=>{const last=ev.stages[ev.stages.length-1];ev.stages.push({amt:last?last.amt*2:30000,locked:false,pz:[{card:'',st:'PSA10',p:100,drawn:0}]});render()};
+  $('#save').onclick=()=>toast('保存しました（モック：差分で保存し、抽選済みの記録は消えません）');
+}
+document.body.insertAdjacentHTML('beforeend',`<datalist id="cardlist">${CARDS.map(c=>`<option value="${c.n}">`).join('')}</datalist>`);
+$('#navEv').onclick=e=>{e.preventDefault();view='list';render()};
+render();
+</script>
+</body>
+</html>
