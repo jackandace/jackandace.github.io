@@ -356,6 +356,8 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 @keyframes skAswL{0%{clip-path:inset(0 0 0 100%)}35%,45%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
 .skA-con{position:absolute;left:0;bottom:-1.5%;width:100%;aspect-ratio:1620/971;z-index:23;pointer-events:none}
 .skA-con>img{position:absolute;left:0;top:0;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-select:none}
+/* 12/11 じぇい「高速・オートを右枠の中心くらいに」：ボタンの絵を枠の中心（外枠画像 x845〜975 の中央）へ移す。操作部画像の元の位置のボタンは、マスクで見えなくする（画像自体は加工しない） */
+.skA-con>img:first-child{-webkit-mask:url(/torecacorp/tora-rush-v11a/art/console-mask.png) 0 0/100% 100% no-repeat;mask:url(/torecacorp/tora-rush-v11a/art/console-mask.png) 0 0/100% 100% no-repeat}
 .skA-con .oshi{position:absolute!important;left:4.94%!important;top:70.55%!important;width:44.75%!important;height:23.17%!important;min-height:0!important;margin:0!important;grid-column:auto!important;grid-row:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;pointer-events:auto;transform:none!important;filter:none!important;transition:background .12s;clip-path:polygon(7.6% 0,92.4% 0,100% 17.8%,100% 82.2%,92.4% 100%,7.6% 100%,0 82.2%,0 17.8%)}
 .skA-con .oshi .cap{opacity:0}
 /* 押せない間（リール回転中など）は、画像の八角形の枠の形のまま暗くする。押せる時は画像のまま */
@@ -374,15 +376,15 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 .skA-con .rsel .r2{margin-top:.6cqw!important}
 .skA-con .rsel .r2 b{font-size:4.4cqw!important;color:#fff;text-shadow:0 1px 3px #000}
 .skA-con .rsel .r2 small{font-size:2.1cqw!important;color:#fff}
-.skA-con .cb{position:absolute!important;right:.2%;width:9.4%!important;min-width:44px;height:13%;min-height:44px!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:1cqw!important;pointer-events:auto;transform:translateX(0)}
+.skA-con .cb{position:absolute!important;right:2.38%;width:9.4%!important;min-width:44px;height:13%;min-height:44px!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:1cqw!important;pointer-events:auto;transform:translateX(0)}
 .skA-con .cb>i,.skA-con .cb>span{visibility:hidden}
 .skA-con #spdBtn{top:17.5%}.skA-con #autoBtn{top:40.5%}
 /* 12/11 じぇい「高速・オートを余白に対してもう少し大きく」：操作部画像の同じボタンの絵を切り出して（加工なし）1.3倍で上に重ねる */
-.skA-con>img.skA-big{position:absolute;left:91.6%;width:7.53%;height:auto;transform:scale(1.3);transform-origin:85% 50%;pointer-events:none;clip-path:polygon(16% 0,84% 0,100% 16%,100% 84%,84% 100%,16% 100%,0 84%,0 16%)}.skA-con>img.skA-big.sp{top:17.5%}.skA-con>img.skA-big.au{top:40.5%}
+.skA-con>img.skA-big{position:absolute;left:89.42%;width:7.53%;height:auto;transform:scale(1.3);transform-origin:85% 50%;pointer-events:none;clip-path:polygon(16% 0,84% 0,100% 16%,100% 84%,84% 100%,16% 100%,0 84%,0 16%)}.skA-con>img.skA-big.sp{top:17.5%}.skA-con>img.skA-big.au{top:40.5%}
 /* 12/11 じぇい「購入レートの文字は消しておけ」 */
 .skA-con .rsel #rsLab{display:none!important}
 .skA-con .cb:active{background:rgba(255,255,255,.14)!important}
-.skA-bd{position:absolute;right:1.63%;width:7.6%;text-align:center;font:900 1.9cqw/1.5 "Helvetica Neue",Arial,sans-serif;border-radius:.4cqw;background:#18121e;color:#d3c8dd;pointer-events:none;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.skA-bd{position:absolute;right:3.81%;width:7.6%;text-align:center;font:900 1.9cqw/1.5 "Helvetica Neue",Arial,sans-serif;border-radius:.4cqw;background:#18121e;color:#d3c8dd;pointer-events:none;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 .skA-bd.sp{top:33.4%}.skA-bd.au{top:56.4%}
 .skA-bd.on{background:#d9a6ff;color:#190b25;box-shadow:0 0 8px #b354ff}
 .ctlp,.glinks,.mpanel{display:none!important}
