@@ -330,9 +330,9 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:10px}
 
 /* ===================== v11-A：筐体デザイン一新（tora-design-handoff v5 の画像をそのまま使用） ===================== */
-.game{--MW:min(100vw,480px);--MH:calc(var(--MW)*1659/948);min-height:100vh;min-height:100svh}
+.game{--MW:min(100vw,480px);--MH:calc(var(--MW)*1596/985);min-height:100vh;min-height:100svh}
 .gbody{display:block!important;position:relative!important;width:var(--MW)!important;height:var(--MH)!important;max-width:none!important;margin:2px auto 0!important;padding:0!important;container-type:inline-size}
-.gbody>.frame{position:absolute!important;left:8.54%;top:9.55%;width:82.92%!important;height:73.05%;margin:0!important;padding:0!important}
+.gbody>.frame{position:absolute!important;left:9.09%;top:10.34%;width:81.83%!important;height:77.86%;margin:0!important;padding:0!important}
 .frame .stage{height:var(--SH)!important}
 .stage .plate{visibility:hidden!important}
 .skA-frame{position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;user-select:none;-webkit-user-select:none}
@@ -352,7 +352,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 .skA-sw.on b:first-child{animation:skAswL var(--d,.37s) linear forwards}.skA-sw.on b:last-child{animation:skAswR var(--d,.37s) linear forwards}
 @keyframes skAswR{0%{clip-path:inset(0 100% 0 0)}35%,45%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
 @keyframes skAswL{0%{clip-path:inset(0 0 0 100%)}35%,45%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
-.skA-con{position:absolute;left:0;bottom:4%;width:100%;aspect-ratio:1620/971;z-index:23;pointer-events:none}
+.skA-con{position:absolute;left:0;bottom:-1.5%;width:100%;aspect-ratio:1620/971;z-index:23;pointer-events:none}
 .skA-con>img{position:absolute;left:0;top:0;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-select:none}
 .skA-con .oshi{position:absolute!important;left:4.94%!important;top:70.55%!important;width:44.75%!important;height:23.17%!important;min-height:0!important;margin:0!important;grid-column:auto!important;grid-row:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;pointer-events:auto;transform:none!important;filter:none!important;transition:background .12s;clip-path:polygon(7.6% 0,92.4% 0,100% 17.8%,100% 82.2%,92.4% 100%,7.6% 100%,0 82.2%,0 17.8%)}
 .skA-con .oshi .cap{opacity:0}
@@ -681,7 +681,7 @@ function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(!document.
   const cw=segW||cw0;const vw=cw>600?Math.min(cw,Math.max(340,Math.min(480,Math.round(lvh()*.53)))):cw; /* 横向き・低い画面でも操作部が潰れないよう最小340px */ /* 12/5夜：PCもスマホと同じ縦長の画面（幅はスマホ相当に制限して中央に置く） */
   // v10：スクロールでブラウザのバーが出入りしても大きさを変えない（チカチカ防止）。バーが出た時の高さ（100svh）で固定し、幅が変わった時（回転など）だけ計算し直す
   if(fitSP.w===vw&&fitSP.done)return;fitSP.w=vw;const vh=lvh();fitSP.done=true;
-  /* v11-A：外枠の画像（948×1659）を縦横同じ倍率で、ヘッダーの下の高さに収まる大きさにする。映像＋リール（stage）は外枠の窓（左右8.54%・上9.55%〜下の操作部の手前82.6%）に入れる */const hd=((g.querySelector(".ghead")||{}).offsetHeight)||46;const avail=vh-hd-4;const MW=Math.floor(Math.max(260,Math.min(vw,avail*948/1659)));const MH=MW*1659/948;g.style.setProperty("--MW",MW+"px");g.style.setProperty("--MH",MH+"px");g.style.setProperty("--SWD",(MW*.8292)+"px");g.style.setProperty("--SH",(MH*.7305)+"px");try{skA.place()}catch(_){}requestAnimationFrame(resize)}
+  /* v11-A：外枠の画像（948×1659）を縦横同じ倍率で、ヘッダーの下の高さに収まる大きさにする。映像＋リール（stage）は外枠の窓（左右8.54%・上9.55%〜下の操作部の手前82.6%）に入れる */const hd=((g.querySelector(".ghead")||{}).offsetHeight)||46;const avail=vh-hd-4;const MW=Math.floor(Math.max(260,Math.min(vw,avail*985/1596)));const MH=MW*1596/985;g.style.setProperty("--MW",MW+"px");g.style.setProperty("--MH",MH+"px");g.style.setProperty("--SWD",(MW*.8183)+"px");g.style.setProperty("--SH",(MH*.7786)+"px");try{skA.place()}catch(_){}requestAnimationFrame(resize)}
 // v10：ブラウザのバーが「出ている」状態の高さ（100svh）を基準に一度だけ決める（バーが隠れた時は下に余りができるが、サイズは変えない）
 function lvh(){const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none";document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return Math.min(h||innerHeight,innerHeight)}
 const fitNow=()=>{fitSP.done=false;fitSP()};try{if(window.viewport&&"onsegmentschange" in window.viewport)window.viewport.addEventListener("segmentschange",()=>setTimeout(fitNow,50))}catch(_){} /* 2画面のつなぎ方が変わった時も組み直す */addEventListener("resize",fitSP);addEventListener("orientationchange",()=>setTimeout(fitNow,300));addEventListener("hashchange",()=>setTimeout(fitNow,50));setTimeout(fitNow,0);setTimeout(fitNow,600);
