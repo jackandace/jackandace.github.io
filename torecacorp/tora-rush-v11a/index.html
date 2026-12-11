@@ -345,7 +345,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 .skA-light{display:none!important;position:absolute;z-index:21;pointer-events:none;left:5%;width:90%;aspect-ratio:3/1}
 .skA-light{transition:opacity .25s}.skA-light.off{opacity:0}
 .skA-light img{position:absolute;inset:0;width:100%;height:100%}
-.skA-glow,.skA-sw{position:absolute;inset:0;-webkit-mask:url(/torecacorp/tora-rush-v11a/art/lens-mask.png) 0 0/100% 100% no-repeat;mask:url(/torecacorp/tora-rush-v11a/art/lens-mask.png) 0 0/100% 100% no-repeat;mix-blend-mode:screen;opacity:0}
+.skA-glow,.skA-sw{position:absolute;inset:0;-webkit-mask:url(/torecacorp/tora-rush-v11a/art/lens-mask.png?v=1211m) 0 0/100% 100% no-repeat;mask:url(/torecacorp/tora-rush-v11a/art/lens-mask.png?v=1211m) 0 0/100% 100% no-repeat;mix-blend-mode:screen;opacity:0}
 .skA-glow{background:linear-gradient(180deg,rgba(255,150,40,.55) 40%,rgba(255,226,150,.95) 58%,rgba(255,120,20,.7) 75%)}
 .skA-glow.l-on{opacity:.62}.skA-glow.l-bright{opacity:1;filter:brightness(1.25)}
 .skA-sw{opacity:1}
@@ -357,7 +357,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 .skA-con{position:absolute;left:0;bottom:-1.5%;width:100%;aspect-ratio:1620/971;z-index:23;pointer-events:none}
 .skA-con>img{position:absolute;left:0;top:0;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-select:none}
 /* 12/11 じぇい「高速・オートを右枠の中心くらいに」：ボタンの絵を枠の中心（外枠画像 x845〜975 の中央）へ移す。操作部画像の元の位置のボタンは、マスクで見えなくする（画像自体は加工しない） */
-.skA-con>img:first-child{-webkit-mask:url(/torecacorp/tora-rush-v11a/art/console-mask.png) 0 0/100% 100% no-repeat;mask:url(/torecacorp/tora-rush-v11a/art/console-mask.png) 0 0/100% 100% no-repeat}
+.skA-con>img:first-child{-webkit-mask:url(/torecacorp/tora-rush-v11a/art/console-mask.png?v=1211m) 0 0/100% 100% no-repeat;mask:url(/torecacorp/tora-rush-v11a/art/console-mask.png?v=1211m) 0 0/100% 100% no-repeat}
 .skA-con .oshi{position:absolute!important;left:4.94%!important;top:70.55%!important;width:44.75%!important;height:23.17%!important;min-height:0!important;margin:0!important;grid-column:auto!important;grid-row:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;pointer-events:auto;transform:none!important;filter:none!important;transition:background .12s;clip-path:polygon(7.6% 0,92.4% 0,100% 17.8%,100% 82.2%,92.4% 100%,7.6% 100%,0 82.2%,0 17.8%)}
 .skA-con .oshi .cap{opacity:0}
 /* 押せない間（リール回転中など）は、画像の八角形の枠の形のまま暗くする。押せる時は画像のまま */
@@ -455,10 +455,10 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <script>/* v11-A：筐体パーツ。v11 のボタン（レバー・レート±・高速・オート）は要素ごと操作部の画像の上へ移し、見えない押せる範囲として使う（処理は v11 のまま） */
 (function(){var gb=document.querySelector(".gbody");if(!gb)return;var A="/torecacorp/tora-rush-v11a/art/";
 function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstChild}
-gb.appendChild(el('<img class="skA-frame" src="'+A+'cabinet-frame.webp" alt="" aria-hidden="true">'));
-var pl=el('<div class="skA-plate" aria-hidden="true"><img src="'+A+'score-plate.webp" alt=""><b id="skAplv">0</b></div>');gb.appendChild(pl);
-var li=el('<div class="skA-light" aria-hidden="true"><img src="'+A+'light.webp" alt=""><i class="skA-glow"></i><i class="skA-sw"><b></b><b></b></i></div>');gb.appendChild(li);
-var con=el('<div class="skA-con"><img src="'+A+'console.webp" alt="操作部"><img class="skA-big sp" src="'+A+'btn_spd.webp" alt=""><img class="skA-big au" src="'+A+'btn_auto.webp" alt=""><span class="skA-bd sp" aria-hidden="true">×1</span><span class="skA-bd au" aria-hidden="true">OFF</span></div>');gb.appendChild(con);
+gb.appendChild(el('<img class="skA-frame" src="'+A+'cabinet-frame.webp?v=1211m" alt="" aria-hidden="true">'));
+var pl=el('<div class="skA-plate" aria-hidden="true"><img src="'+A+'score-plate.webp?v=1211m" alt=""><b id="skAplv">0</b></div>');gb.appendChild(pl);
+var li=el('<div class="skA-light" aria-hidden="true"><img src="'+A+'light.webp?v=1211m" alt=""><i class="skA-glow"></i><i class="skA-sw"><b></b><b></b></i></div>');gb.appendChild(li);
+var con=el('<div class="skA-con"><img src="'+A+'console.webp?v=1211m" alt="操作部"><img class="skA-big sp" src="'+A+'btn_spd.webp?v=1211m" alt=""><img class="skA-big au" src="'+A+'btn_auto.webp?v=1211m" alt=""><span class="skA-bd sp" aria-hidden="true">×1</span><span class="skA-bd au" aria-hidden="true">OFF</span></div>');gb.appendChild(con);
 ["oshi","rsel","spdBtn","autoBtn"].forEach(function(id){var e=document.getElementById(id);if(e)con.appendChild(e)});
 var o=document.getElementById("oshi");if(o){o.setAttribute("aria-label","レバーを叩け")}
 var sp=con.querySelector(".skA-bd.sp"),au=con.querySelector(".skA-bd.au");
