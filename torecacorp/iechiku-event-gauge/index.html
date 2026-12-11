@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>課金イベントゲージ 抽選モック（いえちく様）</title>
+<style>
+:root{
+  --accent:#e8590c; --accent2:#ffa94d; --ship:#1971c2; --ok:#2b8a3e;
+  --gray:#e9ecef; --text:#222; --sub:#868e96;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","IPAPGothic",sans-serif;background:#efe9e1;color:var(--text);display:flex;gap:24px;justify-content:center;padding:20px;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none}
+
+/* demo panel */
+.panel{width:280px;background:#fff;border-radius:12px;padding:16px;align-self:flex-start;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.08);position:sticky;top:20px}
+.panel h1{font-size:15px;margin-bottom:4px}
+.panel p{color:#666;font-size:12px;margin-bottom:10px;line-height:1.5}
+.panel label{display:block;font-weight:bold;margin:12px 0 4px}
+.panel input[type=range]{width:100%}
+.panel .amt{font-size:18px;font-weight:bold;color:var(--accent)}
+.panel .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.panel .quick button{background:#f1f3f5;border-radius:6px;padding:5px 8px;font-size:12px}
+.panel .reset{margin-top:14px;width:100%;background:#495057;color:#fff;border-radius:8px;padding:8px}
+.panel table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
+.panel td,.panel th{border-bottom:1px solid #eee;padding:3px 2px;text-align:left}
+.panel .note{background:#fff4e6;border-radius:6px;padding:8px;font-size:11.5px;margin-top:12px;line-height:1.5}
+
+/* phone */
+.phone{width:390px;height:800px;background:#fafafa;border:10px solid #222;border-radius:40px;overflow:hidden;position:relative;flex:none;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column}
+.hdr{height:54px;flex:none;background:#fff;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.logo{font-weight:900;font-size:18px;letter-spacing:.5px;color:var(--accent)}
+.coin{background:#f1f3f5;border-radius:14px;padding:4px 10px;font-size:13px}
+.body{flex:1;overflow-y:auto;position:relative}
+.nav{height:58px;flex:none;background:#fff;border-top:1px solid #e5e5e5;display:flex}
+.nav button{flex:1;background:none;font-size:11px;color:#999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nav button i{width:22px;height:22px;border-radius:6px;background:#dee2e6;display:block}
+.nav button.on{color:var(--accent)} .nav button.on i{background:var(--accent2)}
+
+/* top */
+.ph{background:#e9ecef;border-radius:10px;color:#adb5bd;display:flex;align-items:center;justify-content:center;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px 10px}
+.float{position:absolute;right:12px;bottom:12px;width:136px;height:136px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.3);cursor:pointer;z-index:5}
+.float .x{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;background:#333;color:#fff;font-size:15px;line-height:26px;text-align:center}
+
+/* thumbnail (event image) */
+.thumb{background:linear-gradient(140deg,#ffe066 0%,#ffa94d 55%,#f76707 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#5c1d00;position:relative;overflow:hidden}
+.thumb .t1{font-weight:900;line-height:1.1;text-shadow:0 2px 0 #fff}
+.thumb .steps{display:flex;gap:6%;margin-top:6%}
+.thumb .steps b{background:#fff;border-radius:6px;padding:2px 6px;color:var(--accent)}
+.thumb .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(rgba(255,255,255,.18) 0 10deg,transparent 10deg 20deg);animation:spin 30s linear infinite}
+
+/* event page */
+.period{font-size:13px;color:#555;padding:8px 14px}
+.box{background:#fff;border-radius:12px;margin:0 10px 10px;padding:12px;border:1px solid #eee}
+.gtitle{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:bold}
+.gtitle span{font-weight:normal;color:#666;font-size:12px}
+.gauge{position:relative;height:14px;background:var(--gray);border-radius:7px;margin-top:92px}
+.gfill{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .8s}
+.mk{position:absolute;bottom:18px;transform:translateX(-50%);text-align:center;width:44px}
+.mk .mini{width:30px;height:42px;margin:0 auto;border-radius:3px;font-size:10px;font-weight:bold;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.mk .mini.q{background:#fff3bf;color:#e67700;font-size:18px;border:1px solid #ffd43b}
+.chest{width:44px;height:14px;margin:2px auto 0;border-radius:3px 3px 2px 2px;position:relative}
+.chest::before{content:"";position:absolute;left:18px;top:3px;width:8px;height:7px;border-radius:2px;background:rgba(0,0,0,.25)}
+.chest.off{background:#ced4da}.chest.on{background:linear-gradient(#ffd43b,#f08c00);box-shadow:0 0 8px #ffd43b}.chest.done{background:#adb5bd}
+.tri{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #adb5bd;margin:1px auto 0}
+.tri.on{border-top-color:var(--accent)}
+.mk .lbl{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#f03e3e;color:#fff;font-size:9px;font-weight:bold;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.next{display:flex;justify-content:space-between;font-size:12px;margin-top:8px}
+.next b{color:var(--accent);font-size:14px}
+.allclear{color:var(--ok);font-weight:bold}
+
+h3.sec{font-size:15px;margin:14px 14px 8px}
+.stage{background:#fff;border-radius:12px;margin:0 10px 10px;padding:12px;border:1px solid #eee}
+.stage .st-h{display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:14px}
+.stage .won{font-size:12px;color:var(--ok)}
+.stage .badge{background:#f03e3e;color:#fff;font-size:11px;padding:2px 7px;border-radius:6px;animation:pulse 1.2s infinite}
+.cards{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+.pc{flex:none;width:84px;text-align:center}
+.pc .cimg{width:84px;height:117px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-weight:bold;font-size:12px;box-shadow:0 2px 5px rgba(0,0,0,.2);position:relative;overflow:hidden}
+.pc .cimg small{font-size:9px;font-weight:normal;opacity:.9}
+.pc .cimg::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%)}
+.pc .nm{font-size:10.5px;margin-top:4px;line-height:1.3}
+.pc .pr{font-size:11px;color:var(--accent);font-weight:bold}
+.pc.dim{opacity:.3}
+.pc.hit .cimg{outline:3px solid var(--ok);outline-offset:2px}
+.btn{width:100%;border-radius:10px;padding:12px 0;font-size:15px;font-weight:bold;transition:transform .05s}
+.btn:active{transform:scale(.98)}
+.b-off{background:var(--gray);color:var(--sub);cursor:default}
+.b-draw{background:var(--accent);color:#fff;box-shadow:0 3px 0 #b94a0a}
+.b-ship{background:var(--ship);color:#fff;box-shadow:0 3px 0 #0f4c8a}
+.b-done{background:#fff;color:var(--ok);border:2px solid var(--ok);cursor:default}
+.notice{background:#fff9db;border:1px solid #ffe066;border-radius:12px;margin:4px 10px 20px;padding:12px;font-size:12px;line-height:1.6}
+
+/* mypage */
+.menu{background:#fff;margin-top:10px}
+.menu div{padding:15px 16px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:12px;font-size:14px;cursor:pointer}
+.menu i{width:22px;height:22px;border-radius:6px;background:#ced4da;position:relative}
+.menu .ev i{background:var(--accent2)} .menu .ev i::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#f03e3e}
+.menu .ev em{margin-left:auto;color:var(--accent);font-style:normal;font-size:12px;font-weight:bold}
+
+/* modal */
+.ov{position:absolute;inset:0;z-index:50;display:none}
+.ov.show{display:block}
+.draw{background:radial-gradient(circle at 50% 40%,#7048e8 0%,#3b1f8f 45%,#160b38 100%);color:#fff;text-align:center;overflow:hidden}
+.draw .burst{position:absolute;left:50%;top:42%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(255,255,255,.07) 0 6deg,transparent 6deg 14deg);animation:spin 20s linear infinite}
+.draw .ttl{position:relative;font-size:22px;font-weight:900;margin-top:70px;letter-spacing:2px;text-shadow:0 0 12px #b197fc}
+.draw .stg{position:relative;font-size:13px;opacity:.85;margin-top:6px}
+.wheelbox{position:relative;width:300px;height:300px;margin:34px auto 0}
+.rim{position:absolute;inset:-14px;border-radius:50%;background:conic-gradient(#ffd43b,#f08c00,#ffd43b,#f08c00,#ffd43b);box-shadow:0 0 24px rgba(255,212,59,.6)}
+.bulbs{position:absolute;inset:-14px;border-radius:50%}
+.bulbs span{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
+.wheel{position:absolute;inset:0;border-radius:50%;transition:transform 4.2s cubic-bezier(.12,.6,.1,1)}
+.wheel svg{width:100%;height:100%;display:block}
+.hub{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff9db,#fab005 60%,#e67700);border:3px solid #fff3bf;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#7a3e00}
+.pointer{position:absolute;left:50%;top:-34px;width:36px;height:52px;margin-left:-18px;z-index:3;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4));transform-origin:50% 10%}
+.pointer.hit{animation:wob .5s}
+.wheel.glow{filter:drop-shadow(0 0 16px #ffe066)}
+.drawmsg{position:relative;margin-top:36px;font-size:14px;min-height:20px}
+
+.win{display:none;position:absolute;inset:0;flex-direction:column;align-items:center}
+.win.show{display:flex}
+.win .light{position:absolute;left:50%;top:300px;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(rgba(255,236,153,.55) 0 8deg,transparent 8deg 20deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:spin 12s linear infinite;opacity:0;transition:opacity .6s}
+.win.show .light{opacity:1}
+.win .wt{position:relative;margin-top:58px;font-size:32px;font-weight:900;color:#ffe066;text-shadow:0 0 14px #fab005,0 3px 0 #a35200;transform:scale(0);animation:pop .5s .2s forwards}
+.win .bigcard{position:relative;margin-top:26px;width:190px;height:265px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:20px;box-shadow:0 0 30px rgba(255,224,102,.9),0 8px 20px rgba(0,0,0,.5);transform:scale(.2) rotateY(180deg);animation:zoom .7s cubic-bezier(.2,1.4,.4,1) forwards;overflow:hidden}
+.win .bigcard small{font-size:12px;font-weight:normal;margin-top:6px}
+.win .bigcard::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);animation:shine 2.4s 1s infinite}
+.win .wn{position:relative;margin-top:16px;font-size:16px;font-weight:bold}
+.win .wp{position:relative;font-size:12px;opacity:.8;margin-top:2px}
+.win .acts{position:relative;width:280px;margin-top:22px;opacity:0;animation:fade .4s 1.2s forwards}
+.win .later{background:none;color:#fff;opacity:.8;margin-top:12px;font-size:13px;text-decoration:underline}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.cf{position:absolute;top:-30px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+.tape{position:absolute;width:14px;height:80px;border-radius:7px;background:linear-gradient(90deg,#c77700,#ffe066 40%,#fff3bf 50%,#ffd43b 60%,#c77700);animation:tape ease-in both;opacity:0}
+.skip{position:absolute;right:14px;bottom:20px;background:rgba(255,255,255,.15);color:#fff;border-radius:14px;padding:5px 12px;font-size:12px;z-index:6}
+
+/* sheet modals */
+.sheet{background:rgba(0,0,0,.5)}
+.sheet .card{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:18px 16px 24px;animation:up .3s}
+.sheet h4{font-size:16px;margin-bottom:12px}
+.addr{border:1px solid #dee2e6;border-radius:10px;padding:12px;margin-bottom:10px;font-size:13px;cursor:pointer;line-height:1.5}
+.addr.sel{border:2px solid var(--accent);background:#fff8f2}
+.addr small{color:#888}
+.done{text-align:center}
+.done .ck{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font-size:34px;line-height:64px;margin:6px auto 12px}
+.done p{font-size:13px;color:#666;margin:6px 0 16px}
+.tag{display:inline-block;background:#e7f5ff;color:var(--ship);font-size:11px;border-radius:4px;padding:1px 6px;margin-left:6px}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@keyframes wob{0%{transform:rotate(0)}25%{transform:rotate(-14deg)}55%{transform:rotate(9deg)}80%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+@keyframes pop{to{transform:scale(1)}}
+@keyframes zoom{to{transform:scale(1) rotateY(0)}}
+@keyframes shine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
+@keyframes fade{to{opacity:1}}
+@keyframes fall{to{transform:translateY(860px) rotate(720deg)}}
+@keyframes tape{0%{transform:translateY(-120px) rotate(var(--r)) skewY(20deg);opacity:1}50%{transform:translateY(calc(var(--y) * .5)) rotate(calc(var(--r) + 200deg)) skewY(-20deg);opacity:1}100%{transform:translateY(var(--y)) rotate(calc(var(--r) + 400deg)) skewY(20deg);opacity:0}}
+@keyframes up{from{transform:translateY(100%)}}
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>課金イベントゲージ 抽選モック</h1>
+  <p>いえちく様向けの動作イメージです。色・文言・カード画像は仮です（ゲージとボタンの色は、いえちくサイトのトーンに合わせて実装時に変更します）。</p>
+  <label>期間中の購入額（デモ用）</label>
+  <div class="amt" id="amtv">¥0</div>
+  <input type="range" id="amt" min="0" max="350000" step="1000" value="126000">
+  <div class="quick">
+    <button data-v="0">0円</button><button data-v="30000">3万</button><button data-v="126000">12.6万</button><button data-v="300000">30万</button>
+  </div>
+  <label>段階と景品の設定（例）</label>
+  <table id="cfg"></table>
+  <div class="note">「抽選する」を押すと、確率どおりにその場で抽選します。結果は押した時点で決まり、演出はそれを見せるだけです。景品が1つの段階は100%なので、必ずその景品が当たります。</div>
+  <button class="reset" id="reset">最初からやり直す</button>
+</div>
+
+<div class="phone">
+  <div class="screen">
+    <div class="hdr"><div class="logo">IECHIKU</div><div class="coin">● 12,345 ＋</div></div>
+    <div class="body" id="body"></div>
+    <div class="nav">
+      <button data-p="top"><i></i>ガチャ</button>
+      <button data-p="prize"><i></i>獲得景品</button>
+      <button data-p="hist"><i></i>履歴</button>
+      <button data-p="my"><i></i>マイページ</button>
+    </div>
+  </div>
+
+  <!-- draw overlay -->
+  <div class="ov draw" id="drawOv">
+    <div class="burst"></div>
+    <div id="spinView">
+      <div class="ttl">抽選中…</div>
+      <div class="stg" id="drawStage"></div>
+      <div class="wheelbox">
+        <div class="rim"></div>
+        <div class="bulbs" id="bulbs"></div>
+        <div class="wheel" id="wheel"></div>
+        <div class="hub">GO!</div>
+        <svg class="pointer" id="pointer" viewBox="0 0 36 52"><path d="M18 52 L3 12 A15 15 0 1 1 33 12 Z" fill="#e03131" stroke="#fff" stroke-width="3"/><circle cx="18" cy="14" r="5" fill="#fff"/></svg>
+      </div>
+      <div class="drawmsg" id="drawMsg">どの景品に止まるかな？</div>
+    </div>
+    <div class="win" id="winView">
+      <div class="light"></div>
+      <div class="wt">当選！</div>
+      <div class="bigcard" id="bigCard"></div>
+      <div class="wn" id="winName"></div>
+      <div class="wp" id="winProb"></div>
+      <div class="acts">
+        <button class="btn b-ship" id="winShip">発送依頼する</button>
+        <button class="later" id="winLater">あとで（イベントページに戻る）</button>
+      </div>
+    </div>
+    <div class="fx" id="fx"></div>
+    <button class="skip" id="skip">スキップ ▶</button>
+  </div>
+
+  <!-- address sheet -->
+  <div class="ov sheet" id="addrOv">
+    <div class="card">
+      <h4>配送先の選択 <span class="tag">既存画面</span></h4>
+      <div class="addr sel" data-a="0"><b>自宅</b><br><small>〒000-0000 千葉県○○市△△ 1-2-3<br>山田 太郎 様</small></div>
+      <div class="addr" data-a="1"><b>勤務先</b><br><small>〒000-0000 東京都○○区△△ 4-5-6</small></div>
+      <button class="btn b-draw" id="addrOk" style="margin-top:6px">この住所に送る</button>
+      <button class="later" style="display:block;margin:12px auto 0;background:none;color:#888;text-decoration:underline" id="addrCancel">キャンセル</button>
+    </div>
+  </div>
+
+  <!-- done sheet -->
+  <div class="ov sheet" id="doneOv">
+    <div class="card done">
+      <div class="ck">✓</div>
+      <h4>発送依頼を受け付けました</h4>
+      <p id="doneTxt"></p>
+      <button class="btn b-draw" id="doneOk">イベントページに戻る</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- demo data ----
+const COLORS=['#4263eb','#ae3ec9','#0ca678','#f76707','#e64980','#1098ad','#5c940d'];
+const stages=[
+  {amount:30000, prizes:[{n:'景品A',sub:'PSA10',p:100,c:'#4263eb'}]},
+  {amount:100000,prizes:[{n:'景品B',sub:'PSA10',p:50,c:'#ae3ec9'},{n:'景品C',sub:'未開封BOX',p:50,c:'#0ca678'}]},
+  {amount:300000,prizes:[{n:'景品D',sub:'PSA10',p:10,c:'#f76707'},{n:'景品E',sub:'PSA9',p:30,c:'#e64980'},{n:'景品F',sub:'美品',p:60,c:'#1098ad'}]},
+];
+const WHEEL_FILL=['#ffd43b','#ff922b','#fff3bf','#ffa94d','#ffe066','#fd7e14'];
+let amount=126000, page='event', bannerClosed=false;
+let st=stages.map(()=>({result:null,shipped:false}));
+let cur=null, rot=0, timers=[];
+
+const $=s=>document.querySelector(s);
+const yen=v=>'¥'+v.toLocaleString();
+const maxAmt=stages[stages.length-1].amount;
+
+function cardHTML(pr,cls=''){return `<div class="cimg ${cls}" style="background:linear-gradient(150deg,${pr.c},#212529)">${pr.n}<small>${pr.sub}</small></div>`}
+
+// ---- render ----
+function render(){
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',(b.dataset.p==='top'&&page==='top')||(b.dataset.p==='my'&&(page==='my'||page==='event'))));
+  const body=$('#body');
+  if(page==='top') body.innerHTML=topHTML();
+  else if(page==='my') body.innerHTML=myHTML();
+  else body.innerHTML=eventHTML();
+  bind();
+}
+function thumbHTML(size){
+  const fs=size>200?30:12, fs2=size>200?14:7;
+  return `<div class="thumb" style="width:100%;height:100%"><div class="rays"></div>
+    <div style="position:relative;font-size:${fs2}px;font-weight:bold">期間中のコイン購入額で</div>
+    <div class="t1" style="position:relative;font-size:${fs}px">ワクワク<br>抽選ゲージ</div>
+    <div class="steps" style="position:relative;font-size:${fs2+2}px">${stages.map(s=>`<b>${s.amount/10000}万</b>`).join('')}</div>
+    <div style="position:relative;font-size:${fs2}px;margin-top:5%">段階ごとに豪華景品を抽選でプレゼント！</div></div>`;
+}
+function topHTML(){
+  return `<div class="ph" style="height:120px;margin:10px">（既存のトップバナー）</div>
+  <div class="grid2">${'<div class="ph" style="height:150px">ガチャ</div>'.repeat(6)}</div>
+  ${bannerClosed?'':`<div class="float" id="floatB">${thumbHTML(136)}<div class="x" id="closeB">×</div></div>`}`;
+}
+function myHTML(){
+  return `<div style="padding:16px;background:#fff;display:flex;gap:12px;align-items:center;border-bottom:1px solid #eee"><div style="width:52px;height:52px;border-radius:50%;background:#dee2e6"></div><div style="font-size:14px">ユーザー名<br><small style="color:#888">ランク：ゴールド</small></div></div>
+  <div class="menu"><div><i></i>獲得景品・発送</div><div><i></i>配送先の登録</div><div class="ev" id="goEv"><i></i><b>イベント</b><em>開催中</em></div><div><i></i>購入履歴</div><div><i></i>お問い合わせ</div></div>`;
+}
+function eventHTML(){
+  const pct=Math.min(amount/maxAmt,1)*100;
+  const nextS=stages.find(s=>amount<s.amount);
+  const mks=stages.map((s,i)=>{
+    const reached=amount>=s.amount, r=st[i].result;
+    const left=s.amount/maxAmt*100;
+    let mini, lbl='';
+    if(r!==null){const pr=s.prizes[r]; mini=`<div class="mini" style="background:${pr.c}">${pr.n.slice(-1)}</div>`; lbl=`<div class="lbl" style="background:var(--ok)">当選</div>`}
+    else if(s.prizes.length>1) mini=`<div class="mini q">？</div>`;
+    else {const pr=s.prizes[0]; mini=`<div class="mini" style="background:${pr.c}">${pr.n.slice(-1)}</div>`}
+    if(reached&&r===null) lbl=`<div class="lbl">抽選！</div>`;
+    const cls=r!==null?'done':reached?'on':'off';
+    return `<div class="mk" style="left:${Math.min(left,96)}%">${lbl}${mini}<div class="chest ${cls}"></div><div class="tri ${reached?'on':''}"></div></div>`;
+  }).join('');
+  const blocks=stages.map((s,i)=>{
+    const reached=amount>=s.amount, r=st[i].result;
+    let btn;
+    if(!reached) btn=`<button class="btn b-off">あと ${yen(s.amount-amount)}</button>`;
+    else if(r===null) btn=`<button class="btn b-draw" data-draw="${i}">抽選する</button>`;
+    else if(!st[i].shipped) btn=`<button class="btn b-ship" data-ship="${i}">発送依頼する</button>`;
+    else btn=`<button class="btn b-done">発送依頼済み</button>`;
+    const head=r!==null?`<span class="won">当選：${s.prizes[r].n}</span>`:(reached?`<span class="badge">抽選できます！</span>`:'');
+    const cards=s.prizes.map((pr,j)=>`<div class="pc ${r!==null?(j===r?'hit':'dim'):''}">${cardHTML(pr)}<div class="nm">${pr.n}（${pr.sub}）</div><div class="pr">${pr.p}%</div></div>`).join('');
+    return `<div class="stage"><div class="st-h"><span>${s.amount/10000}万円${reached?'達成':''}</span>${head}</div><div class="cards">${cards}</div>${btn}</div>`;
+  }).join('');
+  return `<div style="aspect-ratio:1/1">${thumbHTML(370)}</div>
+  <div class="period">期間 12/20 12:00 〜 12/27 23:59</div>
+  <div class="box"><div class="gtitle">イベント購入額<span>${yen(amount)} ／ ${yen(maxAmt)}</span></div>
+    <div class="gauge"><div class="gfill" style="width:${pct}%"></div>${mks}</div>
+    <div class="next">${nextS?`<span>次の景品まであと <b>${yen(nextS.amount-amount)}</b></span>`:`<span class="allclear">すべての段階を達成しました！</span>`}<span style="color:#888">${stages.map(s=>s.amount/10000+'万').join('／')}</span></div></div>
+  <h3 class="sec">景品一覧</h3>${blocks}
+  <div class="notice"><b>⚠ 注意事項</b><br>・期間中のコイン購入額（決済完了分）の合計で判定します。<br>・各段階の抽選は1人1回です。表示の確率で景品が決まります。<br>・景品は発送のみ。コインへの交換はできません。<br>・期間終了後、未抽選・未発送の分は自動で処理します（配送先の登録が必要です）。</div>`;
+}
+function bind(){
+  const f=$('#floatB'); if(f) f.onclick=e=>{ if(e.target.id==='closeB'){bannerClosed=true;render();return;} page='event';render(); };
+  const g=$('#goEv'); if(g) g.onclick=()=>{page='event';render()};
+  document.querySelectorAll('[data-draw]').forEach(b=>b.onclick=()=>startDraw(+b.dataset.draw));
+  document.querySelectorAll('[data-ship]').forEach(b=>b.onclick=()=>openAddr(+b.dataset.ship));
+}
+
+// ---- wheel ----
+function polar(cx,cy,r,deg){const a=(deg-90)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+function wheelSVG(s){
+  let a=0, out='';
+  const one=s.prizes.length===1;
+  s.prizes.forEach((pr,i)=>{
+    const sw=pr.p/100*360, a1=a+sw, mid=a+sw/2;
+    const fill=WHEEL_FILL[i%WHEEL_FILL.length];
+    if(one) out+=`<circle cx="150" cy="150" r="150" fill="${fill}"/>`;
+    else{const [x0,y0]=polar(150,150,150,a),[x1,y1]=polar(150,150,150,a1);
+      out+=`<path d="M150 150 L${x0} ${y0} A150 150 0 ${sw>180?1:0} 1 ${x1} ${y1} Z" fill="${fill}" stroke="#fff" stroke-width="2"/>`;}
+    const [tx,ty]=polar(150,150,one?95:100,mid);
+    const w=sw<40?22:30,h=w*1.4;
+    out+=`<g transform="translate(${tx} ${ty}) rotate(${mid})"><rect x="${-w/2}" y="${-h/2-8}" width="${w}" height="${h}" rx="3" fill="${pr.c}" stroke="#fff" stroke-width="1.5"/><text y="${h/2+8}" text-anchor="middle" font-size="${sw<40?10:12}" font-weight="bold" fill="#5c1d00">${pr.n.slice(-1)} ${pr.p}%</text></g>`;
+    a=a1;
+  });
+  return `<svg viewBox="0 0 300 300">${out}</svg>`;
+}
+function bulbs(){let h='';for(let i=0;i<24;i++){const a=i*15*Math.PI/180;h+=`<span style="transform:translate(${Math.sin(a)*157}px,${-Math.cos(a)*157}px);animation:pulse ${0.6+(i%2)*0.3}s infinite"></span>`}$('#bulbs').innerHTML=h}
+
+function pick(s){let r=Math.random()*100,acc=0;for(let i=0;i<s.prizes.length;i++){acc+=s.prizes[i].p;if(r<acc)return i}return s.prizes.length-1}
+
+function startDraw(i){
+  cur=i; const s=stages[i];
+  const res=pick(s);          // サーバーで抽選する想定。押した時点で確定
+  st[i].result=res;
+  // land angle
+  let a=0; for(let k=0;k<res;k++) a+=s.prizes[k].p/100*360;
+  const sw=s.prizes[res].p/100*360;
+  const target=a+sw*(0.2+Math.random()*0.6);
+  rot=0;
+  const w=$('#wheel'); w.style.transition='none'; w.style.transform='rotate(0deg)'; w.classList.remove('glow');
+  w.innerHTML=wheelSVG(s); bulbs();
+  $('#drawStage').textContent=`${s.amount/10000}万円達成の抽選`;
+  $('#drawMsg').textContent=s.prizes.length===1?'この段階の景品は1つです（確定）':'どの景品に止まるかな？';
+  $('#spinView').style.display='block'; $('#winView').classList.remove('show'); $('#fx').innerHTML='';
+  $('#skip').style.display='block';
+  $('#drawOv').classList.add('show');
+  clearT();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    rot=360*6+(360-target);
+    w.style.transition=''; w.style.transform=`rotate(${rot}deg)`;
+  }));
+  timers.push(setTimeout(stopped,4300));
+}
+function stopped(){
+  $('#wheel').classList.add('glow'); const p=$('#pointer'); p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit');
+  $('#drawMsg').textContent='決定！';
+  timers.push(setTimeout(showWin,900));
+}
+function showWin(){
+  clearT();
+  const s=stages[cur], pr=s.prizes[st[cur].result];
+  $('#spinView').style.display='none'; $('#skip').style.display='none';
+  const bc=$('#bigCard'); bc.style.background=`linear-gradient(150deg,${pr.c},#212529)`; bc.innerHTML=`${pr.n}<small>${pr.sub}</small><small>（カード画像）</small>`;
+  bc.style.animation='none'; void bc.offsetWidth; bc.style.animation='';
+  $('#winName').textContent=`${pr.n}（${pr.sub}）`;
+  $('#winProb').textContent=`${s.amount/10000}万円達成 ／ 当選確率 ${pr.p}%`;
+  const wv=$('#winView'); wv.classList.remove('show'); void wv.offsetWidth; wv.classList.add('show');
+  wv.querySelectorAll('.wt,.acts').forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''});
+  confetti(); render();
+}
+function confetti(){
+  const fx=$('#fx'); fx.innerHTML='';
+  const cols=['#f03e3e','#ffd43b','#4dabf7','#69db7c','#da77f2','#fff','#ff922b'];
+  for(let i=0;i<90;i++){const d=document.createElement('div');d.className='cf';
+    d.style.left=Math.random()*100+'%';d.style.background=cols[i%cols.length];
+    d.style.animationDuration=(2+Math.random()*2.2)+'s';d.style.animationDelay=(Math.random()*1.2)+'s';
+    d.style.width=(6+Math.random()*6)+'px';d.style.height=(8+Math.random()*10)+'px';fx.appendChild(d)}
+  for(let i=0;i<14;i++){const t=document.createElement('div');t.className='tape';
+    t.style.left=(5+Math.random()*90)+'%';t.style.top='0';t.style.setProperty('--r',(Math.random()*120-60)+'deg');t.style.setProperty('--y',(600+Math.random()*300)+'px');
+    t.style.animationDuration=(2.4+Math.random()*1.4)+'s';t.style.animationDelay=(Math.random()*0.8)+'s';fx.appendChild(t)}
+}
+function clearT(){timers.forEach(clearTimeout);timers=[]}
+$('#skip').onclick=()=>{const w=$('#wheel');w.style.transition='none';w.style.transform=`rotate(${rot}deg)`;clearT();showWin()};
+$('#winLater').onclick=()=>{$('#drawOv').classList.remove('show');render()};
+$('#winShip').onclick=()=>{$('#drawOv').classList.remove('show');openAddr(cur)};
+
+// ---- ship ----
+function openAddr(i){cur=i;$('#addrOv').classList.add('show')}
+document.querySelectorAll('.addr').forEach(a=>a.onclick=()=>{document.querySelectorAll('.addr').forEach(x=>x.classList.remove('sel'));a.classList.add('sel')});
+$('#addrCancel').onclick=()=>{$('#addrOv').classList.remove('show');render()};
+$('#addrOk').onclick=()=>{$('#addrOv').classList.remove('show');st[cur].shipped=true;
+  const pr=stages[cur].prizes[st[cur].result];
+  $('#doneTxt').innerHTML=`${pr.n}（${pr.sub}）の発送依頼を受け付けました。<br>発送までしばらくお待ちください。`;
+  $('#doneOv').classList.add('show');render()};
+$('#doneOk').onclick=()=>{$('#doneOv').classList.remove('show');page='event';render()};
+
+// ---- panel ----
+function setAmt(v){amount=+v;$('#amt').value=v;$('#amtv').textContent=yen(amount);render()}
+$('#amt').oninput=e=>setAmt(e.target.value);
+document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>setAmt(b.dataset.v));
+$('#reset').onclick=()=>{st=stages.map(()=>({result:null,shipped:false}));bannerClosed=false;page='event';setAmt(126000)};
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{page=b.dataset.p==='top'?'top':b.dataset.p==='my'?'my':page;render()});
+$('#cfg').innerHTML='<tr><th>段階</th><th>景品と確率</th></tr>'+stages.map(s=>`<tr><td>${s.amount/10000}万円</td><td>${s.prizes.map(p=>p.n+' '+p.p+'%').join('／')}</td></tr>`).join('');
+setAmt(126000);
+</script>
+</body>
+</html>
