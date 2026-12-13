@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <base href="/torecacorp/tora-rush-v11/">
-<script>/* お試し版：素材は v11 を参照（<base>）。ページ内リンクと URL 書き換えはこのページに留める */
-(function(){["replaceState","pushState"].forEach(function(k){var o=history[k].bind(history);history[k]=function(s,t,u){if(typeof u==="string"&&u.charAt(0)==="#")u=location.pathname+location.search+u;return o(s,t,u)}});
+<script>/* v11-A：素材は v11 フォルダを参照（<base>）。ページ内リンク（#〜）と URL の書き換えだけはこのページに留める */
+(function(){var P=location.pathname+location.search;["replaceState","pushState"].forEach(function(k){var o=history[k].bind(history);history[k]=function(s,t,u){if(typeof u==="string"&&u.charAt(0)==="#")u=location.pathname+location.search+u;return o(s,t,u)}});
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented)return;var h=a.getAttribute("href");if(h&&h.charAt(0)==="#"){e.preventDefault();if(location.hash!==h)location.hash=h;else window.dispatchEvent(new HashChangeEvent("hashchange"))}});})();</script>
 
 <title>虎拳ATTACK 無料お試しプレイ（新規登録特典モック）</title>
@@ -331,6 +331,65 @@ body.playmode>header{display:none}body.playmode main{padding-top:0}body.playmode
 .copybox{white-space:pre-wrap;font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:420px;overflow:auto}
 footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:10px}
 
+/* ===================== v11-A：筐体デザイン一新（tora-design-handoff v5 の画像をそのまま使用） ===================== */
+.game{--MW:min(100vw,480px);--MH:calc(var(--MW)*1596/985);min-height:100vh;min-height:100svh}
+.gbody{display:block!important;position:relative!important;width:var(--MW)!important;height:var(--MH)!important;max-width:none!important;margin:2px auto 0!important;padding:0!important;container-type:inline-size}
+.gbody>.frame{position:absolute!important;left:9.09%;top:10.34%;width:81.83%!important;height:77.86%;margin:0!important;padding:0!important}
+.frame .stage{height:var(--SH)!important}
+.stage .plate{visibility:hidden!important}
+.skA-frame{position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;user-select:none;-webkit-user-select:none}
+.skA-plate{position:absolute;left:15%;width:70%;top:3.7%;height:6%;z-index:22;pointer-events:none;overflow:hidden;transition:filter .38s}
+.skA-plate img{position:absolute;left:0;width:100%;height:auto;top:50%;transform:translateY(-50%)}
+.skA-plate b{position:absolute;left:47%;width:45%;top:50%;transform:translateY(-50%);text-align:right;padding-right:6%;font:800 5.4cqw/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#ffe7ab;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 8px rgba(255,190,90,.45)}
+.skA-plate.glow{filter:brightness(1.7) saturate(1.2)}
+.skA-light{display:none!important;position:absolute;z-index:21;pointer-events:none;left:5%;width:90%;aspect-ratio:3/1}
+.skA-light{transition:opacity .25s}.skA-light.off{opacity:0}
+.skA-light img{position:absolute;inset:0;width:100%;height:100%}
+.skA-glow,.skA-sw{position:absolute;inset:0;-webkit-mask:url(/torecacorp/tora-rush-v11a/art/lens-mask.png?v=1211m) 0 0/100% 100% no-repeat;mask:url(/torecacorp/tora-rush-v11a/art/lens-mask.png?v=1211m) 0 0/100% 100% no-repeat;mix-blend-mode:screen;opacity:0}
+.skA-glow{background:linear-gradient(180deg,rgba(255,150,40,.55) 40%,rgba(255,226,150,.95) 58%,rgba(255,120,20,.7) 75%)}
+.skA-glow.l-on{opacity:.62}.skA-glow.l-bright{opacity:1;filter:brightness(1.25)}
+.skA-sw{opacity:1}
+.skA-sw b{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(180deg,rgba(255,190,70,.6) 40%,rgba(255,240,190,1) 58%,rgba(255,150,40,.8) 75%);clip-path:inset(0 0 0 100%)}
+.skA-sw b:first-child{left:0}.skA-sw b:last-child{right:0}
+.skA-sw.on b:first-child{animation:skAswL var(--d,.37s) linear forwards}.skA-sw.on b:last-child{animation:skAswR var(--d,.37s) linear forwards}
+@keyframes skAswR{0%{clip-path:inset(0 100% 0 0)}35%,45%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+@keyframes skAswL{0%{clip-path:inset(0 0 0 100%)}35%,45%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
+.skA-con{position:absolute;left:0;bottom:-1.5%;width:100%;aspect-ratio:1620/971;z-index:23;pointer-events:none}
+.skA-con>img{position:absolute;left:0;top:0;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-select:none}
+/* 12/11 じぇい「高速・オートを右枠の中心くらいに」：ボタンの絵を枠の中心（外枠画像 x845〜975 の中央）へ移す。操作部画像の元の位置のボタンは、マスクで見えなくする（画像自体は加工しない） */
+.skA-con>img:first-child{-webkit-mask:url(/torecacorp/tora-rush-v11a/art/console-mask.png?v=1211m) 0 0/100% 100% no-repeat;mask:url(/torecacorp/tora-rush-v11a/art/console-mask.png?v=1211m) 0 0/100% 100% no-repeat}
+.skA-con .oshi{position:absolute!important;left:4.94%!important;top:70.55%!important;width:44.75%!important;height:23.17%!important;min-height:0!important;margin:0!important;grid-column:auto!important;grid-row:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;pointer-events:auto;transform:none!important;filter:none!important;transition:background .12s;clip-path:polygon(7.6% 0,92.4% 0,100% 17.8%,100% 82.2%,92.4% 100%,7.6% 100%,0 82.2%,0 17.8%)}
+.skA-con .oshi .cap{opacity:0}
+/* 押せない間（リール回転中など）は、画像の八角形の枠の形のまま暗くする。押せる時は画像のまま */
+.skA-con .oshi.off{background:rgba(0,0,0,.42)!important;cursor:default}
+.skA-con .oshi.hit,.skA-con .oshi:not(.off):active{background:rgba(255,255,255,.16)!important}
+.skA-con .oshi[data-lbl=sold] .cap{opacity:1;position:absolute;inset:0;justify-content:center;background:rgba(10,6,12,.72);border-radius:1.6cqw}
+.skA-con .oshi[data-lbl=sold] .lev{display:none}
+.skA-con .oshi[data-lbl=sold] .jp{font-size:5cqw!important}.skA-con .oshi[data-lbl=sold] small{font-size:2.4cqw!important}
+.skA-con .rsel{position:absolute!important;left:52.6%!important;top:73.4%!important;width:40.5%!important;height:17.6%!important;min-height:0!important;margin:0!important;grid-column:auto!important;grid-row:auto!important;display:flex!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;pointer-events:auto}
+.skA-con .rsel .rbt{width:22.5%!important;flex:none;background:transparent!important;color:transparent!important;font-size:0!important;border-radius:1cqw;min-height:44px;align-self:center;height:100%}
+.skA-con .rsel .rbt:active{background:rgba(255,255,255,.14)!important}
+.skA-con .rsel .rbt:disabled{background:rgba(0,0,0,.5)!important}
+.skA-con .rsel .rv{padding:0 1%!important;justify-content:center}
+.skA-con .rsel .r1{font-size:2.7cqw!important;gap:1.2cqw!important;color:#fff!important;font-weight:900!important}
+.skA-con .rsel .r1 #rsCnt{color:#d9c9a7;font-weight:800}
+.skA-con .rsel .r2{margin-top:.6cqw!important}
+.skA-con .rsel .r2 b{font-size:4.4cqw!important;color:#fff;text-shadow:0 1px 3px #000}
+.skA-con .rsel .r2 small{font-size:2.1cqw!important;color:#fff}
+.skA-con .cb{position:absolute!important;right:2.38%;width:9.4%!important;min-width:44px;height:13%;min-height:44px!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:1cqw!important;pointer-events:auto;transform:translateX(0)}
+.skA-con .cb>i,.skA-con .cb>span{visibility:hidden}
+.skA-con #spdBtn{top:17.5%}.skA-con #autoBtn{top:40.5%}
+/* 12/11 じぇい「高速・オートを余白に対してもう少し大きく」：操作部画像の同じボタンの絵を切り出して（加工なし）1.3倍で上に重ねる */
+.skA-con>img.skA-big{position:absolute;left:89.42%;width:7.53%;height:auto;transform:scale(1.3);transform-origin:85% 50%;pointer-events:none;clip-path:polygon(16% 0,84% 0,100% 16%,100% 84%,84% 100%,16% 100%,0 84%,0 16%)}.skA-con>img.skA-big.sp{top:17.5%}.skA-con>img.skA-big.au{top:40.5%}
+/* 12/11 じぇい「購入レートの文字は消しておけ」 */
+.skA-con .rsel #rsLab{display:none!important}
+.skA-con .cb:active{background:rgba(255,255,255,.14)!important}
+.skA-bd{position:absolute;right:3.81%;width:7.6%;text-align:center;font:900 1.9cqw/1.5 "Helvetica Neue",Arial,sans-serif;border-radius:.4cqw;background:#18121e;color:#d3c8dd;pointer-events:none;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.skA-bd.sp{top:33.4%}.skA-bd.au{top:56.4%}
+.skA-bd.on{background:#d9a6ff;color:#190b25;box-shadow:0 0 8px #b354ff}
+.ctlp,.glinks,.mpanel{display:none!important}
+.gbody>.oshi,.gbody>.rsel{display:none}
+
 /* ===== 無料お試しプレイ ===== */
 #wal,#rDn,#rUp,#wakuBox{visibility:hidden!important}
 .trbar{position:sticky;top:0;z-index:60;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;font:800 12px/1.3 system-ui;text-align:center;padding:5px 8px;letter-spacing:.02em}
@@ -348,7 +407,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 </head>
 <body>
 <header><div class="in">
-<h1>虎拳ATTACK（旧 TORAMI RUSH）プロト v10｜還元率から作るBOX（レート別の口数・希望還元率 → 登録景品 → 何かのカードで自動補完）</h1>
+<h1>虎拳ATTACK プロト v11-A（筐体デザイン違い）｜元：虎拳ATTACK（旧 TORAMI RUSH）プロト v10｜還元率から作るBOX（レート別の口数・希望還元率 → 登録景品 → 何かのカードで自動補完）</h1>
 <div class="meta"><b style="color:#b42318">12/01 v10</b>（プレイUI改修：スマホはフレームなし全画面／レート±ボタン／前回レート保持／右上に保有コイン／下段 ガイド・音量・一撃・速度・オート／スキップ・HUD・パネル名を削除／一覧→プレイ前のご確認→プレイ）<br><b style="color:#b42318">11/29 v9</b>（レートごとに口数・希望還元率・最大倍率（内部）を決め、S〜D賞に景品を登録すると、残りを何かのカードで自動補完。ゲーム・演出・リールはv8と同じ）｜<a href="/torecacorp/tora-rush-trial/front.html"><b>フロント（オリパ一覧）</b></a>｜<a href="admin.html" target="_blank"><b>管理画面モック</b></a>｜<a href="/torecacorp/tora-rush-v8/">v8（倍率で景品表）</a></div>
 <nav id="tabs"><a href="#play" data-t="play">▶ プロトで遊ぶ</a><a href="#spec" data-t="spec">確定仕様とロジック</a><a href="#howto" data-t="howto">遊び方画面（ユーザー向け）</a><a href="#admin" data-t="admin">管理画面</a><a href="#est" data-t="est">工数見積もり依頼</a></nav>
 </div></header>
@@ -407,6 +466,28 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 </div>
 </section>
 
+
+<script>/* v11-A：筐体パーツ。v11 のボタン（レバー・レート±・高速・オート）は要素ごと操作部の画像の上へ移し、見えない押せる範囲として使う（処理は v11 のまま） */
+(function(){var gb=document.querySelector(".gbody");if(!gb)return;var A="/torecacorp/tora-rush-v11a/art/";
+function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstChild}
+gb.appendChild(el('<img class="skA-frame" src="'+A+'cabinet-frame.webp?v=1211m" alt="" aria-hidden="true">'));
+var pl=el('<div class="skA-plate" aria-hidden="true"><img src="'+A+'score-plate.webp?v=1211m" alt=""><b id="skAplv">0</b></div>');gb.appendChild(pl);
+var li=el('<div class="skA-light" aria-hidden="true"><img src="'+A+'light.webp?v=1211m" alt=""><i class="skA-glow"></i><i class="skA-sw"><b></b><b></b></i></div>');gb.appendChild(li);
+var con=el('<div class="skA-con"><img src="'+A+'console.webp?v=1211m" alt="操作部"><img class="skA-big sp" src="'+A+'btn_spd.webp?v=1211m" alt=""><img class="skA-big au" src="'+A+'btn_auto.webp?v=1211m" alt=""><span class="skA-bd sp" aria-hidden="true">×1</span><span class="skA-bd au" aria-hidden="true">OFF</span></div>');gb.appendChild(con);
+["oshi","rsel","spdBtn","autoBtn"].forEach(function(id){var e=document.getElementById(id);if(e)con.appendChild(e)});
+var o=document.getElementById("oshi");if(o){o.setAttribute("aria-label","レバーを叩け")}
+var sp=con.querySelector(".skA-bd.sp"),au=con.querySelector(".skA-bd.au");
+function sync(){var x=document.getElementById("spdX"),sb=document.getElementById("spdBtn"),ab=document.getElementById("autoBtn");if(x){sp.textContent=x.textContent;sp.classList.toggle("on",x.textContent!=="×1")}if(sb)sb.setAttribute("aria-pressed",x&&x.textContent!=="×1"?"true":"false");if(ab){var on=ab.classList.contains("on");au.textContent=on?"ON":"OFF";au.classList.toggle("on",on);ab.setAttribute("aria-pressed",on?"true":"false")}
+ var pv=document.getElementById("plateVal");if(pv)document.getElementById("skAplv").textContent=pv.textContent;var p=document.getElementById("plate");if(p)pl.classList.toggle("glow",p.classList.contains("glow"))}
+(function pf(){var pv=document.getElementById("plateVal"),b=document.getElementById("skAplv");if(pv&&b&&b.textContent!==pv.textContent)b.textContent=pv.textContent;var p=document.getElementById("plate");if(p)pl.classList.toggle("glow",p.classList.contains("glow"));/* 結果・読み込み中の表示（映像の窓の中）はライト素材の下に隠れるので、その間はライト素材を消す */var rs=document.getElementById("res"),oi=document.getElementById("oIdle"),hide=!!((rs&&rs.classList.contains("on"))||(oi&&oi.classList.contains("on")&&oi.offsetParent));li.classList.toggle("off",hide);requestAnimationFrame(pf)})();
+var mo=new MutationObserver(sync);["spdX","autoBtn"].forEach(function(id){var e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:["class"],childList:true,characterData:true,subtree:true})});sync();
+var glow=li.querySelector(".skA-glow"),sw=li.querySelector(".skA-sw");
+window.skA={light:function(k){glow.classList.toggle("l-on",k==="on");glow.classList.toggle("l-bright",k==="bright")},
+ sweep:function(d){sw.style.setProperty("--d",d.toFixed(3)+"s");sw.classList.remove("on");void sw.offsetWidth;sw.classList.add("on")},
+ /* ライト素材は 3D の LED（#led の位置）にレンズの列の中心を合わせる。横幅は外枠の90%（見本どおり）、縦横比は素材のまま */
+ place:function(){var L=document.getElementById("led");if(!L||!gb.offsetWidth)return;var g=gb.getBoundingClientRect(),r=L.getBoundingClientRect();if(!r.height)return;var w=gb.offsetWidth*.9,h=w/3,cy=r.top+r.height/2-g.top;li.style.top=(cy-h*.598)+"px"}};
+function pl2(){try{skA.place()}catch(_){}}addEventListener("resize",function(){setTimeout(pl2,60)});try{new ResizeObserver(pl2).observe(gb)}catch(_){}setTimeout(pl2,300);setTimeout(pl2,1200);setInterval(pl2,2000);
+})();</script>
 <div id="stageHome" style="display:none">
 <div class="stage" id="stage">
   <div class="plate" id="plate"><span class="pl">累計SCORE</span><span class="pv" id="plateVal">0</span></div>
@@ -616,17 +697,14 @@ function fitVW(){try{const st=$("stage"),tp=st.querySelector(".top"),v=$("va");i
 function resize(){fitVW();const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const tf=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));const RZ=parseFloat(getComputedStyle($("stage")).getPropertyValue("--RZ"))||1;const a0=camera.aspect*RZ;camera.position.z=Math.max(196/a0/tf,146/tf);camera.updateProjectionMatrix()}
 addEventListener("resize",resize);try{new ResizeObserver(()=>resize()).observe($("stage"))}catch(_){}
 // スマホ：ヘッダー〜下の操作バーまでが1画面に収まるよう、筐体（9:16）の幅を画面の高さから決める
-function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(!document.body.classList.contains("playmode")){fitSP.done=false;["--SH","--SWD"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
+function fitSP(){const g=$("game"),st=$("stage");if(!g||!st)return;if(!document.body.classList.contains("playmode")){fitSP.done=false;["--SH","--SWD","--MW","--MH"].forEach(k=>g.style.removeProperty(k));requestAnimationFrame(resize);return}
   // 幅は画面いっぱい。高さ＝画面に収まる分（最大 9:16）。リール部分は高さの38%まで縮み、残りを映像に使う
   /* 12/5夜：Surface Duo などの2画面（左右に分かれ中央にヒンジ）では、ゲーム画面を左の画面だけに置き、ヒンジにボタンがかからないようにする */
   const sg=(window.viewport&&window.viewport.segments)||null;const cw0=document.documentElement.clientWidth;const segW=sg&&sg.length===2&&sg[0].width<cw0-1&&Math.abs(sg[0].top-sg[1].top)<2?Math.floor(sg[0].width):0;g.classList.toggle("dual",!!segW);
   const cw=segW||cw0;const vw=cw>600?Math.min(cw,Math.max(340,Math.min(480,Math.round(lvh()*.53)))):cw; /* 横向き・低い画面でも操作部が潰れないよう最小340px */ /* 12/5夜：PCもスマホと同じ縦長の画面（幅はスマホ相当に制限して中央に置く） */
   // v10：スクロールでブラウザのバーが出入りしても大きさを変えない（チカチカ防止）。バーが出た時の高さ（100svh）で固定し、幅が変わった時（回転など）だけ計算し直す
   if(fitSP.w===vw&&fitSP.done)return;fitSP.w=vw;const vh=lvh();fitSP.done=true;
-  g.style.setProperty("--SWD",vw+"px");g.style.setProperty("--SH",(vw*16/9)+"px");
-  const rest=g.getBoundingClientRect().height-st.getBoundingClientRect().height,avail=vh-rest;
-  const H=Math.max(160,Math.min(vw*16/9,avail)); /* 12/5夜：画面が低い時は筐体を縮めてでも操作部を画面内に入れる（以前は幅×1.05より低くしなかったため、低い画面でボタンが下にはみ出した） */g.style.setProperty("--SH",H+"px");
-  requestAnimationFrame(resize)}
+  /* v11-A：外枠の画像（948×1659）を縦横同じ倍率で、ヘッダーの下の高さに収まる大きさにする。映像＋リール（stage）は外枠の窓（左右8.54%・上9.55%〜下の操作部の手前82.6%）に入れる */const hd=((g.querySelector(".ghead")||{}).offsetHeight)||46;const avail=vh-hd-4;const MW=Math.floor(Math.max(260,Math.min(vw,avail*985/1596)));const MH=MW*1596/985;g.style.setProperty("--MW",MW+"px");g.style.setProperty("--MH",MH+"px");g.style.setProperty("--SWD",(MW*.8183)+"px");g.style.setProperty("--SH",(MH*.7786)+"px");try{skA.place()}catch(_){}requestAnimationFrame(resize)}
 // v10：ブラウザのバーが「出ている」状態の高さ（100svh）を基準に一度だけ決める（バーが隠れた時は下に余りができるが、サイズは変えない）
 function lvh(){const d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none";document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return Math.min(h||innerHeight,innerHeight)}
 const fitNow=()=>{fitSP.done=false;fitSP()};try{if(window.viewport&&"onsegmentschange" in window.viewport)window.viewport.addEventListener("segmentschange",()=>setTimeout(fitNow,50))}catch(_){} /* 2画面のつなぎ方が変わった時も組み直す */addEventListener("resize",fitSP);addEventListener("orientationchange",()=>setTimeout(fitNow,300));addEventListener("hashchange",()=>setTimeout(fitNow,50));setTimeout(fitNow,0);setTimeout(fitNow,600);
@@ -741,10 +819,10 @@ function lvTx(on){const e=$("lvtx");if(!e)return;if(!LVTX_ON)on=false;if(on&&!e.
 addEventListener("resize",()=>setTimeout(placeLv,50));
 function placeEye(){const e=$("reye");if(!e||!e.classList.length)return;const v=els[cur];if(!v)return;const w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;const fit=getComputedStyle(v).objectFit;const sc=fit==="contain"?Math.min(w/540,h/616):Math.max(w/540,h/616);const vr=v.getBoundingClientRect(),pr=v.parentNode.getBoundingClientRect();const ox=vr.left-pr.left+(w-540*sc)/2,oy=vr.top-pr.top+(h-616*sc)/2;e.style.left=(ox+EYE[0]*sc)+"px";e.style.top=(oy+EYE[1]*sc)+"px";const d=Math.max(26,46*sc);e.style.width=e.style.height=d+"px"}
 function reye(on){const e=$("reye");if(!e)return;e.className=on?"flare":"";if(on){placeEye();sfx("voltageup",.8)}}
-function setLight(k){needDraw=3;if(!machineMat)return;machineMat.map=tex[k];machineMat.needsUpdate=true}
+function setLight(k){try{skA.light(k)}catch(_){}needDraw=3;if(!machineMat)return;machineMat.map=tex[k];machineMat.needsUpdate=true}
 const LEDK=1.85; /* 12/13 ゆうぽんさん「光るのが上側だけ、下も光らせる」：ライト帯は上の発光部と下の透明カバー部の2段。点滅・流れる光は下の段まで（#ledの高さ×1.85） */
 function ledBlink(on){ /* 12/11 ゆうぽんさん「ラッシュが落下してる時の中央LEDをチカチカ」：拳のライトが流れ終わってから押せ待ちまで、ライト帯の中央を点滅 */const L=$("led");let b=$("ledbk");if(!on){if(b)b.classList.remove("on");return}if(!L)return;if(!b){b=document.createElement("div");b.id="ledbk";L.parentNode.insertBefore(b,L.nextSibling)}/* 12/11 じぇい「チカチカの範囲が一部だけ」：「中央LED」は筐体の真ん中（映像とリールの間）のライト帯のこと。帯全体を点滅（端は拳の流れと同じく4%内側） */b.style.cssText=`left:${L.offsetLeft+L.offsetWidth*.04}px;top:${L.offsetTop}px;width:${L.offsetWidth*.92}px;height:${L.offsetHeight*LEDK}px;--d:${(0.22/SPD).toFixed(3)}s`;b.classList.remove("on");void b.offsetWidth;b.classList.add("on")}
-function ledSweep(){const L=$("led");if(!L)return;let s=$("ledsw");if(!s){s=document.createElement("div");s.id="ledsw";s.innerHTML="<i></i><i></i>";L.parentNode.insertBefore(s,L.nextSibling)}s.style.cssText=`left:${L.offsetLeft}px;top:${L.offsetTop}px;width:${L.offsetWidth}px;height:${L.offsetHeight*LEDK}px;--d:${(0.37/SPD).toFixed(3)}s`;s.classList.remove("on");void s.offsetWidth;s.classList.add("on")}
+function ledSweep(){try{skA.sweep(0.37/SPD)}catch(_){}const L=$("led");if(!L)return;let s=$("ledsw");if(!s){s=document.createElement("div");s.id="ledsw";s.innerHTML="<i></i><i></i>";L.parentNode.insertBefore(s,L.nextSibling)}s.style.cssText=`left:${L.offsetLeft}px;top:${L.offsetTop}px;width:${L.offsetWidth}px;height:${L.offsetHeight*LEDK}px;--d:${(0.37/SPD).toFixed(3)}s`;s.classList.remove("on");void s.offsetWidth;s.classList.add("on")}
 function flicker(){const t0=performance.now();const L=$("led");if(L){L.classList.remove("on");void L.offsetWidth;L.classList.add("on")}lightSeq=t=>{const e=t-t0;if(e>1600){setLight("bright");lightSeq=null;return}setLight(Math.floor(e/(e<900?70:140))%2?"dark":"bright")}}
 // 揃ったあとはリールを初期位置に戻す（次のゲームは毎回同じ位置から回す）
 function homeReels(){if(!ready)return;const t0=performance.now();reels.forEach((r,i)=>{r.state="idle";r.w=0;r.home={a0:norm(r.ang),t0,to:HOME[i]}})}
@@ -1086,7 +1164,7 @@ function paintMain(){const o=$("oshi");if(!o)return;let t,off=false;
   else{t=plan&&!plan.played?'<b class="en">START</b><small>演出を再生</small>':(trialUsed()?'<b class="en">START</b><small>お試しは終了</small>':'<b class="en">START</b><small>無料で体験</small>')}
   if(!ready)off=true;
   if(!running&&!(plan&&!plan.played)&&soldOut(rate)){t='<b class="jp">完売</b><small>再販をお待ちください</small>';off=true}
-  $("mainLbl").innerHTML=t;o.classList.toggle("off",off);
+  $("mainLbl").innerHTML=t;o.classList.toggle("off",off);o.dataset.lbl=/完売/.test(t)?"sold":(running?"lever":"start");
   {const off=running||!!(plan&&plan.played&&$("res").classList.contains("on"));$("lcdIdle").classList.toggle("off",off);$("stage").classList.toggle("idle",!off);const v=vIdle();if(v){if(off)IV().forEach(x=>x.pause());else v.play().catch(()=>{})}}try{paintRate()}catch(_){}}
 function hudR(){}
 /* 累計SCOREプレートと加点アニメーション */
