@@ -67,8 +67,8 @@
 .su .ok{background:#f59e0b;border-color:#f59e0b;color:#fff}
 .su .gift{background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.6;margin-top:8px;text-align:left}
 </style></head><body>
-<div class="memo"><b>新規登録特典「虎拳ATTACK 無料お試し」モック</b>（12/13）：バナー直下の背景グラデエリア＝既存の「新規会員登録者限定ガチャ」が並ぶエリアに、「新登場！虎拳ATTACK 無料でお試し」を1枚として並べる（ほかの新規限定ガチャはダミー）。登録しなくてもデモプレイ可（12/13 じぇい）。未ログインなら全員に表示してそのまま1回遊べる、ログイン中は条件を満たす人だけ表示、対象外（既存ユーザー等）には枠ごと出さない。未登録なら新規登録（電話番号SMS）→ 完了画面からそのままお試しへ。お試しは本番と同じ演出で1回だけ、当たり方はお試し専用（×1以上確定・12/13じぇい決定）。景品・コインは付与しません。下の「RUSHオリパ」は本番（v11）へ進みます。
-<div class="st"><span id="stNow"></span><button type="button" id="stReset">未ログイン・未体験に戻す</button><button type="button" id="stLogin">登録済み（対象）・未体験にする</button><button type="button" id="stOld">ログイン済み・対象外（既存ユーザー）</button></div><div class="st">当たり方：<button type="button" id="stBoost">×1以上確定（案B・採用）</button><button type="button" id="stReal">本番と同じ（案A・比較用）</button><span id="stMode"></span></div></div>
+<div class="memo"><b>新規登録特典「虎拳ATTACK 無料お試し」モック</b>（12/13）：バナー直下の背景グラデエリア＝既存の「新規会員登録者限定ガチャ」が並ぶエリアに、「新登場！虎拳ATTACK 無料でお試し」を1枚として並べる（ほかの新規限定ガチャはダミー）。登録しなくてもデモプレイ可（12/13 じぇい）。未ログインなら全員に表示してそのまま1回遊べる、ログイン中は条件を満たす人だけ表示、対象外（既存ユーザー等）には枠ごと出さない。未登録なら新規登録（電話番号SMS）→ 完了画面からそのままお試しへ。お試しは本番と同じ演出で1回だけ、当たり方は本番と同じ（過剰な広告にしないため。12/13 じぇい）。景品・コインは付与しません。下の「RUSHオリパ」は本番（v11）へ進みます。
+<div class="st"><span id="stNow"></span><button type="button" id="stReset">未ログイン・未体験に戻す</button><button type="button" id="stLogin">登録済み（対象）・未体験にする</button><button type="button" id="stOld">ログイン済み・対象外（既存ユーザー）</button></div><div class="st">当たり方：<button type="button" id="stReal">本番と同じ（採用・12/13）</button><button type="button" id="stBoost">×1以上確定（比較用）</button><span id="stMode"></span></div></div>
 <div class="app">
  <div class="hd"><span class="logo">TORA</span><span class="coin"><span class="ci"></span><b id="walN">1,000,000</b> <span class="plus" id="walAdd" title="デモ：100万コイン補充" style="cursor:pointer">⊕</span></span><span class="ib"></span><span class="ib"></span></div>
  <div class="tabs" id="tabs"><a class="on" data-c="ポケモン">ポケモン</a><a data-c="遊戯王">遊戯王</a><a data-c="ホビー">ホビー</a><select><option>オススメ順</option><option>新着順</option><option>価格が安い順</option><option>価格が高い順</option></select></div>
@@ -76,7 +76,7 @@
  <section class="cp" id="cp"><div class="hd2"><b>新規会員登録者限定ガチャ</b><span>既存のエリア</span></div>
   <div class="gr">
    <a class="card tr" id="cpCard"><div class="th"><img src="art/attack_idle.jpg" alt=""><div class="tg"><i>新登場！</i><i class="f">無料</i></div><div class="ttl">虎拳ATTACK<br>無料でお試し</div></div>
-    <div class="ft"><span class="cnt"><span class="ci"></span><span id="cpN">0</span><small>/1回</small></span><span class="st2" id="cpSt"></span><div class="nt">お試し専用の当たり方です。景品・コインの付与はありません</div><button type="button" class="go" id="cpGo">無料で体験する</button></div></a>
+    <div class="ft"><span class="cnt"><span class="ci"></span><span id="cpN">0</span><small>/1回</small></span><span class="st2" id="cpSt"></span><div class="nt">本番と同じ当たり方です。景品・コインの付与はありません</div><button type="button" class="go" id="cpGo">無料で体験する</button></div></a>
    <a class="card"><div class="th dummy">新規限定ガチャ（既存）<div class="tg"><i class="n">新規限定</i></div></div><div class="ft"><span class="pr"><span class="ci"></span>100<small>/1回</small></span><span class="rm">1人 <b>1</b> 回まで</span></div></a>
    <a class="card"><div class="th dummy">新規限定ガチャ（既存）<div class="tg"><i class="n">新規限定</i></div></div><div class="ft"><span class="pr"><span class="ci"></span>500<small>/1回</small></span><span class="rm">1人 <b>3</b> 回まで</span></div></a>
    <a class="card"><div class="th dummy">新規限定ガチャ（既存）<div class="tg"><i class="n">新規限定</i></div></div><div class="ft"><span class="pr"><span class="ci"></span>1,000<small>/1回</small></span><span class="rm">1人 <b>1</b> 回まで</span></div></a>
@@ -157,8 +157,8 @@ function paintList(){const S=RS.load(),rs=RS.rates(G);
 
 // ===== 新規登録キャンペーン（モック：ログイン状態・体験済みは localStorage）=====
 (function(){const LK="toraRush.trial.login",UK="toraRush.trial.used",MK="toraRush.trial.mode",OK_="toraRush.trial.old";let TRIAL_URL="";
- function setMode(m){try{localStorage.setItem(MK,m)}catch(_){}TRIAL_URL="/torecacorp/tora-rush-trial/index.html"+(m==="real"?"?mode=real":"")+"#play";$("stMode").textContent=m==="boost"?"今：案B":"今：案A";$("stReal").style.fontWeight=m==="boost"?"400":"900";$("stBoost").style.fontWeight=m==="boost"?"900":"400"}
- setMode((()=>{try{return localStorage.getItem(MK)||"boost"}catch(_){return "boost"}})());
+ function setMode(m){try{localStorage.setItem(MK,m)}catch(_){}TRIAL_URL="/torecacorp/tora-rush-trial/index.html"+(m==="boost"?"?mode=boost":"")+"#play";$("stMode").textContent=m==="boost"?"今：×1以上確定（比較用）":"今：本番と同じ";$("stReal").style.fontWeight=m==="boost"?"400":"900";$("stBoost").style.fontWeight=m==="boost"?"900":"400"}
+ setMode((()=>{try{return localStorage.getItem(MK)||"real"}catch(_){return "real"}})());
  const g=k=>{try{return localStorage.getItem(k)==="1"}catch(_){return false}},s=(k,v)=>{try{v?localStorage.setItem(k,"1"):localStorage.removeItem(k)}catch(_){}};
  function paint(){const L=g(LK),U=g(UK),O=g(OK_),b=$("cpGo");$("cp").hidden=O;$("cpN").textContent=U?"1":"0";
   $("cpSt").textContent=U?"体験済み":"";
