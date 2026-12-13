@@ -49,7 +49,7 @@
 .fil{margin-top:10px;font-size:11.5px;color:#4b5563;background:#f9fafb;border-radius:8px;padding:8px 10px;line-height:1.6}
 
 /* ===== 新規登録キャンペーン枠 ===== */
-.cp{margin:10px 10px 4px;border-radius:14px;padding:10px 10px 12px;background:linear-gradient(160deg,#dc2626,#f59e0b 55%,#16a34a);box-shadow:0 4px 14px rgba(220,38,38,.25)}
+.cp{margin:10px 0 12px;padding:14px 10px 16px;background:linear-gradient(160deg,#dc2626,#f59e0b 55%,#16a34a)}.cp[hidden]{display:none}
 .cp .rb{display:block;width:max-content;margin:0 auto 6px;background:linear-gradient(#fde68a,#f59e0b);color:#7c2d12;font:900 14px/1 system-ui;padding:7px 18px;border-radius:4px;box-shadow:0 2px 0 #b45309}
 .cp .sub{text-align:center;color:#fff;font:900 14px/1.3 system-ui;text-shadow:0 1px 3px rgba(0,0,0,.4);margin-bottom:8px}
 .cp .in{background:#fff;border-radius:10px;overflow:hidden}
@@ -68,19 +68,19 @@
 .su .ok{background:#f59e0b;border-color:#f59e0b;color:#fff}
 .su .gift{background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.6;margin-top:8px;text-align:left}
 </style></head><body>
-<div class="memo"><b>新規登録特典「虎拳ATTACK 無料お試し」モック</b>（12/13）：一覧の最上部にキャンペーン枠を出し、未登録なら新規登録（電話番号SMS）→ 完了画面からそのままお試しへ。お試しは本番と同じ演出で1回だけ、当たり方はお試し専用（×1以上確定・12/13じぇい決定）。景品・コインは付与しません。下の「RUSHオリパ」は本番（v11）へ進みます。
-<div class="st"><span id="stNow"></span><button type="button" id="stReset">未登録・未体験に戻す</button><button type="button" id="stLogin">登録済み・未体験にする</button></div><div class="st">当たり方：<button type="button" id="stBoost">×1以上確定（案B・採用）</button><button type="button" id="stReal">本番と同じ（案A・比較用）</button><span id="stMode"></span></div></div>
+<div class="memo"><b>新規登録特典「虎拳ATTACK 無料お試し」モック</b>（12/13）：バナー直下の背景グラデエリアに枠を出す。未ログインなら全員に表示（対象外の人にも見える）、ログイン中は条件を満たす人だけ表示してそこでプレイ、対象外（既存ユーザー等）には枠ごと出さない。未登録なら新規登録（電話番号SMS）→ 完了画面からそのままお試しへ。お試しは本番と同じ演出で1回だけ、当たり方はお試し専用（×1以上確定・12/13じぇい決定）。景品・コインは付与しません。下の「RUSHオリパ」は本番（v11）へ進みます。
+<div class="st"><span id="stNow"></span><button type="button" id="stReset">未登録・未体験に戻す</button><button type="button" id="stLogin">登録済み（対象）・未体験にする</button><button type="button" id="stOld">ログイン済み・対象外（既存ユーザー）</button></div><div class="st">当たり方：<button type="button" id="stBoost">×1以上確定（案B・採用）</button><button type="button" id="stReal">本番と同じ（案A・比較用）</button><span id="stMode"></span></div></div>
 <div class="app">
  <div class="hd"><span class="logo">TORA</span><span class="coin"><span class="ci"></span><b id="walN">1,000,000</b> <span class="plus" id="walAdd" title="デモ：100万コイン補充" style="cursor:pointer">⊕</span></span><span class="ib"></span><span class="ib"></span></div>
  <div class="tabs" id="tabs"><a class="on" data-c="ポケモン">ポケモン</a><a data-c="遊戯王">遊戯王</a><a data-c="ホビー">ホビー</a><select><option>オススメ順</option><option>新着順</option><option>価格が安い順</option><option>価格が高い順</option></select></div>
-
+ <div class="bn">バナー</div>
  <section class="cp" id="cp"><span class="rb">新規登録キャンペーン</span><div class="sub">登録するだけで、無料で1回あそべる！</div>
   <div class="in"><div class="th"><img src="art/attack_idle.jpg" alt=""><span class="free">FREE 1回</span><div class="ttl"><small>無料で虎拳ATTACKを体験しよう！</small>虎拳ATTACK お試しプレイ</div></div>
    <div class="nt">※本番と同じ演出で体験できます。当たり方はお試し専用（購入額以上のSCOREが必ず出ます）で、本番とは異なります。お試しでは景品の獲得・コインの付与はありません。<br>※新規登録から7日間・1アカウント1回まで（モックの仮設定）</div>
    <div class="row"><span class="cnt"><span class="ci"></span><span id="cpN">0</span><small>/1回</small></span><span style="margin-left:auto;font-size:11px;color:#16a34a;font-weight:800" id="cpSt"></span></div>
    <button type="button" class="go" id="cpGo">新規登録して無料で体験</button>
   </div></section>
- <div class="bn">バナー</div>
+
  <div class="grid" id="grid"></div>
 </div>
 <nav class="bot"><a class="on"><i></i>オリパガチャ</a><a><i></i>獲得景品</a><a><i></i>ガチャ履歴</a><a><i></i>マイページ</a></nav>
@@ -155,14 +155,14 @@ function paintList(){const S=RS.load(),rs=RS.rates(G);
  `<div class="fil">上記のほか、SCOREに応じた交換コイン数の「何かのカード」（R／AR／SR／SAR／PSA）が排出されます。</div>`}
 
 // ===== 新規登録キャンペーン（モック：ログイン状態・体験済みは localStorage）=====
-(function(){const LK="toraRush.trial.login",UK="toraRush.trial.used",MK="toraRush.trial.mode";let TRIAL_URL="";
+(function(){const LK="toraRush.trial.login",UK="toraRush.trial.used",MK="toraRush.trial.mode",OK_="toraRush.trial.old";let TRIAL_URL="";
  function setMode(m){try{localStorage.setItem(MK,m)}catch(_){}TRIAL_URL="/torecacorp/tora-rush-trial/index.html"+(m==="real"?"?mode=real":"")+"#play";$("stMode").textContent=m==="boost"?"今：案B":"今：案A";$("stReal").style.fontWeight=m==="boost"?"400":"900";$("stBoost").style.fontWeight=m==="boost"?"900":"400"}
  setMode((()=>{try{return localStorage.getItem(MK)||"boost"}catch(_){return "boost"}})());
  const g=k=>{try{return localStorage.getItem(k)==="1"}catch(_){return false}},s=(k,v)=>{try{v?localStorage.setItem(k,"1"):localStorage.removeItem(k)}catch(_){}};
- function paint(){const L=g(LK),U=g(UK),b=$("cpGo");$("cpN").textContent=U?"1":"0";
+ function paint(){const L=g(LK),U=g(UK),O=g(OK_),b=$("cpGo");$("cp").hidden=O;$("cpN").textContent=U?"1":"0";
   $("cpSt").textContent=U?"体験済み":L?"登録特典を受け取りました":"";
   b.classList.toggle("done",U);b.textContent=U?"本番の虎拳ATTACKを見る":L?"無料で体験する":"新規登録して無料で体験";
-  $("stNow").textContent="今："+(L?"登録済み":"未登録")+"・"+(U?"体験済み":"未体験")}
+  $("stNow").textContent="今："+(O?"ログイン済み・対象外（枠は出ません）":(L?"登録済み（対象）":"未ログイン")+"・"+(U?"体験済み":"未体験"))}
  paint();addEventListener("storage",paint);
  $("cpGo").addEventListener("click",()=>{if(g(UK)){const a=document.querySelector("#grid a.card.rush");if(a){a.scrollIntoView({behavior:"smooth",block:"center"});a.animate([{boxShadow:"0 0 0 0 #f59e0b"},{boxShadow:"0 0 0 6px #f59e0b"},{boxShadow:"0 0 0 0 #f59e0b"}],{duration:900,iterations:2})}return}
   if(g(LK)){location.href=TRIAL_URL;return}["su1","su2","su3"].forEach((id,i)=>$(id).hidden=i>0);$("mSu").classList.add("on")});
@@ -171,8 +171,9 @@ function paintList(){const S=RS.load(),rs=RS.rates(G);
  $("suOk").addEventListener("click",()=>{s(LK,1);paint();$("su2").hidden=true;$("su3").hidden=false});
  $("suPlay").addEventListener("click",()=>{location.href=TRIAL_URL});
  $("stReal").addEventListener("click",()=>setMode("real"));$("stBoost").addEventListener("click",()=>setMode("boost"));
- $("stReset").addEventListener("click",()=>{s(LK,0);s(UK,0);paint()});
- $("stLogin").addEventListener("click",()=>{s(LK,1);s(UK,0);paint()});
+ $("stReset").addEventListener("click",()=>{s(LK,0);s(UK,0);s(OK_,0);paint()});
+ $("stOld").addEventListener("click",()=>{s(LK,1);s(OK_,1);paint()});
+ $("stLogin").addEventListener("click",()=>{s(LK,1);s(UK,0);s(OK_,0);paint()});
  if(/from=trial/.test(location.search)){const a=document.querySelector("#grid a.card.rush");if(a)setTimeout(()=>a.scrollIntoView({block:"center"}),200)}
 })();
 </script></body></html>
