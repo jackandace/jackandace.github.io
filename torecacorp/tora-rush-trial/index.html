@@ -357,7 +357,7 @@ footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(
 <!-- ======== プロト ======== -->
 <section class="pane" id="p-play">
 <div class="game" id="game">
-<div class="trbar">無料お試しプレイ中 <small id="trMode"></small><br><small>景品の獲得・コインの付与はありません</small></div>
+<div class="trbar">無料デモプレイ中 <small id="trMode"></small><br><small>景品の獲得・コインの付与はありません</small></div>
  <div class="ghead"><a class="gback" href="/torecacorp/tora-rush-trial/front.html" aria-label="オリパ一覧に戻る">‹<span> 一覧</span></a><a class="brand" href="#play"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M3 21 12 1h4L7 21zm8 0 9-20h4l-9 20zm8 0 6-13h3l-6 13z" fill="#d6ac7b"/></svg><span>虎拳ATTACK</span></a>
   <nav class="gnav"><span class="wal" id="wal" title="保有コイン"><span class="ci"></span><b id="walN">0</b><span class="pl">＋</span></span><button type="button" class="mbtn" id="menuBtn" aria-label="メニュー" aria-expanded="false">&#9776;</button>
    <div class="gmenu" id="gmenu" role="menu">
@@ -1327,7 +1327,7 @@ const TRIAL={KEY:"toraRush.trial.used",used(){try{return localStorage.getItem(th
  res(){const r=$("res");r.querySelectorAll("[data-pick]").forEach(b=>{const p=b.parentElement;if(p)p.style.display="none"});const pm=$("pickMsg");if(pm)pm.style.display="none";
   r.querySelectorAll("div").forEach(d=>{if(d.textContent==="獲得景品")d.textContent="本番ならこの景品を獲得"});
   const a=$("again");if(a)a.textContent="演出をもう一度見る";
-  const box=document.createElement("div");box.className="trres";box.innerHTML=`<b class="t">お試しプレイの結果です</b>${TRIAL.MODE==="boost"?"お試し専用の当たり方（購入額以上のSCOREが必ず出る設定）で抽選しました。本番の当たり方とは異なります。":"本番と同じ当たり方で抽選しました（比較用）。"}お試しのため、景品の獲得・コインの付与はありません。<a href="/torecacorp/tora-rush-trial/front.html?from=trial">本番の虎拳ATTACKへ（コインをチャージ）</a><a class="sub" href="/torecacorp/tora-rush-trial/front.html">ガチャ一覧に戻る</a>`;
+  const box=document.createElement("div");box.className="trres";box.innerHTML=`<b class="t">お試しプレイの結果です</b>${TRIAL.MODE==="boost"?"お試し専用の当たり方（購入額以上のSCOREが必ず出る設定）で抽選しました。本番の当たり方とは異なります。":"本番と同じ当たり方で抽選しました（比較用）。"}お試しのため、景品の獲得・コインの付与はありません。${(()=>{try{return localStorage.getItem("toraRush.trial.login")==="1"}catch(_){return false}})()?`<a href="/torecacorp/tora-rush-trial/front.html?from=trial">本番の虎拳ATTACKへ（コインをチャージ）</a>`:`<a href="/torecacorp/tora-rush-trial/front.html?signup=1">新規登録して本番で遊ぶ</a>`}<a class="sub" href="/torecacorp/tora-rush-trial/front.html">ガチャ一覧に戻る</a>`;
   const row=$("again").parentElement;row.parentElement.insertBefore(box,row)}};
 $("trMode").textContent=TRIAL.MODE==="boost"?"（お試し専用の当たり方：購入額以上が必ず出ます）":"（比較用：本番と同じ当たり方）";
 $("trX").addEventListener("click",()=>{$("trUsed").hidden=true});
@@ -1559,7 +1559,7 @@ $("copyReq").addEventListener("click",async()=>{try{await navigator.clipboard.wr
 show(location.hash.slice(1));
 
 </script>
-<div class="trmo" id="trUsed" hidden><div class="bx"><h3>お試しプレイは終了しました</h3>無料お試しは1アカウント1回までです。<br>本番の虎拳ATTACKでは、SCOREに応じた景品を獲得できます。<div class="bb"><a class="ok" href="/torecacorp/tora-rush-trial/front.html?from=trial">本番の虎拳ATTACKへ</a><button type="button" id="trReplay">お試しの結果をもう一度見る</button><button type="button" id="trX">閉じる</button></div></div></div>
+<div class="trmo" id="trUsed" hidden><div class="bx"><h3>お試しプレイは終了しました</h3>無料お試しは1人1回までです。<br>本番の虎拳ATTACKでは、SCOREに応じた景品を獲得できます。<div class="bb"><a class="ok" href="/torecacorp/tora-rush-trial/front.html?from=trial&signup=1">本番の虎拳ATTACKへ</a><button type="button" id="trReplay">お試しの結果をもう一度見る</button><button type="button" id="trX">閉じる</button></div></div></div>
 <div class="bconf" id="bconf" role="dialog" aria-modal="true" aria-labelledby="bcT" hidden><div class="bcbox"><div class="bcT" id="bcT">虎拳ATTACK を購入しますか？</div><div class="bcR" id="bcR"></div><div class="bcW" id="bcW"></div><div class="bcB"><button type="button" class="bcN" id="bcNo">やめる</button><button type="button" class="bcY" id="bcYes">購入して START</button></div></div></div>
 </body>
 </html>
