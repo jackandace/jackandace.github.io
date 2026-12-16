@@ -59,13 +59,13 @@ button{font-family:inherit;cursor:pointer;border:none}
 .gtitle span{font-weight:normal;color:#666;font-size:12px}
 .gauge{position:relative;height:14px;background:var(--gray);border-radius:7px;margin-top:84px}
 .gfill{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .8s}
-.mk{position:absolute;bottom:18px;transform:translateX(-50%);text-align:center;width:44px}
+.mk{position:absolute;bottom:18px;transform:translateX(-50%);text-align:center;width:calc(var(--es) + 6px);display:flex;flex-direction:column;align-items:center}
 .mk .mini{width:30px;height:42px;margin:0 auto;border-radius:3px;font-size:10px;font-weight:bold;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .mk .mini.q{background:#fff3bf;color:#e67700;font-size:18px;border:1px solid #ffd43b}
-.mk .egg{width:40px;height:42px;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.mk .egg{width:var(--es);height:calc(var(--es) * 1.05);object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
 .mk .egg.wait{opacity:.95}
 .mk .egg.ready{animation:eggwob 1s infinite;filter:drop-shadow(0 0 6px #ffd43b)}
-.mk .egg.hatched{width:44px;height:48px}
+.mk .egg.hatched{width:calc(var(--es) * 1.1);height:calc(var(--es) * 1.2)}
 .st-egg{width:30px;height:32px;object-fit:contain;vertical-align:middle;margin-right:6px}
 .hatch{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;z-index:2}
 .hatch.show{display:flex}
@@ -89,7 +89,16 @@ button{font-family:inherit;cursor:pointer;border:none}
 .chest.off{background:#ced4da}.chest.on{background:linear-gradient(#ffd43b,#f08c00);box-shadow:0 0 8px #ffd43b}.chest.done{background:#adb5bd}
 .tri{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #adb5bd;margin:1px auto 0}
 .tri.on{border-top-color:var(--accent)}
-.mk .lbl{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#f03e3e;color:#fff;font-size:9px;font-weight:bold;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.mk .lbl{position:relative;background:#f03e3e;color:#fff;font-size:9px;font-weight:bold;line-height:14px;height:14px;padding:0 5px;border-radius:4px;white-space:nowrap;margin-bottom:3px}
+.mk .lbl.ok{background:var(--ok)}
+.mk .lbl.none{visibility:hidden}
+.mk .lbl.dot{width:14px;padding:0;border-radius:50%;font-size:10px}
+.noimg{width:100%;height:100%;background:repeating-linear-gradient(45deg,#e9ecef 0 14px,#f1f3f5 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#868e96;text-align:center;font-weight:bold}
+.noimg .ic{border:3px solid #adb5bd;border-radius:8px;position:relative;margin-bottom:8px}
+.noimg .ic::before{content:"";position:absolute;left:18%;bottom:18%;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:20px solid #adb5bd}
+.noimg .ic::after{content:"";position:absolute;right:20%;top:20%;width:9px;height:9px;border-radius:50%;background:#adb5bd}
+.noimg.sm .ic::before{border-left-width:7px;border-right-width:7px;border-bottom-width:10px}.noimg.sm .ic::after{width:5px;height:5px}
+.panel .sets{display:flex;gap:6px;margin-top:6px}.panel .sets button{flex:1;background:#f1f3f5;border-radius:6px;padding:6px;font-size:12px}.panel .sets button.on{background:#ffe8cc;color:#d9480f;font-weight:bold}
 .next{display:flex;justify-content:space-between;font-size:12px;margin-top:8px}
 .next b{color:var(--accent);font-size:14px}
 .allclear{color:var(--ok);font-weight:bold}
@@ -194,6 +203,8 @@ h3.sec{font-size:15px;margin:14px 14px 8px}
   <div class="quick">
     <button data-v="0">0円</button><button data-v="5000">5千</button><button data-v="12000">1.2万</button><button data-v="30000">3万</button><button data-v="50000">5万</button>
   </div>
+  <label>段階の数（UI確認用）</label>
+  <div class="sets"><button data-set="4" class="on">4段階</button><button data-set="7">7段階</button><button data-set="10">10段階</button></div>
   <label>段階と景品の設定（例）</label>
   <table id="cfg"></table>
   <div class="note">「抽選する」を押すと、確率どおりにその場で抽選します。結果は押した時点で決まり、演出はそれを見せるだけです。景品が1つの段階は100%なので、必ずその景品が当たります。</div>
@@ -274,12 +285,19 @@ h3.sec{font-size:15px;margin:14px 14px 8px}
 <script>
 // ---- demo data ----
 const COLORS=['#4263eb','#ae3ec9','#0ca678','#f76707','#e64980','#1098ad','#5c940d'];
-const stages=[
-  {amount:5000,  prizes:[{n:'景品A',sub:'PSA10',p:100,c:'#4263eb'}]},
-  {amount:10000, prizes:[{n:'景品B',sub:'PSA10',p:50,c:'#ae3ec9'},{n:'景品C',sub:'未開封BOX',p:50,c:'#0ca678'}]},
-  {amount:30000, prizes:[{n:'景品D',sub:'PSA10',p:10,c:'#f76707'},{n:'景品E',sub:'PSA9',p:30,c:'#e64980'},{n:'景品F',sub:'美品',p:60,c:'#1098ad'}]},
-  {amount:50000, prizes:[{n:'景品G',sub:'PSA10',p:20,c:'#c92a2a'},{n:'景品H',sub:'未開封BOX',p:80,c:'#5f3dc4'}]},
-];
+const P=(n,sub,p,c)=>({n,sub,p,c});
+const SETS={
+ 4:[{amount:5000,prizes:[P('景品A','PSA10',100,'#4263eb')]},
+    {amount:10000,prizes:[P('景品B','PSA10',50,'#ae3ec9'),P('景品C','未開封BOX',50,'#0ca678')]},
+    {amount:30000,prizes:[P('景品D','PSA10',10,'#f76707'),P('景品E','PSA9',30,'#e64980'),P('景品F','美品',60,'#1098ad')]},
+    {amount:50000,prizes:[P('景品G','PSA10',20,'#c92a2a'),P('景品H','未開封BOX',80,'#5f3dc4')]}]
+};
+(function(){const C=['#4263eb','#ae3ec9','#0ca678','#f76707','#e64980','#1098ad','#c92a2a','#5f3dc4','#2b8a3e','#e67700'];
+  const mk=amts=>amts.map((a,i)=>{const k=(i%3)+1, ps=k===1?[100]:k===2?[50,50]:[10,30,60];
+    return {amount:a,prizes:ps.map((p,j)=>P('景品'+String.fromCharCode(65+((i*3+j)%26)),['PSA10','PSA9','美品','未開封BOX'][(i+j)%4],p,C[(i*3+j)%C.length]))}});
+  SETS[7]=mk([3000,5000,10000,20000,30000,50000,80000]);
+  SETS[10]=mk([3000,5000,8000,10000,15000,20000,30000,40000,50000,100000]);})();
+let stages=SETS[4];
 const WHEEL_FILL=['#ffd43b','#ff922b','#fff3bf','#ffa94d','#ffe066','#fd7e14'];
 let amount=12000, page='event', bannerClosed=false;
 let st=stages.map(()=>({result:null,shipped:false}));
@@ -287,7 +305,7 @@ let cur=null, rot=0, timers=[];
 
 const $=s=>document.querySelector(s);
 const yen=v=>'¥'+v.toLocaleString();
-const maxAmt=stages[stages.length-1].amount;
+let maxAmt=stages[stages.length-1].amount;
 // 卵のグレード（必要購入額で決まる。しきい値は要確認）
 const GRADES=[{min:50000,k:'rainbow',n:'レインボー'},{min:30000,k:'gold',n:'ゴールド'},{min:10000,k:'silver',n:'シルバー'},{min:0,k:'simple',n:'シンプル'}];
 const grade=a=>GRADES.find(g=>a>=g.min);
@@ -307,12 +325,9 @@ function render(){
   bind();
 }
 function thumbHTML(size){
-  const fs=size>200?30:12, fs2=size>200?14:7;
-  return `<div class="thumb" style="width:100%;height:100%"><div class="rays"></div>
-    <div style="position:relative;font-size:${fs2}px;font-weight:bold">期間中のコイン購入額で</div>
-    <div class="t1" style="position:relative;font-size:${fs}px">ワクワク<br>抽選ゲージ</div>
-    <div class="steps" style="position:relative;font-size:${fs2+2}px">${stages.map(s=>`<b>${fmt(s.amount)}</b>`).join('')}</div>
-    <div style="position:relative;font-size:${fs2}px;margin-top:5%">金額に届くと卵が割れて景品を抽選！</div></div>`;
+  // 実装ではイベントのサムネイル画像（管理画面で登録）が入る。モックではダミー
+  const big=size>200, ic=big?64:30;
+  return `<div class="noimg ${big?'':'sm'}"><div class="ic" style="width:${ic}px;height:${ic*0.8}px"></div><div style="font-size:${big?20:11}px;letter-spacing:1px">NO IMAGE</div><div style="font-size:${big?12:7}px;font-weight:normal;margin-top:4px">イベントバナー画像${big?'（1080×1080px）':''}</div></div>`;
 }
 function topHTML(){
   return `<div class="ph" style="height:120px;margin:10px">（既存のトップバナー）</div>
@@ -326,6 +341,8 @@ function myHTML(){
 function eventHTML(){
   // 段階の目印は等間隔に置き、バーは段階の間で比例して伸ばす（金額が近い段階で卵が重ならないように）
   const N=stages.length, posOf=i=>(i+1)/N*100;
+  // 卵のサイズは段階の数で自動調整（ゲージ幅 約330pxを段階数で割る。最小20px〜最大40px）
+  const es=Math.max(20,Math.min(40,Math.floor(330/N)-8));
   let pct=0;
   for(let i=0;i<N;i++){const lo=i?stages[i-1].amount:0, hi=stages[i].amount, p0=i?posOf(i-1):0;
     if(amount>=hi){pct=posOf(i);continue}
@@ -334,12 +351,13 @@ function eventHTML(){
   const mks=stages.map((s,i)=>{
     const reached=amount>=s.amount, r=st[i].result;
     const left=posOf(i);
-    let lbl='';
+    const small=es<34;
+    let lbl=`<div class="lbl none ${small?'dot':''}">・</div>`;
     let img;
-    if(r!==null){ img=`<img class="egg hatched" src="${chickSrc(s.amount)}" alt="">`; lbl=`<div class="lbl" style="background:var(--ok)">当選</div>`; }
-    else if(reached){ img=`<img class="egg ready" src="${eggSrc(s.amount)}" alt="">`; lbl=`<div class="lbl">抽選！</div>`; }
+    if(r!==null){ img=`<img class="egg hatched" src="${chickSrc(s.amount)}" alt="">`; lbl=small?`<div class="lbl ok dot">✓</div>`:`<div class="lbl ok">当選</div>`; }
+    else if(reached){ img=`<img class="egg ready" src="${eggSrc(s.amount)}" alt="">`; lbl=small?`<div class="lbl dot">!</div>`:`<div class="lbl">抽選！</div>`; }
     else img=`<img class="egg wait" src="${eggSrc(s.amount)}" alt="">`;
-    return `<div class="mk" style="left:${Math.min(left,95)}%">${lbl}${img}<div class="tri ${reached?'on':''}"></div></div>`;
+    return `<div class="mk" style="left:${left}%">${lbl}${img}<div class="tri ${reached?'on':''}"></div></div>`;
   }).join('');
   const blocks=stages.map((s,i)=>{
     const reached=amount>=s.amount, r=st[i].result;
@@ -355,8 +373,8 @@ function eventHTML(){
   return `<div style="aspect-ratio:1/1">${thumbHTML(370)}</div>
   <div class="period">期間 12/20 12:00 〜 12/27 23:59</div>
   <div class="box"><div class="gtitle">イベント購入額<span>${yen(amount)} ／ ${yen(maxAmt)}</span></div>
-    <div class="gauge"><div class="gfill" style="width:${pct}%"></div>${mks}</div>
-    <div class="next">${nextS?`<span>次の景品まであと <b>${yen(nextS.amount-amount)}</b></span>`:`<span class="allclear">すべての段階を達成しました！</span>`}<span style="color:#888">${stages.map(s=>fmt(s.amount)).join('／')}</span></div></div>
+    <div class="gauge" style="--es:${es}px;margin-top:${Math.round(es*1.2)+42}px;margin-right:${Math.round(es/2)}px"><div class="gfill" style="width:${pct}%"></div>${mks}</div>
+    <div class="next">${nextS?`<span>次の景品まであと <b>${yen(nextS.amount-amount)}</b></span>`:`<span class="allclear">すべての段階を達成しました！</span>`}<span style="color:#888">${N<=5?stages.map(s=>fmt(s.amount)).join('／'):`全${N}段階`}</span></div></div>
   <h3 class="sec">景品一覧</h3>${blocks}
   <div class="notice"><b>⚠ 注意事項</b><br>・期間中のコイン購入額（決済完了分）の合計で判定します。<br>・各段階の抽選は1人1回です。表示の確率で景品が決まります。<br>・景品は発送のみ。コインへの交換はできません。<br>・期間終了後、未抽選・未発送の分は自動で処理します（配送先の登録が必要です）。</div>`;
 }
@@ -473,7 +491,11 @@ $('#amt').oninput=e=>setAmt(e.target.value);
 document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>setAmt(b.dataset.v));
 $('#reset').onclick=()=>{st=stages.map(()=>({result:null,shipped:false}));bannerClosed=false;page='event';setAmt(12000)};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{page=b.dataset.p==='top'?'top':b.dataset.p==='my'?'my':page;render()});
-$('#cfg').innerHTML='<tr><th>段階</th><th>景品と確率</th></tr>'+stages.map(s=>`<tr><td>${fmt(s.amount)}円</td><td>${s.prizes.map(p=>p.n+' '+p.p+'%').join('／')}</td></tr>`).join('');
+function cfgTable(){$('#cfg').innerHTML='<tr><th>段階</th><th>景品と確率</th></tr>'+stages.map(s=>`<tr><td>${fmt(s.amount)}円</td><td>${s.prizes.map(p=>p.n+' '+p.p+'%').join('／')}</td></tr>`).join('');}
+function useSet(n){stages=SETS[n];maxAmt=stages[stages.length-1].amount;st=stages.map(()=>({result:null,shipped:false}));
+  $('#amt').max=Math.round(maxAmt*1.1);document.querySelectorAll('[data-set]').forEach(b=>b.classList.toggle('on',+b.dataset.set===n));cfgTable();setAmt(Math.min(amount,maxAmt))}
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>useSet(+b.dataset.set));
+cfgTable();
 setAmt(12000);
 </script>
 </body>
