@@ -247,7 +247,7 @@ h3.sec{font-size:15px;margin:14px 14px 8px}
     </div>
     <div class="win" id="winView">
       <div class="light"></div>
-      <div class="wt">当選！</div>
+      <div class="wt">獲得！</div>
       <div class="bigcard" id="bigCard"></div>
       <div class="wn" id="winName"></div>
       <div class="wp" id="winProb"></div>
@@ -354,7 +354,7 @@ function eventHTML(){
     const small=es<34;
     let lbl=`<div class="lbl none ${small?'dot':''}">・</div>`;
     let img;
-    if(r!==null){ img=`<img class="egg hatched" src="${chickSrc(s.amount)}" alt="">`; lbl=small?`<div class="lbl ok dot">✓</div>`:`<div class="lbl ok">当選</div>`; }
+    if(r!==null){ img=`<img class="egg hatched" src="${chickSrc(s.amount)}" alt="">`; lbl=small?`<div class="lbl ok dot">✓</div>`:`<div class="lbl ok">獲得</div>`; }
     else if(reached){ img=`<img class="egg ready" src="${eggSrc(s.amount)}" alt="">`; lbl=small?`<div class="lbl dot">!</div>`:`<div class="lbl">抽選！</div>`; }
     else img=`<img class="egg wait" src="${eggSrc(s.amount)}" alt="">`;
     return `<div class="mk" style="left:${left}%">${lbl}${img}<div class="tri ${reached?'on':''}"></div></div>`;
@@ -366,7 +366,7 @@ function eventHTML(){
     else if(r===null) btn=`<button class="btn b-draw" data-draw="${i}">抽選する</button>`;
     else if(!st[i].shipped) btn=`<button class="btn b-ship" data-ship="${i}">発送依頼する</button>`;
     else btn=`<button class="btn b-done">発送依頼済み</button>`;
-    const head=r!==null?`<span class="won">当選：${s.prizes[r].n}</span>`:(reached?`<span class="badge">抽選できます！</span>`:'');
+    const head=r!==null?`<span class="won">獲得：${s.prizes[r].n}</span>`:(reached?`<span class="badge">抽選できます！</span>`:'');
     const cards=s.prizes.map((pr,j)=>`<div class="pc ${r!==null?(j===r?'hit':'dim'):''}">${cardHTML(pr)}<div class="nm">${pr.n}（${pr.sub}）</div><div class="pr">${pr.p}%</div></div>`).join('');
     return `<div class="stage"><div class="st-h"><span><img class="st-egg" src="${r!==null?chickSrc(s.amount):eggSrc(s.amount)}" alt="">${fmt(s.amount)}円${reached?'達成':''}<small style="color:#888;font-weight:normal;font-size:11px;margin-left:4px">${grade(s.amount).n}の卵</small></span>${head}</div><div class="cards">${cards}</div>${btn}</div>`;
   }).join('');

@@ -227,7 +227,7 @@ function stageHTML(s,i){
 function resHTML(){
   return `<div class="demo">抽選結果と発送の状況（運営の確認用）。数字はダミーです。</div>
   ${ev.stages.map((s,i)=>{const n=s.pz.reduce((a,p)=>a+p.drawn,0);return `<div class="card"><h2>段階${i+1}　${yen(s.amt)} <small>抽選 ${n}件</small></h2>
-   <table class="ev res"><tr><th>景品</th><th class="r">設定確率</th><th class="r">当選数</th><th class="r">実績</th><th></th><th class="r">発送依頼済み</th><th class="r">未依頼</th></tr>
+   <table class="ev res"><tr><th>景品</th><th class="r">設定確率</th><th class="r">獲得数</th><th class="r">実績</th><th></th><th class="r">発送依頼済み</th><th class="r">未依頼</th></tr>
    ${s.pz.map(p=>{const r=n?Math.round(p.drawn/n*1000)/10:0;const sh=Math.round(p.drawn*0.8);return `<tr><td><div class="cname"><div class="cthumb" style="background:linear-gradient(150deg,${cardColor(p.card)},#212529)"></div>${p.card}（${p.st}）</div></td><td class="r">${p.p}%</td><td class="r">${p.drawn}</td><td class="r">${r}%</td><td><div class="bar"><i style="width:${r}%"></i></div></td><td class="r">${sh}</td><td class="r">${p.drawn-sh}</td></tr>`}).join('')}
    </table></div>`}).join('')}`;
 }
