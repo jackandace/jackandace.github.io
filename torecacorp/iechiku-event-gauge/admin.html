@@ -27,7 +27,7 @@ h1{font-size:22px}
 .btn.sm{padding:4px 10px;font-size:12.5px}
 .btn.ghost{border-style:dashed;color:var(--pri);border-color:var(--pri);background:#fff}
 .card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px}
-.card h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
 .card h2 small{font-weight:normal;color:var(--sub);font-size:12.5px}
 .f{margin-bottom:12px}
 .f label{display:block;font-weight:bold;font-size:13px;margin-bottom:5px}
@@ -107,14 +107,16 @@ const CARDS=[
  {n:'ナンジャモ SAR',c:'#e64980'},{n:'ルギア SA',c:'#1c7ed6'},{n:'レックウザ SA',c:'#0ca678'},
  {n:'未開封BOX（拡張パック）',c:'#495057'},{n:'未開封BOX（ハイクラス）',c:'#343a40'},{n:'ブラッキー SA',c:'#212529'},{n:'シロナの覇気 SAR',c:'#ae3ec9'}
 ];
+const EGG=[{min:50000,k:'rainbow',n:'レインボー'},{min:30000,k:'gold',n:'ゴールド'},{min:10000,k:'silver',n:'シルバー'},{min:0,k:'simple',n:'シンプル'}];
+const eggGrade=a=>EGG.find(g=>+a>=g.min);
 const STATES=['PSA10','PSA9','美品','未開封','状態A'];
 const WF=['#ffd43b','#ff922b','#ffe8cc','#ffa94d','#ffec99','#fd7e14'];
 let view='list', tab='edit';
 let ev={name:'ワクワク抽選ゲージ',start:'2026-12-20T12:00',end:'2026-12-27T23:59',notes:'・期間中のコイン購入額（決済完了分）の合計で判定します。\n・各段階の抽選は1人1回です。表示の確率で景品が決まります。\n・景品は発送のみ。コインへの交換はできません。',live:true,
  stages:[
-  {amt:30000, locked:true, pz:[{card:'ピカチュウ プロモ',st:'PSA10',p:100,drawn:132}]},
-  {amt:100000,locked:true, pz:[{card:'ナンジャモ SAR',st:'PSA10',p:50,drawn:21},{card:'未開封BOX（拡張パック）',st:'未開封',p:50,drawn:19}]},
-  {amt:300000,locked:false,pz:[{card:'リザードンex SAR',st:'PSA10',p:10,drawn:0},{card:'ルギア SA',st:'PSA9',p:30,drawn:0},{card:'ブラッキー SA',st:'美品',p:60,drawn:0}]},
+  {amt:5000, locked:true, pz:[{card:'ピカチュウ プロモ',st:'PSA10',p:100,drawn:132}]},
+  {amt:10000,locked:true, pz:[{card:'ナンジャモ SAR',st:'PSA10',p:50,drawn:21},{card:'未開封BOX（拡張パック）',st:'未開封',p:50,drawn:19}]},
+  {amt:30000,locked:false,pz:[{card:'リザードンex SAR',st:'PSA10',p:10,drawn:0},{card:'ルギア SA',st:'PSA9',p:30,drawn:0},{card:'ブラッキー SA',st:'美品',p:60,drawn:0}]},
  ]};
 const others=[{name:'年末ゲリラゲージ（6時間限定）',start:'2026-12-31 18:00',end:'2026-12-31 23:59',stages:2,live:false},{name:'11月 感謝ゲージ',start:'2026-11-01 12:00',end:'2026-11-15 23:59',stages:4,live:false}];
 
@@ -187,7 +189,7 @@ function editHTML(errs){
     <div class="f"><label>注意事項</label><textarea id="evNotes">${ev.notes}</textarea></div>
     <div class="f"><label>表示</label><span class="switch ${ev.live?'on':''}" id="evLive"><i></i>${ev.live?'表示する':'表示しない'}</span><div class="hint">ONにすると、他のイベントは自動で非表示になります（同時に表示できるのは1つ）。</div></div>
   </div>
-  <div class="card"><h2>段階と景品 <small>段階ごとに景品を複数登録し、確率を設定します。景品が1つなら100%で確定です。</small></h2>
+  <div class="card"><h2>段階と景品 <small>段階ごとに景品を複数登録し、確率を設定します。景品が1つなら100%で確定です。卵のデザインは必要購入額で自動で決まります（1万未満：シンプル／1万以上：シルバー／3万以上：ゴールド／5万以上：レインボー）。</small></h2>
     ${ev.stages.map((s,i)=>stageHTML(s,i)).join('')}
     <button class="btn ghost" id="addStage">＋ 段階を追加</button>
   </div>
@@ -200,7 +202,7 @@ function stageHTML(s,i){
   return `<div class="stage ${s._err?'err':''}">
     <div class="sh"><span class="no">段階${i+1}</span>
       <span class="amt">必要購入額 <input type="number" step="1000" min="0" value="${s.amt}" data-amt="${i}"> 円</span>
-      <span style="color:var(--sub);font-size:12.5px">${yen(s.amt)}</span>
+      <span style="color:var(--sub);font-size:12.5px">${yen(s.amt)}</span><span style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--sub)"><img src="assets/egg_${eggGrade(s.amt).k}.png" style="width:26px;height:28px;object-fit:contain">${eggGrade(s.amt).n}の卵</span>
       <span class="sp"></span>
       ${s.locked?`<span class="lock" title="抽選済みのユーザーがいるため、景品の削除と確率の変更はできません">🔒 抽選済み ${drawnTotal}件</span>`:''}
       <span class="sum ${ok?'ok':'ng'}">合計 ${sum}%</span>

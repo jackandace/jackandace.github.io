@@ -57,11 +57,33 @@ button{font-family:inherit;cursor:pointer;border:none}
 .box{background:#fff;border-radius:12px;margin:0 10px 10px;padding:12px;border:1px solid #eee}
 .gtitle{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:bold}
 .gtitle span{font-weight:normal;color:#666;font-size:12px}
-.gauge{position:relative;height:14px;background:var(--gray);border-radius:7px;margin-top:92px}
+.gauge{position:relative;height:14px;background:var(--gray);border-radius:7px;margin-top:84px}
 .gfill{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .8s}
 .mk{position:absolute;bottom:18px;transform:translateX(-50%);text-align:center;width:44px}
 .mk .mini{width:30px;height:42px;margin:0 auto;border-radius:3px;font-size:10px;font-weight:bold;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .mk .mini.q{background:#fff3bf;color:#e67700;font-size:18px;border:1px solid #ffd43b}
+.mk .egg{width:40px;height:42px;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.mk .egg.wait{opacity:.95}
+.mk .egg.ready{animation:eggwob 1s infinite;filter:drop-shadow(0 0 6px #ffd43b)}
+.mk .egg.hatched{width:44px;height:48px}
+.st-egg{width:30px;height:32px;object-fit:contain;vertical-align:middle;margin-right:6px}
+.hatch{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;z-index:2}
+.hatch.show{display:flex}
+.hatch .ttl{margin-top:70px}
+.hatch .hb{position:relative;width:260px;height:280px;margin-top:40px}
+.hatch .hb img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+.hatch .he.shake{animation:eggshake .18s 7 linear}
+.hatch .he.crack{animation:eggcrack .35s forwards}
+.hatch .hc{opacity:0;transform:scale(.3)}
+.hatch .hc.pop{animation:chickpop .6s cubic-bezier(.2,1.5,.4,1) forwards}
+.hatch .flash{position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(#fff 0,rgba(255,255,255,0) 65%);opacity:0}
+.hatch .flash.on{animation:flash .6s}
+.hatch .hmsg{position:relative;margin-top:24px;font-size:15px;font-weight:bold;min-height:22px}
+@keyframes eggwob{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+@keyframes eggshake{0%{transform:rotate(0) translateX(0)}25%{transform:rotate(-8deg) translateX(-6px)}75%{transform:rotate(8deg) translateX(6px)}100%{transform:rotate(0)}}
+@keyframes eggcrack{to{transform:scale(1.25);opacity:0}}
+@keyframes chickpop{to{opacity:1;transform:scale(1)}}
+@keyframes flash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 .chest{width:44px;height:14px;margin:2px auto 0;border-radius:3px 3px 2px 2px;position:relative}
 .chest::before{content:"";position:absolute;left:18px;top:3px;width:8px;height:7px;border-radius:2px;background:rgba(0,0,0,.25)}
 .chest.off{background:#ced4da}.chest.on{background:linear-gradient(#ffd43b,#f08c00);box-shadow:0 0 8px #ffd43b}.chest.done{background:#adb5bd}
@@ -168,9 +190,9 @@ h3.sec{font-size:15px;margin:14px 14px 8px}
   <p>いえちく様向けの動作イメージです。色・文言・カード画像は仮です（ゲージとボタンの色は、いえちくサイトのトーンに合わせて実装時に変更します）。</p>
   <label>期間中の購入額（デモ用）</label>
   <div class="amt" id="amtv">¥0</div>
-  <input type="range" id="amt" min="0" max="350000" step="1000" value="126000">
+  <input type="range" id="amt" min="0" max="60000" step="500" value="12000">
   <div class="quick">
-    <button data-v="0">0円</button><button data-v="30000">3万</button><button data-v="126000">12.6万</button><button data-v="300000">30万</button>
+    <button data-v="0">0円</button><button data-v="5000">5千</button><button data-v="12000">1.2万</button><button data-v="30000">3万</button><button data-v="50000">5万</button>
   </div>
   <label>段階と景品の設定（例）</label>
   <table id="cfg"></table>
@@ -194,6 +216,12 @@ h3.sec{font-size:15px;margin:14px 14px 8px}
   <!-- draw overlay -->
   <div class="ov draw" id="drawOv">
     <div class="burst"></div>
+    <div class="hatch" id="hatchView">
+      <div class="ttl" id="hatchTtl">卵が割れるよ…！</div>
+      <div class="stg" id="hatchStage"></div>
+      <div class="hb"><div class="flash" id="hFlash"></div><img class="he" id="hEgg" alt=""><img class="hc" id="hChick" alt=""></div>
+      <div class="hmsg" id="hMsg"></div>
+    </div>
     <div id="spinView">
       <div class="ttl">抽選中…</div>
       <div class="stg" id="drawStage"></div>
@@ -247,18 +275,25 @@ h3.sec{font-size:15px;margin:14px 14px 8px}
 // ---- demo data ----
 const COLORS=['#4263eb','#ae3ec9','#0ca678','#f76707','#e64980','#1098ad','#5c940d'];
 const stages=[
-  {amount:30000, prizes:[{n:'景品A',sub:'PSA10',p:100,c:'#4263eb'}]},
-  {amount:100000,prizes:[{n:'景品B',sub:'PSA10',p:50,c:'#ae3ec9'},{n:'景品C',sub:'未開封BOX',p:50,c:'#0ca678'}]},
-  {amount:300000,prizes:[{n:'景品D',sub:'PSA10',p:10,c:'#f76707'},{n:'景品E',sub:'PSA9',p:30,c:'#e64980'},{n:'景品F',sub:'美品',p:60,c:'#1098ad'}]},
+  {amount:5000,  prizes:[{n:'景品A',sub:'PSA10',p:100,c:'#4263eb'}]},
+  {amount:10000, prizes:[{n:'景品B',sub:'PSA10',p:50,c:'#ae3ec9'},{n:'景品C',sub:'未開封BOX',p:50,c:'#0ca678'}]},
+  {amount:30000, prizes:[{n:'景品D',sub:'PSA10',p:10,c:'#f76707'},{n:'景品E',sub:'PSA9',p:30,c:'#e64980'},{n:'景品F',sub:'美品',p:60,c:'#1098ad'}]},
+  {amount:50000, prizes:[{n:'景品G',sub:'PSA10',p:20,c:'#c92a2a'},{n:'景品H',sub:'未開封BOX',p:80,c:'#5f3dc4'}]},
 ];
 const WHEEL_FILL=['#ffd43b','#ff922b','#fff3bf','#ffa94d','#ffe066','#fd7e14'];
-let amount=126000, page='event', bannerClosed=false;
+let amount=12000, page='event', bannerClosed=false;
 let st=stages.map(()=>({result:null,shipped:false}));
 let cur=null, rot=0, timers=[];
 
 const $=s=>document.querySelector(s);
 const yen=v=>'¥'+v.toLocaleString();
 const maxAmt=stages[stages.length-1].amount;
+// 卵のグレード（必要購入額で決まる。しきい値は要確認）
+const GRADES=[{min:50000,k:'rainbow',n:'レインボー'},{min:30000,k:'gold',n:'ゴールド'},{min:10000,k:'silver',n:'シルバー'},{min:0,k:'simple',n:'シンプル'}];
+const grade=a=>GRADES.find(g=>a>=g.min);
+const eggSrc=a=>`assets/egg_${grade(a).k}.png`, chickSrc=a=>`assets/chick_${grade(a).k}.png`;
+const fmt=a=>a>=10000?(a/10000)+'万':a.toLocaleString();
+GRADES.forEach(g=>{['egg','chick'].forEach(t=>{const im=new Image();im.src=`assets/${t}_${g.k}.png`})});
 
 function cardHTML(pr,cls=''){return `<div class="cimg ${cls}" style="background:linear-gradient(150deg,${pr.c},#212529)">${pr.n}<small>${pr.sub}</small></div>`}
 
@@ -276,8 +311,8 @@ function thumbHTML(size){
   return `<div class="thumb" style="width:100%;height:100%"><div class="rays"></div>
     <div style="position:relative;font-size:${fs2}px;font-weight:bold">期間中のコイン購入額で</div>
     <div class="t1" style="position:relative;font-size:${fs}px">ワクワク<br>抽選ゲージ</div>
-    <div class="steps" style="position:relative;font-size:${fs2+2}px">${stages.map(s=>`<b>${s.amount/10000}万</b>`).join('')}</div>
-    <div style="position:relative;font-size:${fs2}px;margin-top:5%">段階ごとに豪華景品を抽選でプレゼント！</div></div>`;
+    <div class="steps" style="position:relative;font-size:${fs2+2}px">${stages.map(s=>`<b>${fmt(s.amount)}</b>`).join('')}</div>
+    <div style="position:relative;font-size:${fs2}px;margin-top:5%">金額に届くと卵が割れて景品を抽選！</div></div>`;
 }
 function topHTML(){
   return `<div class="ph" style="height:120px;margin:10px">（既存のトップバナー）</div>
@@ -289,18 +324,22 @@ function myHTML(){
   <div class="menu"><div><i></i>獲得景品・発送</div><div><i></i>配送先の登録</div><div class="ev" id="goEv"><i></i><b>イベント</b><em>開催中</em></div><div><i></i>購入履歴</div><div><i></i>お問い合わせ</div></div>`;
 }
 function eventHTML(){
-  const pct=Math.min(amount/maxAmt,1)*100;
+  // 段階の目印は等間隔に置き、バーは段階の間で比例して伸ばす（金額が近い段階で卵が重ならないように）
+  const N=stages.length, posOf=i=>(i+1)/N*100;
+  let pct=0;
+  for(let i=0;i<N;i++){const lo=i?stages[i-1].amount:0, hi=stages[i].amount, p0=i?posOf(i-1):0;
+    if(amount>=hi){pct=posOf(i);continue}
+    pct=p0+(posOf(i)-p0)*Math.max(0,(amount-lo)/(hi-lo));break}
   const nextS=stages.find(s=>amount<s.amount);
   const mks=stages.map((s,i)=>{
     const reached=amount>=s.amount, r=st[i].result;
-    const left=s.amount/maxAmt*100;
-    let mini, lbl='';
-    if(r!==null){const pr=s.prizes[r]; mini=`<div class="mini" style="background:${pr.c}">${pr.n.slice(-1)}</div>`; lbl=`<div class="lbl" style="background:var(--ok)">当選</div>`}
-    else if(s.prizes.length>1) mini=`<div class="mini q">？</div>`;
-    else {const pr=s.prizes[0]; mini=`<div class="mini" style="background:${pr.c}">${pr.n.slice(-1)}</div>`}
-    if(reached&&r===null) lbl=`<div class="lbl">抽選！</div>`;
-    const cls=r!==null?'done':reached?'on':'off';
-    return `<div class="mk" style="left:${Math.min(left,96)}%">${lbl}${mini}<div class="chest ${cls}"></div><div class="tri ${reached?'on':''}"></div></div>`;
+    const left=posOf(i);
+    let lbl='';
+    let img;
+    if(r!==null){ img=`<img class="egg hatched" src="${chickSrc(s.amount)}" alt="">`; lbl=`<div class="lbl" style="background:var(--ok)">当選</div>`; }
+    else if(reached){ img=`<img class="egg ready" src="${eggSrc(s.amount)}" alt="">`; lbl=`<div class="lbl">抽選！</div>`; }
+    else img=`<img class="egg wait" src="${eggSrc(s.amount)}" alt="">`;
+    return `<div class="mk" style="left:${Math.min(left,95)}%">${lbl}${img}<div class="tri ${reached?'on':''}"></div></div>`;
   }).join('');
   const blocks=stages.map((s,i)=>{
     const reached=amount>=s.amount, r=st[i].result;
@@ -311,13 +350,13 @@ function eventHTML(){
     else btn=`<button class="btn b-done">発送依頼済み</button>`;
     const head=r!==null?`<span class="won">当選：${s.prizes[r].n}</span>`:(reached?`<span class="badge">抽選できます！</span>`:'');
     const cards=s.prizes.map((pr,j)=>`<div class="pc ${r!==null?(j===r?'hit':'dim'):''}">${cardHTML(pr)}<div class="nm">${pr.n}（${pr.sub}）</div><div class="pr">${pr.p}%</div></div>`).join('');
-    return `<div class="stage"><div class="st-h"><span>${s.amount/10000}万円${reached?'達成':''}</span>${head}</div><div class="cards">${cards}</div>${btn}</div>`;
+    return `<div class="stage"><div class="st-h"><span><img class="st-egg" src="${r!==null?chickSrc(s.amount):eggSrc(s.amount)}" alt="">${fmt(s.amount)}円${reached?'達成':''}<small style="color:#888;font-weight:normal;font-size:11px;margin-left:4px">${grade(s.amount).n}の卵</small></span>${head}</div><div class="cards">${cards}</div>${btn}</div>`;
   }).join('');
   return `<div style="aspect-ratio:1/1">${thumbHTML(370)}</div>
   <div class="period">期間 12/20 12:00 〜 12/27 23:59</div>
   <div class="box"><div class="gtitle">イベント購入額<span>${yen(amount)} ／ ${yen(maxAmt)}</span></div>
     <div class="gauge"><div class="gfill" style="width:${pct}%"></div>${mks}</div>
-    <div class="next">${nextS?`<span>次の景品まであと <b>${yen(nextS.amount-amount)}</b></span>`:`<span class="allclear">すべての段階を達成しました！</span>`}<span style="color:#888">${stages.map(s=>s.amount/10000+'万').join('／')}</span></div></div>
+    <div class="next">${nextS?`<span>次の景品まであと <b>${yen(nextS.amount-amount)}</b></span>`:`<span class="allclear">すべての段階を達成しました！</span>`}<span style="color:#888">${stages.map(s=>fmt(s.amount)).join('／')}</span></div></div>
   <h3 class="sec">景品一覧</h3>${blocks}
   <div class="notice"><b>⚠ 注意事項</b><br>・期間中のコイン購入額（決済完了分）の合計で判定します。<br>・各段階の抽選は1人1回です。表示の確率で景品が決まります。<br>・景品は発送のみ。コインへの交換はできません。<br>・期間終了後、未抽選・未発送の分は自動で処理します（配送先の登録が必要です）。</div>`;
 }
@@ -361,17 +400,29 @@ function startDraw(i){
   rot=0;
   const w=$('#wheel'); w.style.transition='none'; w.style.transform='rotate(0deg)'; w.classList.remove('glow');
   w.innerHTML=wheelSVG(s); bulbs();
-  $('#drawStage').textContent=`${s.amount/10000}万円達成の抽選`;
+  $('#drawStage').textContent=`${fmt(s.amount)}円達成の抽選`;
   $('#drawMsg').textContent=s.prizes.length===1?'この段階の景品は1つです（確定）':'どの景品に止まるかな？';
-  $('#spinView').style.display='block'; $('#winView').classList.remove('show'); $('#fx').innerHTML='';
+  $('#spinView').style.display='none'; $('#winView').classList.remove('show'); $('#fx').innerHTML='';
   $('#skip').style.display='block';
   $('#drawOv').classList.add('show');
   clearT();
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    rot=360*6+(360-target);
-    w.style.transition=''; w.style.transform=`rotate(${rot}deg)`;
-  }));
-  timers.push(setTimeout(stopped,4300));
+  // ① 卵が割れる
+  const g=grade(s.amount), he=$('#hEgg'), hc=$('#hChick');
+  he.src=eggSrc(s.amount); hc.src=chickSrc(s.amount);
+  he.className='he'; hc.className='hc'; $('#hFlash').className='flash';
+  $('#hatchTtl').textContent=`${g.n}の卵`; $('#hatchStage').textContent=`${fmt(s.amount)}円達成！`; $('#hMsg').textContent='…ピキッ';
+  $('#hatchView').classList.add('show');
+  requestAnimationFrame(()=>he.classList.add('shake'));
+  timers.push(setTimeout(()=>{he.classList.add('crack');$('#hFlash').classList.add('on');hc.classList.add('pop');$('#hMsg').textContent='卵が割れた！ルーレットへ！'},1300));
+  // ② ルーレットへ
+  timers.push(setTimeout(()=>{
+    $('#hatchView').classList.remove('show'); $('#spinView').style.display='block';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      rot=360*6+(360-target);
+      w.style.transition=''; w.style.transform=`rotate(${rot}deg)`;
+    }));
+    timers.push(setTimeout(stopped,4300));
+  },2900));
 }
 function stopped(){
   $('#wheel').classList.add('glow'); const p=$('#pointer'); p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit');
@@ -381,11 +432,11 @@ function stopped(){
 function showWin(){
   clearT();
   const s=stages[cur], pr=s.prizes[st[cur].result];
-  $('#spinView').style.display='none'; $('#skip').style.display='none';
+  $('#spinView').style.display='none'; $('#hatchView').classList.remove('show'); $('#skip').style.display='none';
   const bc=$('#bigCard'); bc.style.background=`linear-gradient(150deg,${pr.c},#212529)`; bc.innerHTML=`${pr.n}<small>${pr.sub}</small><small>（カード画像）</small>`;
   bc.style.animation='none'; void bc.offsetWidth; bc.style.animation='';
   $('#winName').textContent=`${pr.n}（${pr.sub}）`;
-  $('#winProb').textContent=`${s.amount/10000}万円達成 ／ 当選確率 ${pr.p}%`;
+  $('#winProb').textContent=`${fmt(s.amount)}円達成 ／ 当選確率 ${pr.p}%`;
   const wv=$('#winView'); wv.classList.remove('show'); void wv.offsetWidth; wv.classList.add('show');
   wv.querySelectorAll('.wt,.acts').forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''});
   confetti(); render();
@@ -420,10 +471,10 @@ $('#doneOk').onclick=()=>{$('#doneOv').classList.remove('show');page='event';ren
 function setAmt(v){amount=+v;$('#amt').value=v;$('#amtv').textContent=yen(amount);render()}
 $('#amt').oninput=e=>setAmt(e.target.value);
 document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>setAmt(b.dataset.v));
-$('#reset').onclick=()=>{st=stages.map(()=>({result:null,shipped:false}));bannerClosed=false;page='event';setAmt(126000)};
+$('#reset').onclick=()=>{st=stages.map(()=>({result:null,shipped:false}));bannerClosed=false;page='event';setAmt(12000)};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{page=b.dataset.p==='top'?'top':b.dataset.p==='my'?'my':page;render()});
-$('#cfg').innerHTML='<tr><th>段階</th><th>景品と確率</th></tr>'+stages.map(s=>`<tr><td>${s.amount/10000}万円</td><td>${s.prizes.map(p=>p.n+' '+p.p+'%').join('／')}</td></tr>`).join('');
-setAmt(126000);
+$('#cfg').innerHTML='<tr><th>段階</th><th>景品と確率</th></tr>'+stages.map(s=>`<tr><td>${fmt(s.amount)}円</td><td>${s.prizes.map(p=>p.n+' '+p.p+'%').join('／')}</td></tr>`).join('');
+setAmt(12000);
 </script>
 </body>
 </html>
