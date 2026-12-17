@@ -210,6 +210,7 @@ h3.sec{font-size:15px;margin:14px 14px 8px}
   <div class="note">「抽選する」を押すと、確率どおりにその場で抽選します。結果は押した時点で決まり、演出はそれを見せるだけです。景品が1つの段階は100%なので、必ずその景品が当たります。</div>
   <button class="reset" id="reset">最初からやり直す</button>
   <a href="admin.html" style="display:block;text-align:center;margin-top:10px;color:#1971c2;font-size:12.5px">管理画面の登録モックを見る →</a>
+  <a href="handoff.html" style="display:block;text-align:center;margin-top:6px;color:#1971c2;font-size:12.5px">実装用データ一式（ダウンロード）→</a>
 </div>
 
 <div class="phone">
@@ -454,7 +455,7 @@ function showWin(){
   const bc=$('#bigCard'); bc.style.background=`linear-gradient(150deg,${pr.c},#212529)`; bc.innerHTML=`${pr.n}<small>${pr.sub}</small><small>（カード画像）</small>`;
   bc.style.animation='none'; void bc.offsetWidth; bc.style.animation='';
   $('#winName').textContent=`${pr.n}（${pr.sub}）`;
-  $('#winProb').textContent=`${fmt(s.amount)}円達成 ／ 当選確率 ${pr.p}%`;
+  $('#winProb').textContent=`${fmt(s.amount)}円達成 ／ 獲得確率 ${pr.p}%`;
   const wv=$('#winView'); wv.classList.remove('show'); void wv.offsetWidth; wv.classList.add('show');
   wv.querySelectorAll('.wt,.acts').forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''});
   confetti(); render();

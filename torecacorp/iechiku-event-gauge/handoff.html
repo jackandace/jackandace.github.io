@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>【KAN-959】いえちく 課金イベントゲージ 実装用データ一式</title>
+<style>
+:root{--pri:#e8590c;--pri-l:#fff4e6;--ok:#2b8a3e;--bd:#e5e7eb;--sub:#6b7280;--blue:#1971c2}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","IPAPGothic",sans-serif;color:#1f2937;background:#f6f7f9;line-height:1.7;font-size:15px}
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px 70px}
+h1{font-size:24px;line-height:1.4;margin:0 0 4px}
+.meta{color:var(--sub);font-size:13px;margin-bottom:20px}
+h2{font-size:18px;margin:34px 0 12px;padding-left:10px;border-left:5px solid var(--pri)}
+h3{font-size:15px;margin:18px 0 6px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.lead{background:var(--pri-l);border:1px solid #ffd8a8;border-radius:12px;padding:16px 20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{display:block;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;text-decoration:none;color:inherit}
+.tile:hover{border-color:var(--pri)}
+.tile b{color:var(--blue);font-size:15px}
+.tile small{display:block;color:var(--sub);font-size:12.5px;margin-top:4px;line-height:1.6}
+.dl{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--pri);color:#fff;text-decoration:none;border-radius:10px;padding:11px 16px;font-weight:bold;font-size:14px}
+.btn.sub{background:#fff;color:var(--pri);border:2px solid var(--pri)}
+.btn small{font-weight:normal;opacity:.85;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th,td{border:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#fafafa}
+.eggs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.egg{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center;font-size:12.5px}
+.egg .pics{display:flex;justify-content:center;gap:6px;background:repeating-conic-gradient(#f1f3f5 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:8px;padding:8px}
+.egg img{height:84px;object-fit:contain}
+.egg b{display:block;margin-top:6px;font-size:14px}
+.egg code{font-size:11px;color:var(--sub)}
+code{background:#f1f3f5;border-radius:4px;padding:1px 5px;font-size:13px}
+ul,ol{margin:6px 0;padding-left:22px} li{margin:3px 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px}
+.flow span{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:5px 10px}
+.flow i{color:var(--pri);font-style:normal}
+.tag{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 6px;background:#fff5f5;color:#e03131;margin-right:4px}
+.note{color:var(--sub);font-size:13px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.eggs{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>いえちく 課金イベントゲージ<br>実装用データ一式</h1>
+  <div class="meta">Jira KAN-959 ／ 2026年12月17日 更新</div>
+
+  <div class="lead">
+    睦宮さん、卵の素材が届いたので、モックに反映しました。このページに<b>モック・HTMLデータ・素材のダウンロード</b>と、<b>前回（12/11）からの変更点</b>をまとめています。<br>
+    12/18（金）のdemoは、この内容でお願いします。
+  </div>
+
+  <h2>1. モックを見る</h2>
+  <div class="grid">
+    <a class="tile" href="./" target="_blank"><b>ユーザー画面モック →</b><small>左のパネルで購入額・段階数（4/7/10）を切り替えられます。「抽選する」→ 卵が割れる → ルーレット → 獲得 → 発送依頼まで動きます。</small></a>
+    <a class="tile" href="admin.html" target="_blank"><b>管理画面モック →</b><small>イベント一覧 →「編集」。段階ごとに景品と獲得確率を登録。合計100%チェック、抽選済みロック、卵のグレード表示つき。</small></a>
+    <a class="tile" href="estimate.html" target="_blank"><b>仕様変更と工数（12/11）→</b><small>抽選化の変更内容と追加工数の内訳（+2dで合意済み）。</small></a>
+  </div>
+
+  <h2>2. ダウンロード</h2>
+  <div class="card">
+    <div class="dl">
+      <a class="btn" href="dl/iechiku-event-gauge-mock.zip" download>⬇ モックHTML一式（zip） <small>約1.9MB</small></a>
+      <a class="btn" href="dl/iechiku-egg-assets.zip" download>⬇ 卵・ひよこ素材（zip） <small>約3.8MB</small></a>
+    </div>
+    <div class="dl" style="margin-top:10px">
+      <a class="btn sub" href="index.html" download="iechiku-event-gauge_user.html">ユーザー画面 HTML</a>
+      <a class="btn sub" href="admin.html" download="iechiku-event-gauge_admin.html">管理画面 HTML</a>
+    </div>
+    <ul class="note" style="margin-top:12px">
+      <li><b>モックHTML一式</b>：<code>index.html</code>（ユーザー画面）、<code>admin.html</code>（管理画面）、<code>assets/</code>（卵の透過PNG）。解凍して <code>index.html</code> をブラウザで開けば、オフラインでも動きます。HTMLを単体でダウンロードした場合は卵の画像が表示されないので、zipのほうを使ってください。</li>
+      <li><b>卵・ひよこ素材</b>：<code>transparent_png/</code>（背景透過済み・長辺440px）と <code>original_jpg/</code>（届いた元画像・1254px）。本番では元画像から必要サイズで書き出し直してもOKです。</li>
+      <li>モックはライブラリ不要の素のHTML/CSS/JSです。ダーツ盤（<code>wheelSVG</code>）、抽選の流れ（<code>startDraw</code>）、紙吹雪（<code>confetti</code>）はそのまま流用できます。</li>
+    </ul>
+  </div>
+
+  <h2>3. 前回（12/11）からの変更点</h2>
+  <div class="card">
+    <h3>① ゲージの目印を「卵」に（宝箱台座から変更）</h3>
+    <table>
+      <tr><th style="width:150px">状態</th><th>ゲージ上の表示</th></tr>
+      <tr><td>未到達</td><td>卵（グレードの画像）</td></tr>
+      <tr><td>到達・未抽選</td><td>卵が揺れて光る。上に「抽選！」ラベル</td></tr>
+      <tr><td>抽選済み</td><td>割れた卵（ひよこ）の画像。上に「獲得」ラベル</td></tr>
+    </table>
+    <p class="note">景品一覧の各段階の見出しにも同じ卵／ひよこを小さく表示しています。</p>
+
+    <h3>② 卵のグレードは段階の必要購入額で自動で決まる</h3>
+    <div class="eggs">
+      <div class="egg"><div class="pics"><img src="assets/egg_simple.png" alt=""><img src="assets/chick_simple.png" alt=""></div><b>シンプル</b>1万未満<br><code>egg_simple / chick_simple</code></div>
+      <div class="egg"><div class="pics"><img src="assets/egg_silver.png" alt=""><img src="assets/chick_silver.png" alt=""></div><b>シルバー</b>1万以上<br><code>egg_silver / chick_silver</code></div>
+      <div class="egg"><div class="pics"><img src="assets/egg_gold.png" alt=""><img src="assets/chick_gold.png" alt=""></div><b>ゴールド</b>3万以上<br><code>egg_gold / chick_gold</code></div>
+      <div class="egg"><div class="pics"><img src="assets/egg_rainbow.png" alt=""><img src="assets/chick_rainbow.png" alt=""></div><b>レインボー</b>5万以上<br><code>egg_rainbow / chick_rainbow</code></div>
+    </div>
+    <p class="note"><span class="tag">要確認</span>しきい値はいえちく様に最終確認中です。後から変えられるよう、定数か設定値で持ってください（モックでは <code>GRADES</code>）。</p>
+
+    <h3>③ 抽選演出に「卵が割れる」を追加</h3>
+    <div class="flow"><span>抽選する</span><i>▶</i><span>卵が揺れる（約1.3秒）</span><i>▶</i><span>割れてひよこが飛び出す（約1.6秒）</span><i>▶</i><span>ルーレット回転（約4.3秒）</span><i>▶</i><span>停止（約0.9秒）</span><i>▶</i><span>獲得！カード拡大＋紙吹雪・金テープ</span><i>▶</i><span>発送依頼する</span></div>
+    <p class="note">結果は「抽選する」を押した時点でサーバーで確定し、演出はそれを見せるだけです。右下の「スキップ」で獲得画面まで飛ばせます。</p>
+
+    <h3>④ 卵の配置とサイズ</h3>
+    <ul>
+      <li>目印は<b>等間隔</b>に並べ、バーは段階と段階の間で比例して伸ばします（金額の近い段階で卵が重ならないため）。</li>
+      <li>卵のサイズは段階数で自動調整します。計算式は <code>max(20, min(40, floor(330 / 段階数) - 8))</code> px です。4段階までは40px、10段階では約25pxになります。</li>
+      <li>卵が34px未満になったら、ラベルは小さい丸（抽選できる「!」、獲得済み「✓」）に切り替えます。</li>
+      <li>段階が6つ以上ある場合、ゲージ下の金額一覧は「全○段階」と省略して表示します。</li>
+    </ul>
+
+    <h3>⑤ 文言・その他</h3>
+    <ul>
+      <li>「当選」はすべて<b>「獲得」</b>に変更します（獲得！／獲得：○○／獲得確率／管理画面の獲得数）。</li>
+      <li>イベントページ上部とトップ右下のバナーには、管理画面で登録したサムネイル画像が入ります。モックの「NO IMAGE」はダミーです。</li>
+      <li>ゲージとボタンの色は、いえちくサイトのトーンに合わせてください（モックの色は仮）。</li>
+    </ul>
+  </div>
+
+  <h2>4. 未確定（いえちく様に確認中）</h2>
+  <div class="card">
+    <ul>
+      <li>卵グレードのしきい値（1万／3万／5万）。また、5,001〜9,999円の段階をシンプルにするか</li>
+      <li>段階数の上限（10段階程度を想定。卵は20px未満にならないので、13段階くらいまでは重なりません）</li>
+      <li>期間中に抽選しなかった分・発送依頼しなかった分は、終了後に自動で抽選・発送する（前提どおり）</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

@@ -210,7 +210,7 @@ function stageHTML(s,i){
     </div>
     ${s._err?`<div class="msg" style="padding-top:10px">⚠ ${s._err}</div>`:''}
     <div class="sb"><div class="list">
-      <table class="pz"><tr><th style="width:34px">No</th><th>景品カード（名前で検索）</th><th style="width:120px">カードの状態</th><th style="width:110px">当選確率</th><th style="width:60px">並び順</th><th style="width:30px"></th></tr>
+      <table class="pz"><tr><th style="width:34px">No</th><th>景品カード（名前で検索）</th><th style="width:120px">カードの状態</th><th style="width:110px">獲得確率</th><th style="width:60px">並び順</th><th style="width:30px"></th></tr>
       ${s.pz.map((p,j)=>`<tr><td style="color:var(--sub)">${j+1}</td>
         <td><div class="cname"><div class="cthumb" style="background:linear-gradient(150deg,${cardColor(p.card)},#212529)"></div><input type="text" list="cardlist" value="${p.card}" data-card="${i}-${j}" placeholder="カード名を入力して選択" ${s.locked?'disabled':''}></div></td>
         <td><select data-st="${i}-${j}" ${s.locked?'disabled':''}>${STATES.map(x=>`<option ${x===p.st?'selected':''}>${x}</option>`).join('')}</select></td>
