@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>【KAN-959】課金イベントゲージ demo デバッグ結果・修正依頼（12/17）</title>
+<style>
+:root{--red:#d92b2b;--ink:#222;--mute:#666;--line:#e4e4e4;--hold:#b7791f;--ok:#2f855a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:#f6f6f7;line-height:1.7}
+.wrap{max-width:920px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:13px;margin-bottom:20px}
+h2{font-size:18px;margin:34px 0 12px;padding-left:10px;border-left:5px solid var(--red)}
+h2.hold{border-color:var(--hold)}
+h2.ok{border-color:var(--ok)}
+.summary{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.summary table{width:100%;border-collapse:collapse;font-size:14px}
+.summary th,.summary td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.t-fix{background:#fde8e8;color:var(--red)}
+.t-hold{background:#fdf3dc;color:var(--hold)}
+.t-none{background:#eee;color:#555}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.card h3{margin:0 0 8px;font-size:16px}
+.card p{margin:6px 0}
+.shots{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.shots figure{margin:0;flex:1 1 260px}
+.shots img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.shots figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+.req{background:#fff7f7;border:1px dashed #f0b4b4;border-radius:6px;padding:8px 12px;font-size:14px;margin-top:10px}
+.hold .req{background:#fffaf0;border-color:#f1d49a}
+ul.okl{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px 14px 36px;margin:0}
+ul.okl li{margin:2px 0}
+a{color:#1a5fb4}
+.links{font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>課金イベントゲージ demo デバッグ結果・修正依頼</h1>
+<div class="sub">KAN-959 ／ 確認日 2026-12-17 ／ 対象: demo フロント（/me, /me/event）・管理画面（event/show/1）・10段階イベント</div>
+
+<p class="links">関連: <a href="./handoff.html">実装用データ一式</a> ／ <a href="./index.html">ユーザー側モック</a> ／ <a href="./admin.html">管理画面モック</a></p>
+
+<div class="summary">
+<table>
+<tr><th style="width:42px">No</th><th>内容</th><th style="width:150px">区分</th></tr>
+<tr><td>1</td><td>ゲージの卵の下に必要額を表示</td><td><span class="tag t-fix">修正依頼</span></td></tr>
+<tr><td>2</td><td>獲得ポップアップの「発送依頼する」ボタン色をページ側と統一</td><td><span class="tag t-fix">修正依頼</span></td></tr>
+<tr><td>3</td><td>抽選化前の景品（3件）の表示と「交換する」の扱い</td><td><span class="tag t-hold">確認中（いえちく様確認後に確定）</span></td></tr>
+<tr><td>4</td><td>卵グレードのしきい値（5,001〜9,999円の扱いを含む）</td><td><span class="tag t-hold">確認中（いえちく様確認後に確定）</span></td></tr>
+<tr><td>5</td><td>発送依頼 → 交換処理への合流（最後まで通す確認）</td><td><span class="tag t-none">未確認（テストユーザーの住所が未登録）</span></td></tr>
+</table>
+</div>
+
+<h2>修正依頼</h2>
+
+<div class="card">
+<h3>1. ゲージの卵の下に必要額を表示してほしい</h3>
+<p>マイページとイベントページのどちらのゲージにも、卵ごとの必要額が表示されていません。何円でどの卵が割れるのかが分からないため、モックと同じように表示してください。</p>
+<div class="shots">
+<figure><img src="debug/gauge.jpg" alt="ゲージ（必要額なし）"><figcaption>イベントページのゲージ（10段階・課金¥100,000）。卵の下に金額がない</figcaption></figure>
+</div>
+<div class="req">依頼: 各卵の下（またはバーの下）に必要額を表示する（例: 5,000 / 1万 / 1.5万 …）。10段階で幅が足りない場合は「1万」のように短く表記する。マイページのゲージにも同じ表示を入れる。</div>
+</div>
+
+<div class="card">
+<h3>2. 獲得ポップアップの「発送依頼する」ボタンだけ青色になっている</h3>
+<p>イベントページの「発送依頼する」は赤なのに、獲得ポップアップの同じボタンは青です。</p>
+<div class="shots">
+<figure><img src="debug/popup_btn.jpg" alt="ポップアップのボタン（青）"><figcaption>獲得ポップアップ（青）</figcaption></figure>
+<figure><img src="debug/page_btn.jpg" alt="ページ側のボタン（赤）"><figcaption>イベントページの景品一覧（赤）</figcaption></figure>
+</div>
+<div class="req">依頼: ポップアップのボタンをページ側と同じ色（いえちくサイトのトーンに合わせたメインボタン色）に揃える。</div>
+</div>
+
+<h2 class="hold">確認中（いえちく様の確認後に確定。それまで対応は止めてください）</h2>
+
+<div class="card hold">
+<h3>3. 抽選化前の景品（3件）が表示され、交換もできる状態</h3>
+<p>イベントページの景品一覧の下に、抽選化前の景品3件（達成額 ¥5,000 / ¥10,000 / ¥30,000）が見出しのないまま表示されています。課金後は「交換する」ボタンが押せるようになり、上部にも「3件 交換可能」と表示されます。本番で同じ状態になると、新旧両方の景品を受け取れてしまいます。</p>
+<div class="shots">
+<figure style="max-width:420px"><img src="debug/legacy.jpg" alt="抽選化前の景品"><figcaption>景品一覧の下に出ている抽選化前の景品と「交換する」</figcaption></figure>
+</div>
+<div class="req">確認中: 抽選化後のイベントで旧方式の景品を残すかどうか（残さない場合は非表示にして交換不可にする）。demoのテストデータが残っているだけなら対応は不要です。</div>
+</div>
+
+<div class="card hold">
+<h3>4. 卵グレードのしきい値</h3>
+<p>今のdemoは「1万円未満＝シンプル／1万〜＝シルバー／3万〜＝ゴールド／5万〜＝レインボー」で正しく表示されています。数値は最終確認中です。</p>
+<div class="req">確認中: 確定したら連絡します。それまでは定数で持っておき、差し替えられるようにしておいてください。</div>
+</div>
+
+<h2 class="ok">確認できたこと（問題なし）</h2>
+<ul class="okl">
+<li>管理画面: 10段階 × 複数景品の登録、設定確率と獲得数・発送依頼済みの表示</li>
+<li>卵のグレード: 段階の金額どおりの色（シンプル／シルバー／ゴールド／レインボー）。10段階でも重ならずにゲージに収まる</li>
+<li>到達した段階: 「!」マークと「抽選できます！」。上部に「○件 抽選できます」のバッジ</li>
+<li>抽選演出: 卵が揺れる（…ピキッ）→ ルーレット（確率どおりに分割）→「獲得！」とカード拡大、紙吹雪と金テープ。スキップボタンあり</li>
+<li>景品が1つの段階: 「この段階の景品は1つです（確定）」と表示して獲得</li>
+<li>抽選後: ゲージの目印がひよこと✓に変わり、景品一覧は獲得したカードだけ強調、「獲得：○○」と表示。バッジは「1件 発送依頼できます」に更新</li>
+<li>発送依頼: 既存の「配送先を選択 → この住所で交換する」画面が開く（住所が未登録のため確定は未実施）</li>
+<li>表記: 「獲得」「獲得確率」で統一されている。コンソールエラーなし</li>
+</ul>
+
+</div>
+</body>
+</html>
